@@ -13,6 +13,8 @@ Roteiro para quando as peças chegarem. A montagem furo a furo está em
 
 ## Emissor (ESP32-C3), ainda pelo USB do PC
 
+<img src="../hardware/img/emissor-protoboard.png" alt="Protoboard do emissor" width="360">
+
 Nos primeiros testes a bateria, o TP5000 e o conector de painel ficam de fora: o C3 é alimentado pelo USB.
 
 ```powershell
@@ -30,6 +32,8 @@ Se o buzzer apitar sem parar ou ao contrário, troque `BUZZER_LIGA` para `LOW` e
 Se a gravação falhar, segure o botão **BOOT** da placa, aperte e solte **RESET**, solte o BOOT e grave de novo.
 
 ## Receptor (ESP32 DevKit)
+
+![Esquema do receptor](../hardware/img/receptor-esquema.png)
 
 ```powershell
 pio run -d firmware/receptor -t upload

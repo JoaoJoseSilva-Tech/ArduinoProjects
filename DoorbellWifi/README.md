@@ -89,7 +89,13 @@ perto do fim, então o alerta de 3,05 V chega meio em cima da hora.
 | Capacitor | 470 µF | Entre 5 V e GND, perto do anel |
 | Fonte | 5 V / 2 A com cabo USB-C | Porta USB-C da placa |
 
-Pinagem detalhada, links do Cirkit, protoboard furo a furo e orçamento: [`hardware/`](hardware/).
+### Esquemas
+
+| Emissor | Receptor |
+|---|---|
+| ![Esquema do emissor](hardware/img/emissor-esquema.png) | ![Esquema do receptor](hardware/img/receptor-esquema.png) |
+
+Pinagem detalhada, links do Cirkit, protoboard de bancada (com imagem) e orçamento: [`hardware/`](hardware/).
 
 ## Estrutura da pasta
 
@@ -104,6 +110,7 @@ DoorbellWifi/
 │   ├── emissor/               projeto PlatformIO do ESP32-C3 (portão)
 │   └── receptor/              projeto PlatformIO do ESP32 DevKit (casa)
 ├── hardware/                  pinagem, Cirkit, protoboard, orçamento
+│   └── img/                   imagens exportadas do Cirkit (esquemas e protoboard)
 └── docs/
     ├── ambiente.md            como remontar o ambiente do zero
     ├── montagem-e-testes.md   roteiro de bancada

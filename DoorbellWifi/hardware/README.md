@@ -11,6 +11,26 @@
 | Montagem furo a furo das duas placas | [`protoboard-campainha.html`](protoboard-campainha.html) (abrir no navegador) |
 
 Os projetos do Cirkit ficam na conta do João. O plano grátis tem limite diário de edição.
+As imagens abaixo são exportações do Cirkit (17/12/2026), em [`img/`](img/). Quando um desenho mudar no Cirkit, exportar de novo e substituir.
+
+### Emissor — esquema
+
+![Esquema do emissor (ESP32-C3)](img/emissor-esquema.png)
+
+Inclui a parte final: USB-C de painel → TP5000 → bateria LiFePO4 no 3V3, além do divisor 100k/100k, os 2 × 470 µF, o botão, o buzzer e o LED.
+
+### Emissor — protoboard de bancada
+
+<img src="img/emissor-protoboard.png" alt="Protoboard do emissor" width="420">
+
+Na bancada o C3 é alimentado pelo USB do PC (sem bateria e sem TP5000). O botão fica ao lado da placa, com dois fios para o GPIO 4 e o GND.
+Esta montagem do Cirkit é a conferida; a página `protoboard-campainha.html` usa outra distribuição de linhas, mas as ligações elétricas são as mesmas.
+
+### Receptor — esquema
+
+![Esquema do receptor (ESP32 + MAX98357A)](img/receptor-esquema.png)
+
+A protoboard do receptor ainda não tem imagem (o desenho no Cirkit está incompleto).
 
 ## Pinagem
 

@@ -1,0 +1,63 @@
+# CLAUDE.md — DoorbellWifi (campainha Wi-Fi para idosos)
+
+Leia também o `CLAUDE.md` da raiz do repositório. Detalhes completos no `README.md` (decisões, componentes) e em `hardware/README.md` (pinagem).
+
+## O que é
+Botão no portão (ESP32-C3 SuperMini a bateria LiFePO4, deep sleep) avisa por Wi-Fi + MQTT um ou mais
+receptores em casa (ESP32 DevKit V1 + MAX98357A + alto-falante + anel WS2812 + pot de volume), que tocam
+juntos com toque, voz e luz. Usuários finais são idosos: confiabilidade e volume/luz importam mais que recursos.
+
+## Situação (17/12/2026)
+- Protótipo de bancada: 1 emissor + 1 receptor. Peças compradas em 16/12, chegam de 18 a 27/12.
+- Firmware atual = **sketches de teste de bancada** (não é o firmware final). Os dois compilam.
+- Protoboard do receptor no Cirkit está incompleta (faltam ESP32 e MAX98357A).
+
+## Decisões que não devem ser revertidas sem falar com o João
+- **Broker MQTT local dentro do receptor principal (PicoMQTT)**, com IP fixo; **HiveMQ Cloud só como reserva** do emissor.
+- Áudio por **I2S no MAX98357A** (não DAC interno, não PAM8403). Volume por software lendo o pot no GPIO 34.
+- Bateria **LiFePO4** direto no **3V3** do C3 (nunca 5V). Recarga pelo **TP5000 no modo LiFePO4 (3,6 V)** dentro da caixa, com USB-C de painel.
+- LED do emissor no **GPIO 3** (GPIO 8 é strapping e tem LED da placa).
+- Sinric Pro (Alexa/Google) é ideia para depois, só no receptor, nunca no emissor.
+
+## Pinagem
+| Emissor (C3) | | Receptor (DevKit) | |
+|---|---|---|---|
+| Botão (wake, pull-up) | GPIO 4 ↔ GND | I2S LRC / BCLK / DIN | GPIO 25 / 26 / 22 |
+| LED + 330 Ω | GPIO 3 | Anel WS2812 (12 LEDs, via 330 Ω) | GPIO 27 |
+| Buzzer ativo (pode ser ativo em LOW) | GPIO 5 | Potenciômetro (cursor) | GPIO 34 |
+| Bateria (divisor 100k/100k) | GPIO 1 | MAX98357A VIN e anel | 5 V (VIN) |
+
+Ao mudar um pino: atualizar o `main.cpp`, este arquivo, o `README.md` e o `hardware/README.md` no mesmo commit.
+
+## Estrutura e onde mexer
+- `firmware/comum/include/campainha_config.h` — tópicos MQTT, portas, tempos, limiar de bateria (3050 mV). Tudo que emissor e receptor precisam combinar fica aqui.
+- `firmware/comum/include/secrets.example.h` — modelo dos segredos (Wi-Fi, canal/BSSID, IPs fixos, broker local, HiveMQ). Segredo novo entra aqui com valor de exemplo.
+- `firmware/comum/include/secrets.h` — **nunca versionar** (está no `.gitignore`). Os sketches de teste não usam; o firmware final vai exigir.
+- `firmware/emissor/` e `firmware/receptor/` — um projeto PlatformIO por placa; pinos no topo de cada `src/main.cpp`.
+- `hardware/` — links do Cirkit, `protoboard-campainha.html` (montagem furo a furo), orçamento (a planilha viva é a do Google Drive).
+- `docs/ambiente.md` (remontar o ambiente), `docs/montagem-e-testes.md` (roteiro de bancada), `docs/projeto-original.pdf`.
+
+## Tópicos MQTT
+- `campainha/toque` — emissor publica `{"id":"portao","seq":N,"bat_mv":3280}`; receptores tocam.
+- `campainha/emissor/bateria` — mV da bateria, retido.
+- `campainha/receptor/<nome>/status` — LWT `offline` / `online`.
+- `campainha/alerta` — avisos para o anel (bateria baixa, broker fora).
+
+## Comandos (da pasta `DoorbellWifi`)
+```
+py -m platformio run -d firmware/emissor                # compilar
+py -m platformio run -d firmware/emissor -t upload      # gravar (C3: se falhar, BOOT + RESET)
+py -m platformio device monitor -b 115200               # monitor serial
+py -m platformio run -d firmware/receptor               # idem para o receptor
+```
+- Plataforma fixada em `espressif32 @ ~9.0.0` (core Arduino-ESP32 4.x). Nesse core o I2S é `ESP_I2S.h` (`I2SClass`); `driver/i2s.h` não existe.
+- C3 usa `-D ARDUINO_USB_MODE=1 -D ARDUINO_USB_CDC_ON_BOOT=1` (Serial pela USB nativa).
+- Primeira compilação baixa ~1 GB de toolchain em `%USERPROFILE%\.platformio` e leva uns 10 min.
+- Antes de commitar mudança de firmware, compilar **as duas** placas.
+
+## Próximos passos
+1. Terminar a protoboard do receptor no Cirkit.
+2. Peças chegarem → rodar os sketches de teste (`docs/montagem-e-testes.md`).
+3. Firmware do receptor: Wi-Fi, broker PicoMQTT, toque + voz na flash (partição `huge_app.csv`), anel, volume, LWT.
+4. Firmware do emissor: deep sleep com wake no GPIO 4, Wi-Fi rápido (IP fixo + canal + BSSID, meta < 600 ms), 1 bipe ao apertar e 2 após entrega, MQTT local com reserva na nuvem, bateria no payload, anti-repique.
+5. Medir latência e consumo; caixa do emissor (pronta ou impressa na Bambu A1).

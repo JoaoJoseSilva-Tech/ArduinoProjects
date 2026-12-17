@@ -96,6 +96,7 @@ Pinagem detalhada, links do Cirkit, protoboard furo a furo e orçamento: [`hardw
 ```
 DoorbellWifi/
 ├── README.md                  este arquivo
+├── CLAUDE.md                  contexto e regras para o Claude
 ├── firmware/
 │   ├── comum/include/         compartilhado entre as placas
 │   │   ├── campainha_config.h tópicos MQTT, portas, tempos

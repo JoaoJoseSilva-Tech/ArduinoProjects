@@ -1,0 +1,20 @@
+# Segredos (senha do Wi-Fi, credenciais do broker): nunca versionar.
+# Cada projeto traz um secrets.example.h de modelo.
+secrets.h
+
+# PlatformIO
+.pio/
+.pioenvs/
+.piolibdeps/
+
+# VS Code: guarda só as recomendações de extensão
+.vscode/*
+!.vscode/extensions.json
+
+# Arduino IDE / sistema
+build/
+*.bin
+*.elf
+Thumbs.db
+desktop.ini
+.DS_Store

@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Campainha na protoboard</title>
+<meta name="claude:search" content="Guia de montagem furo a furo de dois circuitos com ESP32 numa protoboard de 830 pontos: um emissor com botão, buzzer e LED, e um receptor com amplificador I2S, anel de LEDs e potenciômetro. Mostra desenhos da protoboard com cada peça e jumper, e uma lista de ligações para conferir. Parece um diagrama de montagem estilo Fritzing.">
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0a2540);--ink:light-dark(#0a2540,#f2f6fa);--sub:light-dark(#4a5d72,#a9bccf);--line:light-dark(#d6dee6,#24456a);--board:light-dark(#f1efe8,#e9e6dc);--sky:#8fd3ff;--pink:#ff5c8a}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Hanken Grotesk",system-ui,sans-serif;overflow-x:clip}
+header{background:#0a2540;color:#fff;padding:32px 16px 28px}
+header div,main{max-width:1240px;margin:0 auto}
+h1{font-weight:300;font-size:clamp(32px,5vw,52px);line-height:1.05;margin:0 0 12px}
+header p{margin:0;max-width:70ch;color:#cfe3f3}
+nav{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+nav a{color:#0a2540;background:var(--sky);padding:10px 16px;border-radius:22px;text-decoration:none;font-weight:600}
+main{padding:0 16px 48px}
+section{padding-top:36px}
+h2{font-size:30px;font-weight:600;line-height:1.1;margin:0 0 6px}
+h3{font-size:18px;margin:22px 0 6px}
+.lead{color:var(--sub);max-width:70ch;margin:0 0 16px}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:28px;align-items:start}
+@media(max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}}
+svg{width:100%;height:auto;display:block}
+.warn{border-left:4px solid var(--pink);padding:10px 14px;background:light-dark(#fff0f4,#2a1f3d);margin:14px 0}
+ol{padding-left:22px;margin:0}
+li{margin:0 0 8px}
+b{font-weight:600}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:600}
+.key{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px;color:var(--sub);margin:10px 0 0}
+.key span::before{content:"";display:inline-block;width:18px;height:4px;border-radius:2px;margin-right:6px;vertical-align:middle;background:var(--c)}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;font-weight:600}.stack td:empty{display:none}}
+</style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head>
+<body>
+<header><div>
+<h1>Campainha montada na protoboard de 830 pontos</h1>
+<p>Montagem de bancada do emissor e do receptor, furo a furo. Cada desenho mostra onde entra cada peça e cada jumper; a lista ao lado é a ordem de montagem. Os esquemas elétricos completos estão no Cirkit Designer.</p>
+<nav><a href="#emissor">Emissor (ESP32-C3)</a><a href="#receptor">Receptor (ESP32 + MAX98357A)</a><a href="#conferir">Antes de ligar</a></nav>
+</div></header>
+<main>
+<section>
+<h3>Como ler os desenhos</h3>
+<p class="lead">Linhas numeradas de cima para baixo, colunas a–e à esquerda do canal central e f–j à direita. Cada linha de 5 furos (a–e ou f–j) é um único nó. Os trilhos das bordas estão marcados com <b style="color:#d93a3a">+</b> e <b style="color:#2f6fd6">−</b>. Os pinos das placas aparecem como quadradinhos; um jumper sempre sai de um furo livre da mesma linha do pino.</p>
+<div class="warn"><b>Confira a serigrafia.</b> A ordem dos pinos desenhada é a mais comum para cada placa, mas há variações entre fabricantes. Se a sua placa estiver diferente, siga o <b>nome do pino</b> da lista (por exemplo "linha do GPIO4"), não o número da linha. Em algumas protoboards de 830 o trilho é cortado no meio: se houver uma falha na faixa vermelha/azul, faça uma ponte.</div>
+<div class="key"><span style="--c:#d93a3a">alimentação</span><span style="--c:#2f6fd6">GND</span><span style="--c:#f0a020">sinal</span><span style="--c:#2bb673">I2S / dados</span><span style="--c:#9a5cd6">ADC</span></div>
+</section>
+
+<section id="emissor">
+<h2>Emissor de bancada: ESP32-C3 SuperMini</h2>
+<p class="lead">Nos primeiros testes a bateria, o TP5000 e o conector USB-C de painel ficam de fora: o C3 é alimentado pelo próprio USB-C do computador. Todo o resto é igual ao esquema final.</p>
+<div class="grid">
+<svg id="b1" role="img" aria-label="Protoboard do emissor"></svg>
+<div>
+<h3>Ordem de montagem</h3>
+<ol>
+<li><b>C3</b> atravessando o canal central nas linhas 1–8, USB-C para fora da placa (para cima). Lado esquerdo: 5V, GND, 3V3, GPIO4, GPIO3, GPIO2, GPIO1, GPIO0.</li>
+<li><b>Alimentação:</b> jumper a2 (GND) → trilho − esquerdo; jumper a3 (3V3) → trilho + esquerdo. <b>Nada no pino 5V.</b></li>
+<li><b>Pontes de trilho</b> na linha 40/41: + esquerdo → + direito e − esquerdo → − direito (o buzzer e o botão usam o lado direito).</li>
+<li><b>Capacitores 470 µF</b> (C1 linha 10, C2 linha 12) direto entre os trilhos + e − da esquerda. Perna longa (+) no trilho vermelho; faixa clara (−) no azul.</li>
+<li><b>Botão</b> atravessando o canal nas linhas 14 e 16. Use pernas em <b>diagonal</b>: jumper a4 (GPIO4) → a14; jumper j16 → trilho − direito. Diagonal funciona em qualquer orientação do botão.</li>
+<li><b>LED:</b> jumper a5 (GPIO3) → a20; resistor 330 Ω de b20 a b24; LED com perna longa (ânodo) em a24 e perna curta no trilho − esquerdo.</li>
+<li><b>Buzzer</b> com os 3 pinos em i28–i30 e a plaquinha para fora, à direita. Na ordem comum: VCC (i28), I/O (i29), GND (i30). Jumpers: h28 → trilho + direito; j1 (GPIO5) → h29; h30 → trilho − direito.</li>
+<li><b>Divisor de tensão:</b> 100 kΩ do trilho + esquerdo até c33; 100 kΩ de d33 a d37; jumper a37 → trilho −; jumper b33 → a7 (GPIO1). Com USB ele lê o 3,3 V (≈1,65 V no pino); com a bateria, vai ler a célula.</li>
+</ol>
+</div></div>
+<h3>Ligações para conferir com o multímetro</h3>
+<table class="stack"><thead><tr><th>Nó</th><th>Deve ligar</th></tr></thead><tbody id="t1"></tbody></table>
+</section>
+
+<section id="receptor">
+<h2>Receptor: ESP32 DevKit V1 + MAX98357A</h2>
+<p class="lead">A DevKit V1 de 30 pinos ocupa as duas metades e deixa só um furo livre por pino (coluna a ou j). É exatamente um jumper por pino, então a montagem foi pensada para isso. Alimentação pela fonte 5 V/2 A na porta USB-C da placa.</p>
+<div class="grid">
+<svg id="b2" role="img" aria-label="Protoboard do receptor"></svg>
+<div>
+<h3>Ordem de montagem</h3>
+<ol>
+<li><b>ESP32</b> atravessando o canal nas linhas 1–15, antena para cima e USB para baixo. Pinos nas colunas b e i.</li>
+<li><b>Trilhos esquerdos = 5 V:</b> a15 (VIN) → + esquerdo; a14 (GND) → − esquerdo.</li>
+<li><b>Trilhos direitos = 3,3 V:</b> j15 (3V3) → + direito; j14 (GND) → − direito.</li>
+<li><b>Não faça ponte entre os trilhos + da esquerda e da direita</b>: um é 5 V e o outro 3,3 V. Os dois − podem ser ligados.</li>
+<li><b>MAX98357A</b> com os 7 pinos na coluna e, linhas 20–26, plaquinha sobre o lado direito. Ordem comum: LRC, BCLK, DIN, GAIN, SD, GND, VIN.</li>
+<li>Jumpers do amplificador: a20 (LRC) → a8 (GPIO25); a21 (BCLK) → a9 (GPIO26); a22 (DIN) → j2 (GPIO22); a25 (GND) → − esquerdo; a26 (VIN) → + esquerdo (5 V). GAIN e SD ficam soltos. Alto-falante no borne do módulo.</li>
+<li><b>Anel WS2812:</b> jumper a10 (GPIO27) → a30; resistor 330 Ω de b30 a b34; fio DIN do anel em a34; fio 5V do anel no + esquerdo; fio GND no − esquerdo.</li>
+<li><b>Capacitor 470 µF</b> entre os trilhos + e − da esquerda na linha 38, perto de onde entram os fios do anel (perna longa no +).</li>
+<li><b>Potenciômetro 10k</b> no lado direito, pernas em g40, g42, g44 (central = cursor). Jumpers: j40 → + direito (3,3 V); j44 → − direito; f42 → a4 (GPIO34).</li>
+</ol>
+</div></div>
+<h3>Ligações para conferir com o multímetro</h3>
+<table class="stack"><thead><tr><th>Nó</th><th>Deve ligar</th></tr></thead><tbody id="t2"></tbody></table>
+</section>
+
+<section id="conferir">
+<h2>Antes de ligar o USB</h2>
+<ol>
+<li>Com tudo desligado, meça continuidade entre + e − de cada trilho: <b>não pode bipar</b>.</li>
+<li>No receptor, meça entre o + esquerdo e o + direito: também não pode bipar (5 V e 3,3 V separados).</li>
+<li>Capacitores eletrolíticos com a faixa (−) virada para o trilho azul. Invertido, ele esquenta e pode estourar.</li>
+<li>Ligue primeiro só a placa, sem nada piscando; depois carregue um sketch de teste (pisca LED, beep, leitura do pot).</li>
+<li>Quando for passar o emissor para a bateria LiFePO4: tire o USB do C3 antes, e a bateria entra no 3V3, <b>nunca no 5V</b>.</li>
+</ol>
+</section>
+</main>
+<script>
+{
+const P=16,X0=96,Y0=34;
+const C={"L+":0,"L-":1,a:3,b:4,c:5,d:6,e:7,f:10,g:11,h:12,i:13,j:14,"R-":16,"R+":17};
+const x=c=>X0+C[c]*P,y=r=>Y0+(r-1)*P;
+const col={pwr:"#d93a3a",gnd:"#2f6fd6",sig:"#f0a020",dat:"#2bb673",adc:"#9a5cd6"};
+const esc=s=>String(s).replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));
+function board(id,rows,items){
+  const svg=document.getElementById(id),W=X0+18*P+150,H=Y0+rows*P+20;
+  svg.setAttribute("viewBox",`0 0 ${W} ${H}`);
+  let s=`<rect x="${X0-12}" y="${Y0-22}" width="${18*P+8}" height="${rows*P+28}" rx="8" fill="var(--board)" stroke="#b9b3a3"/>`;
+  s+=`<rect x="${x("e")+5}" y="${Y0-14}" width="${2*P+6}" height="${rows*P+12}" fill="#d9d4c6"/>`;
+  for(const [c,k] of [["L+","pwr"],["L-","gnd"],["R-","gnd"],["R+","pwr"]])s+=`<line x1="${x(c)}" y1="${Y0-14}" x2="${x(c)}" y2="${y(rows)+8}" stroke="${col[k]}" stroke-width="2" opacity=".35"/>`;
+  for(const c of "abcdefghij")s+=`<text x="${x(c)}" y="${Y0-10}" font-size="9" text-anchor="middle" fill="#6b6556">${c}</text>`;
+  s+=`<text x="${x("L+")}" y="${Y0-10}" font-size="10" text-anchor="middle" fill="${col.pwr}">+</text><text x="${x("L-")}" y="${Y0-10}" font-size="11" text-anchor="middle" fill="${col.gnd}">−</text><text x="${x("R-")}" y="${Y0-10}" font-size="11" text-anchor="middle" fill="${col.gnd}">−</text><text x="${x("R+")}" y="${Y0-10}" font-size="10" text-anchor="middle" fill="${col.pwr}">+</text>`;
+  for(let r=1;r<=rows;r++){
+    if(r%5==0||r==1)s+=`<text x="${x("a")-22}" y="${y(r)+3}" font-size="9" fill="#6b6556" text-anchor="end">${r}</text>`;
+    for(const c of Object.keys(C))s+=`<rect x="${x(c)-2}" y="${y(r)-2}" width="4" height="4" fill="#5d584c" opacity=".45"/>`;
+  }
+  const top=[];
+  for(const it of items){
+    if(it.t=="mod"){
+      s+=`<rect x="${x(it.c1)-7}" y="${y(it.r1)-7}" width="${x(it.c2)-x(it.c1)+14}" height="${y(it.r2)-y(it.r1)+14}" rx="4" fill="${it.fill}" opacity=".93"/>`;
+      s+=`<text x="${(x(it.c1)+x(it.c2))/2}" y="${(y(it.r1)+y(it.r2))/2}" font-size="11" fill="#fff" text-anchor="middle" font-weight="600">${esc(it.label)}</text>`;
+      for(const p of it.pins){s+=`<rect x="${x(p[0])-4}" y="${y(p[1])-4}" width="8" height="8" fill="#e8c35a" stroke="#6b5a20"/>`;if(p[2])top.push(`<text x="${p[0]<"f"&&p[0]!="R-"&&p[0]!="R+"?x(p[0])+7:x(p[0])-7}" y="${y(p[1])+3}" font-size="8" fill="#fff" text-anchor="${p[0]<"f"?"start":"end"}">${esc(p[2])}</text>`)}
+    }else if(it.t=="w"){
+      const [a,b]=[it.a,it.b],x1=x(a[0]),y1=y(a[1]),x2=x(b[0]),y2=y(b[1]),bend=it.bend||0;
+      top.push(`<path d="M${x1} ${y1} C ${x1+bend} ${y1}, ${x2+bend} ${y2}, ${x2} ${y2}" fill="none" stroke="${col[it.k]}" stroke-width="3" stroke-linecap="round"/><circle cx="${x1}" cy="${y1}" r="3" fill="${col[it.k]}"/><circle cx="${x2}" cy="${y2}" r="3" fill="${col[it.k]}"/>`);
+    }else if(it.t=="r"){
+      const x1=x(it.a[0]),y1=y(it.a[1]),x2=x(it.b[0]),y2=y(it.b[1]),mx=(x1+x2)/2,my=(y1+y2)/2,vert=Math.abs(y2-y1)>Math.abs(x2-x1);
+      top.push(`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#777" stroke-width="2"/><rect x="${vert?mx-5:mx-11}" y="${vert?my-11:my-5}" width="${vert?10:22}" height="${vert?22:10}" rx="4" fill="#d8b98a" stroke="#8a6a3a"/>`);
+      top.push(`<text x="${it.lx?x(it.lx):mx+12}" y="${my+3}" font-size="10" fill="var(--ink)">${esc(it.label)}</text>`);
+    }else if(it.t=="cap"){
+      const x1=x(it.a[0]),y1=y(it.a[1]),x2=x(it.b[0]);
+      top.push(`<circle cx="${(x1+x2)/2}" cy="${y1-8}" r="9" fill="#1d2a5a" stroke="#000"/><line x1="${x1}" y1="${y1}" x2="${(x1+x2)/2-3}" y2="${y1-2}" stroke="#777" stroke-width="2"/><line x1="${x2}" y1="${y1}" x2="${(x1+x2)/2+3}" y2="${y1-2}" stroke="#777" stroke-width="2"/><text x="${x1-6}" y="${y1-4}" font-size="9" text-anchor="end" fill="var(--ink)">${esc(it.label)}</text>`);
+    }else if(it.t=="led"){
+      const x1=x(it.a[0]),y1=y(it.a[1]),x2=x(it.b[0]),mx=(x1+x2)/2;
+      top.push(`<line x1="${x1}" y1="${y1}" x2="${mx}" y2="${y1-6}" stroke="#777" stroke-width="2"/><line x1="${x2}" y1="${y1}" x2="${mx}" y2="${y1-6}" stroke="#777" stroke-width="2"/><circle cx="${mx}" cy="${y1-9}" r="7" fill="#ff3b3b" stroke="#a00"/><text x="${mx}" y="${y1-20}" font-size="9" text-anchor="middle" fill="var(--ink)">LED</text>`);
+    }else if(it.t=="btn"){
+      top.push(`<rect x="${x(it.c1)-6}" y="${y(it.r1)-6}" width="${x(it.c2)-x(it.c1)+12}" height="${y(it.r2)-y(it.r1)+12}" rx="3" fill="#333"/><circle cx="${(x(it.c1)+x(it.c2))/2}" cy="${(y(it.r1)+y(it.r2))/2}" r="7" fill="#777"/>`);
+      for(const [c,r] of [[it.c1,it.r1],[it.c1,it.r2],[it.c2,it.r1],[it.c2,it.r2]])top.push(`<rect x="${x(c)-3}" y="${y(r)-3}" width="6" height="6" fill="#ccc"/>`);
+      top.push(`<text x="${x(it.c2)+40}" y="${y(it.r1)+10}" font-size="10" fill="var(--ink)">botão</text>`);
+    }else if(it.t=="ext"){
+      top.push(`<rect x="${it.x}" y="${y(it.r)-12}" width="${it.w}" height="${it.h||24}" rx="5" fill="${it.fill}"/><text x="${it.x+it.w/2}" y="${y(it.r)+4}" font-size="10" fill="#fff" text-anchor="middle" font-weight="600">${esc(it.label)}</text>`);
+      if(it.wires)for(const w of it.wires)top.push(`<path d="M${it.x} ${y(it.r)} C ${x(w[0])+60} ${y(it.r)}, ${x(w[0])+40} ${y(w[1])}, ${x(w[0])} ${y(w[1])}" fill="none" stroke="${col[w[2]]}" stroke-width="3" stroke-dasharray="${w[3]?"6 4":"0"}"/><circle cx="${x(w[0])}" cy="${y(w[1])}" r="3" fill="${col[w[2]]}"/>`);
+    }
+  }
+  svg.innerHTML=s+top.join("");
+}
+const L1=["5V","GND","3V3","GPIO4","GPIO3","GPIO2","GPIO1","GPIO0"],R1=["GPIO5","GPIO6","GPIO7","GPIO8","GPIO9","GPIO10","GPIO20","GPIO21"];
+board("b1",42,[
+ {t:"mod",c1:"c",c2:"h",r1:1,r2:8,label:"",fill:"#1f3b57",pins:[...L1.map((n,i)=>["c",i+1,n]),...R1.map((n,i)=>["h",i+1,n])]},
+ {t:"w",a:["a",2],b:["L-",2],k:"gnd"},{t:"w",a:["a",3],b:["L+",3],k:"pwr"},
+ {t:"w",a:["L+",40],b:["R+",40],k:"pwr",bend:0},{t:"w",a:["L-",41],b:["R-",41],k:"gnd"},
+ {t:"cap",a:["L+",10],b:["L-",10],label:"C1 470µF"},{t:"cap",a:["L+",12],b:["L-",12],label:"C2"},
+ {t:"btn",c1:"e",c2:"f",r1:14,r2:16},
+ {t:"w",a:["a",4],b:["a",14],k:"sig",bend:-26},{t:"w",a:["j",16],b:["R-",16],k:"gnd"},
+ {t:"w",a:["a",5],b:["a",20],k:"sig",bend:-34},
+ {t:"r",a:["b",20],b:["b",24],label:"330Ω",lx:"c"},
+ {t:"led",a:["a",24],b:["L-",24]},
+ {t:"mod",c1:"i",c2:"i",r1:28,r2:30,label:"",fill:"#1f5fa8",pins:[["i",28,""],["i",29,""],["i",30,""]]},
+ {t:"ext",x:x("R+")+14,r:28,w:110,h:44,label:"buzzer",fill:"#1f5fa8"},
+ {t:"w",a:["h",28],b:["R+",34],k:"pwr",bend:30},{t:"w",a:["j",1],b:["h",29],k:"sig",bend:40},{t:"w",a:["h",30],b:["R-",35],k:"gnd",bend:20},
+ {t:"r",a:["L+",33],b:["c",33],label:"100k"},{t:"r",a:["d",33],b:["d",37],label:"100k",lx:"e"},
+ {t:"w",a:["a",37],b:["L-",37],k:"gnd"},{t:"w",a:["b",33],b:["a",7],k:"adc",bend:-60}
+]);
+const L2=["EN","VP","VN","D34","D35","D32","D33","D25","D26","D27","D14","D12","D13","GND","VIN"],R2=["D23","D22","TX0","RX0","D21","D19","D18","D5","TX2","RX2","D4","D2","D15","GND","3V3"];
+board("b2",46,[
+ {t:"mod",c1:"b",c2:"i",r1:1,r2:15,label:"ESP32 DevKit V1",fill:"#1f3b57",pins:[...L2.map((n,i)=>["b",i+1,n]),...R2.map((n,i)=>["i",i+1,n])]},
+ {t:"w",a:["a",15],b:["L+",15],k:"pwr"},{t:"w",a:["a",14],b:["L-",14],k:"gnd"},
+ {t:"w",a:["j",15],b:["R+",15],k:"pwr"},{t:"w",a:["j",14],b:["R-",14],k:"gnd"},
+ {t:"mod",c1:"e",c2:"i",r1:20,r2:26,label:"MAX98357A",fill:"#7a2b6a",pins:["LRC","BCLK","DIN","GAIN","SD","GND","VIN"].map((n,i)=>["e",20+i,n])},
+ {t:"w",a:["a",20],b:["a",8],k:"dat",bend:-40},{t:"w",a:["a",21],b:["a",9],k:"dat",bend:-30},
+ {t:"w",a:["a",22],b:["j",2],k:"dat",bend:150},
+ {t:"w",a:["a",25],b:["L-",25],k:"gnd"},{t:"w",a:["a",26],b:["L+",26],k:"pwr"},
+ {t:"ext",x:x("R+")+14,r:23,w:110,label:"alto-falante 4Ω",fill:"#333",wires:[]},
+ {t:"w",a:["a",10],b:["a",30],k:"sig",bend:-50},
+ {t:"r",a:["b",30],b:["b",34],label:"330Ω",lx:"c"},
+ {t:"ext",x:x("R+")+14,r:32,w:110,h:28,label:"anel WS2812",fill:"#2a2a2a",wires:[["a",34,"sig",1],["L+",35,"pwr",1],["L-",36,"gnd",1]]},
+ {t:"cap",a:["L+",38],b:["L-",38],label:"470µF"},
+ {t:"mod",c1:"g",c2:"g",r1:40,r2:44,label:"",fill:"#3d6b8f",pins:[["g",40,""],["g",42,""],["g",44,""]]},
+ {t:"ext",x:x("R+")+14,r:42,w:110,label:"pot 10k",fill:"#3d6b8f"},
+ {t:"w",a:["j",40],b:["R+",40],k:"pwr"},{t:"w",a:["j",44],b:["R-",44],k:"gnd"},{t:"w",a:["f",42],b:["a",4],k:"adc",bend:-120}
+]);
+const rows=(id,d)=>document.getElementById(id).innerHTML=d.map(r=>`<tr><td>${esc(r[0])}</td><td>${esc(r[1])}</td></tr>`).join("");
+rows("t1",[["3,3 V","3V3 do C3, + dos dois capacitores, VCC do buzzer, 100k de cima do divisor"],["GND","GND do C3, − dos capacitores, botão, cátodo do LED, GND do buzzer, 100k de baixo"],["GPIO4","botão (outra perna, em diagonal)"],["GPIO3","330 Ω → ânodo do LED"],["GPIO5","I/O do buzzer"],["GPIO1","meio do divisor (entre os dois 100k)"],["5V","nada"]]);
+rows("t2",[["5 V (trilho esquerdo)","VIN da DevKit, VIN do MAX98357A, 5V do anel, + do 470 µF"],["3,3 V (trilho direito)","3V3 da DevKit, uma ponta do pot"],["GND","GND da DevKit (dois pinos), GND do MAX, GND do anel, − do 470 µF, outra ponta do pot"],["GPIO25","LRC"],["GPIO26","BCLK"],["GPIO22","DIN"],["GPIO27","330 Ω → DIN do anel"],["GPIO34","cursor (pino do meio) do pot"],["GAIN, SD","soltos"]]);
+}
+</script>
+</body>
+</html>

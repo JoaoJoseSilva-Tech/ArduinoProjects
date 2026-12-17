@@ -1,0 +1,52 @@
+# Montagem e testes de bancada
+
+Roteiro para quando as peças chegarem. A montagem furo a furo está em
+[`../hardware/protoboard-campainha.html`](../hardware/protoboard-campainha.html) e a pinagem em
+[`../hardware/README.md`](../hardware/README.md).
+
+## Antes de ligar o USB
+
+1. Com tudo desligado, meça continuidade entre + e − de cada trilho: **não pode bipar**.
+2. No receptor, meça entre o + esquerdo (5 V) e o + direito (3,3 V): também não pode bipar.
+3. Capacitores com a faixa (−) no trilho azul.
+4. Ligue primeiro só a placa, sem nada além dela, e veja se o PC reconhece a porta.
+
+## Emissor (ESP32-C3), ainda pelo USB do PC
+
+Nos primeiros testes a bateria, o TP5000 e o conector de painel ficam de fora: o C3 é alimentado pelo USB.
+
+```powershell
+cd "$HOME\Documents\Claude\ArduinoProjects\DoorbellWifi"
+pio run -d firmware/emissor -t upload
+pio device monitor -b 115200
+```
+
+O que deve acontecer:
+- O LED pisca 3 vezes e o buzzer dá 1 bipe.
+- A cada 2 s aparece `bateria: ~3300 mV` (pelo USB ele lê o 3,3 V da placa).
+- Apertando o botão: LED acende e 2 bipes rápidos.
+
+Se o buzzer apitar sem parar ou ao contrário, troque `BUZZER_LIGA` para `LOW` em `firmware/emissor/src/main.cpp`.
+Se a gravação falhar, segure o botão **BOOT** da placa, aperte e solte **RESET**, solte o BOOT e grave de novo.
+
+## Receptor (ESP32 DevKit)
+
+```powershell
+pio run -d firmware/receptor -t upload
+pio device monitor -b 115200
+```
+
+O que deve acontecer:
+- Uma luz azul gira no anel.
+- A cada 5 s toca um "dim-dom" no alto-falante e aparece `volume: NN%`.
+- Girando o potenciômetro, o volume muda no toque seguinte.
+
+Para gravar o receptor, a fonte de 5 V/2 A sai e entra o cabo de dados do PC (a placa só tem uma USB-C).
+Com o anel no brilho de teste (60/255), a USB do PC dá conta.
+
+## Passando o emissor para a bateria
+
+1. Tire o USB do C3.
+2. Confira o TP5000 no modo LiFePO4 (3,6 V) com o multímetro na saída, sem bateria.
+3. Bateria + no **3V3**, − no GND. Nunca no 5V.
+4. O monitor serial não funciona sem USB; o teste é pelo LED, pelos bipes e, depois, pelas mensagens MQTT.

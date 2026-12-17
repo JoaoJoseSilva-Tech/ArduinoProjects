@@ -1,0 +1,124 @@
+# DoorbellWifi — Campainha inteligente Wi-Fi + MQTT para idosos
+
+Campainha sem fio para uma casa com idosos. Um **botão no portão**, alimentado por bateria, avisa
+**vários receptores dentro de casa**, que tocam ao mesmo tempo com **som alto, voz clara e luz piscando**.
+Usa o Wi-Fi que a casa já tem, então atravessa várias paredes (o que um rádio 433 MHz ou o ESP-NOW
+ponto a ponto não garantem).
+
+> **Situação (17/12/2026):** protótipo de bancada. Peças de 1 emissor + 1 receptor compradas
+> (chegam de 18 a 27/12). Circuitos desenhados no Cirkit e em protoboard. Firmware ainda é só o
+> **sketch de teste de bancada** de cada placa; o firmware de verdade vem depois que a montagem for conferida.
+
+## Como funciona
+
+```
+ PORTÃO                              CASA
+┌──────────────────┐   Wi-Fi    ┌───────────────────────────────┐
+│ Emissor          │  MQTT      │ Receptor principal            │
+│ ESP32-C3 + 18650 │──────────▶ │ ESP32 + broker local PicoMQTT │──▶ toque + voz + anel de LEDs
+│ (deep sleep)     │            └───────────────┬───────────────┘
+└────────┬─────────┘                            │ mesmo tópico
+         │ reserva: se o broker local           ▼
+         │ não responder                 Outros receptores (opcional, 1 por cômodo)
+         ▼
+   HiveMQ Cloud (nuvem)
+```
+
+1. A visita aperta o botão. O ESP32-C3 acorda do deep sleep (o botão no GPIO 4 é o gatilho).
+2. O emissor dá **1 bipe curto** e acende o LED na hora, para a visita saber que funcionou.
+3. Conecta no Wi-Fi com **IP fixo, canal e BSSID gravados** (meta: menos de 600 ms) e publica o toque no
+   **broker MQTT local**, que roda dentro do receptor principal. Se o local não responder, tenta o
+   **HiveMQ Cloud** como reserva.
+4. Com a entrega confirmada, dá **2 bipes rápidos** (a visita não precisa apertar de novo) e volta a dormir.
+5. Todos os receptores assinam o mesmo tópico e tocam juntos: toque de campainha grave + aviso falado
+   ("Visita no portão"), gravados na flash, e o anel de LEDs pisca forte.
+6. Junto com o toque vai a **tensão da bateria**. Abaixo de 3,05 V os receptores avisam que é hora de recarregar.
+
+## Decisões de projeto
+
+Revisão feita em 16/12/2026 sobre o [projeto original](docs/projeto-original.pdf):
+
+| Tema | Projeto original | Decisão atual | Por quê |
+|---|---|---|---|
+| Broker MQTT | Só nuvem (HiveMQ Cloud) | **Local no receptor principal (PicoMQTT)**, nuvem como reserva | Sem internet a campainha continuaria muda; local também tira o handshake TLS e baixa a latência para menos de 1 s |
+| Áudio | DAC interno 8 bits (GPIO 25) + PAM8403 estéreo | **MAX98357A (I2S, classe D, 3 W mono)** + 1 falante 4 Ω/3 W | Voz bem mais limpa; o DAC de 8 bits chia |
+| Volume | Knob do PAM8403 | **Potenciômetro 10k no ADC (GPIO 34)**, volume por software | O MAX98357A não tem knob |
+| Alerta visual | — | **Anel WS2812 de 12 LEDs** em cada receptor | Muitos idosos ouvem mal; o anel também mostra avisos (bateria baixa, broker fora) |
+| LED do emissor | GPIO 8 | **GPIO 3** | GPIO 8 é pino de boot (strapping) do C3 e já tem LED na placa |
+| Bateria do emissor | LiFePO4 18650 | **Mantida LiFePO4** (IFR18650 3,2 V 1500 mAh), direto no 3V3 | Aguenta o sol na caixa do portão e praticamente não pega fogo; Li-ion daria mais autonomia mas pede LDO e é menos segura no calor |
+| Recarga | Carregador externo | **TP5000 dentro da caixa**, com conector USB-C de painel vedado | Recarrega com um power bank no portão, sem abrir a caixa. Só a USB-C do TP5000 carrega; a do C3 não |
+| Capacitor do emissor | 1000 µF | **2 × 470 µF em paralelo** (kit EPCOS 35 V) | Mesmo kit serve emissor e receptores |
+| Botão | Pulsador IP65/IP67 | **Botão táctil do kit** na bancada; capinha de caixa pronta ou impressa na versão final | Mais barato; a caixa final ainda vai ser escolhida |
+| Fonte do receptor | 5 V/1 A micro-USB | **5 V/2 A USB-C** (obrigatória) | O anel de LEDs e o amplificador pedem mais corrente; a placa comprada é USB-C |
+
+**Autonomia esperada:** 12 a 24 meses no papel; contar com uns **12 meses**. A tensão da LiFePO4 é plana até
+perto do fim, então o alerta de 3,05 V chega meio em cima da hora.
+
+**Ideias para depois** (não entram no protótipo):
+- **Sinric Pro** no receptor: a Alexa/Google Home anuncia a visita e chega notificação no celular de um
+  familiar. Nunca no emissor (precisa de conexão permanente). Se a nuvem cair, a campainha local continua.
+- **Heartbeat/LWT**: receptores avisam se algum sair do ar; alerta se o emissor ficar dias sem dar sinal.
+- Mais receptores conforme a demanda (cerca de R$159 cada).
+
+## Componentes
+
+### Emissor (portão) — 1 conjunto
+
+| Componente | Especificação | Ligação |
+|---|---|---|
+| Microcontrolador | ESP32-C3 SuperMini (USB-C nativo) | — |
+| Bateria | LiFePO4 IFR18650 3,2 V 1500 mAh + suporte 18650 sem circuito | + no **3V3** (nunca no 5V) |
+| Carregador interno | Módulo TP5000 USB-C **no modo LiFePO4 (3,6 V)** | Saída na bateria |
+| Entrada de carga | Conector USB-C de painel com tampa de borracha | Entrada do TP5000 |
+| Botão | Pulsador NA | GPIO 4 ↔ GND |
+| Buzzer | Módulo buzzer ativo 3,3–5 V | Sinal no GPIO 5 (pode ser ativo em LOW) |
+| LED | LED 5 mm + 330 Ω | GPIO 3 |
+| Leitura da bateria | Divisor 100 kΩ / 100 kΩ | Meio do divisor no GPIO 1 |
+| Capacitor | 2 × 470 µF em paralelo (940 µF) | Entre 3V3 e GND, segura o pico do Wi-Fi |
+| Caixa | Plástica, sem metal (não bloquear o Wi-Fi); furo para baixo para o som do buzzer | — |
+
+### Receptor (casa) — 1 por cômodo
+
+| Componente | Especificação | Ligação |
+|---|---|---|
+| Microcontrolador | ESP32 DevKit V1 30 pinos (WROOM-32, USB-C, CP2102) | — |
+| Amplificador | MAX98357A (I2S, 3 W mono) | LRC GPIO 25, BCLK GPIO 26, DIN GPIO 22, VIN 5 V |
+| Alto-falante | 3" (≈77 mm) 4 Ω 3 W | Borne do MAX98357A |
+| Alerta visual | Anel WS2812 12 LEDs | DIN no GPIO 27 via 330 Ω, 5 V, GND |
+| Volume | Potenciômetro 10k linear | Cursor no GPIO 34, pontas em 3,3 V e GND |
+| Capacitor | 470 µF | Entre 5 V e GND, perto do anel |
+| Fonte | 5 V / 2 A com cabo USB-C | Porta USB-C da placa |
+
+Pinagem detalhada, links do Cirkit, protoboard furo a furo e orçamento: [`hardware/`](hardware/).
+
+## Estrutura da pasta
+
+```
+DoorbellWifi/
+├── README.md                  este arquivo
+├── firmware/
+│   ├── comum/include/         compartilhado entre as placas
+│   │   ├── campainha_config.h tópicos MQTT, portas, tempos
+│   │   └── secrets.example.h  modelo do secrets.h (Wi-Fi, IPs, broker) — o secrets.h fica fora do Git
+│   ├── emissor/               projeto PlatformIO do ESP32-C3 (portão)
+│   └── receptor/              projeto PlatformIO do ESP32 DevKit (casa)
+├── hardware/                  pinagem, Cirkit, protoboard, orçamento
+└── docs/
+    ├── ambiente.md            como remontar o ambiente do zero
+    ├── montagem-e-testes.md   roteiro de bancada
+    └── projeto-original.pdf   documento inicial do projeto
+```
+
+## Começar
+
+1. Montar o ambiente: [`docs/ambiente.md`](docs/ambiente.md).
+2. Montar a protoboard e rodar os sketches de teste: [`docs/montagem-e-testes.md`](docs/montagem-e-testes.md).
+
+## Próximos passos
+
+- [ ] Terminar a protoboard do receptor no Cirkit
+- [ ] Peças chegarem e conferir a montagem com os sketches de teste
+- [ ] Firmware do receptor: Wi-Fi, broker PicoMQTT, toque + voz da flash, anel, volume
+- [ ] Firmware do emissor: deep sleep, Wi-Fi rápido, MQTT local + reserva na nuvem, bipes, bateria
+- [ ] Medir latência e consumo em deep sleep
+- [ ] Caixa do emissor (pronta ou impressa na Bambu A1) e gabinete do receptor

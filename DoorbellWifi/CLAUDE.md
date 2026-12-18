@@ -10,7 +10,7 @@ juntos com toque, voz e luz. Usuários finais são idosos: confiabilidade e volu
 ## Situação (17/12/2026)
 - Protótipo de bancada: 1 emissor + 1 receptor. Peças compradas em 16/12, chegam de 18 a 27/12.
 - Firmware atual = **sketches de teste de bancada** (não é o firmware final). Os dois compilam.
-- Protoboard do receptor no Cirkit está incompleta (faltam ESP32 e MAX98357A).
+- Protoboards do emissor e do receptor desenhadas e conferidas no Cirkit (imagens em `hardware/img/`).
 
 ## Decisões que não devem ser revertidas sem falar com o João
 - **Broker MQTT local dentro do receptor principal (PicoMQTT)**, com IP fixo; **HiveMQ Cloud só como reserva** do emissor.
@@ -56,8 +56,7 @@ py -m platformio run -d firmware/receptor               # idem para o receptor
 - Antes de commitar mudança de firmware, compilar **as duas** placas.
 
 ## Próximos passos
-1. Terminar a protoboard do receptor no Cirkit.
-2. Peças chegarem → rodar os sketches de teste (`docs/montagem-e-testes.md`).
-3. Firmware do receptor: Wi-Fi, broker PicoMQTT, toque + voz na flash (partição `huge_app.csv`), anel, volume, LWT.
-4. Firmware do emissor: deep sleep com wake no GPIO 4, Wi-Fi rápido (IP fixo + canal + BSSID, meta < 600 ms), 1 bipe ao apertar e 2 após entrega, MQTT local com reserva na nuvem, bateria no payload, anti-repique.
-5. Medir latência e consumo; caixa do emissor (pronta ou impressa na Bambu A1).
+1. Peças chegarem → rodar os sketches de teste (`docs/montagem-e-testes.md`).
+2. Firmware do receptor: Wi-Fi, broker PicoMQTT, toque + voz na flash (partição `huge_app.csv`), anel, volume, LWT.
+3. Firmware do emissor: deep sleep com wake no GPIO 4, Wi-Fi rápido (IP fixo + canal + BSSID, meta < 600 ms), 1 bipe ao apertar e 2 após entrega, MQTT local com reserva na nuvem, bateria no payload, anti-repique.
+4. Medir latência e consumo; caixa do emissor (pronta ou impressa na Bambu A1).

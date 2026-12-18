@@ -124,7 +124,7 @@ DoorbellWifi/
 
 ## Próximos passos
 
-- [ ] Terminar a protoboard do receptor no Cirkit
+- [x] Terminar a protoboard do receptor no Cirkit
 - [ ] Peças chegarem e conferir a montagem com os sketches de teste
 - [ ] Firmware do receptor: Wi-Fi, broker PicoMQTT, toque + voz da flash, anel, volume
 - [ ] Firmware do emissor: deep sleep, Wi-Fi rápido, MQTT local + reserva na nuvem, bipes, bateria

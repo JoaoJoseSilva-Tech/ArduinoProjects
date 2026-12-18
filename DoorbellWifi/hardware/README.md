@@ -7,11 +7,11 @@
 | Esquema do emissor (ESP32-C3) | [Cirkit Designer](https://app.cirkitdesigner.com/project/3d904095-b91d-42ee-9add-d8b4836c9801) |
 | Esquema do receptor (ESP32 + MAX98357A) | [Cirkit Designer](https://app.cirkitdesigner.com/project/2156e232-13ab-4fc5-9db4-8e5c1a3dcd44) |
 | Protoboard do emissor (bancada) | [Cirkit Designer](https://app.cirkitdesigner.com/project/72666267-383a-4a75-a889-bee61d96ebec) — pronta e conferida |
-| Protoboard do receptor (bancada) | [Cirkit Designer](https://app.cirkitdesigner.com/project/65147a35-de7c-4e76-9fec-e98f5b24b6bd) — **incompleta** (faltam o ESP32 e o MAX98357A) |
+| Protoboard do receptor (bancada) | [Cirkit Designer](https://app.cirkitdesigner.com/project/65147a35-de7c-4e76-9fec-e98f5b24b6bd) — conferida (ESP32 e MAX98357A ficam ao lado da placa) |
 | Montagem furo a furo das duas placas | [`protoboard-campainha.html`](protoboard-campainha.html) (abrir no navegador) |
 
 Os projetos do Cirkit ficam na conta do João. O plano grátis tem limite diário de edição.
-As imagens abaixo são exportações do Cirkit (17/12/2026), em [`img/`](img/). Quando um desenho mudar no Cirkit, exportar de novo e substituir.
+As imagens abaixo são exportações do Cirkit (17 e 18/12/2026), em [`img/`](img/). Quando um desenho mudar no Cirkit, exportar de novo e substituir.
 
 ### Emissor — esquema
 
@@ -30,7 +30,12 @@ Esta montagem do Cirkit é a conferida; a página `protoboard-campainha.html` us
 
 ![Esquema do receptor (ESP32 + MAX98357A)](img/receptor-esquema.png)
 
-A protoboard do receptor ainda não tem imagem (o desenho no Cirkit está incompleto).
+### Receptor — protoboard de bancada
+
+<img src="img/receptor-protoboard.png" alt="Protoboard do receptor" width="420">
+
+No Cirkit, o ESP32 DevKit V1 e o MAX98357A ficam ao lado da protoboard, ligados por fios: os modelos dessas duas placas na biblioteca do Cirkit não encaixam nos furos. Na protoboard ficam o capacitor de 470 µF, o resistor de 330 Ω do anel e o potenciômetro. Trilho esquerdo = 5 V (VIN), trilho direito = 3,3 V; os dois trilhos + não são ligados entre si, só os de GND.
+Ligações conferidas pela lista de nós do Cirkit em 18/12/2026.
 
 ## Pinagem
 

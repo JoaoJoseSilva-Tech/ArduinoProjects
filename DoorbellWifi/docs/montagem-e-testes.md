@@ -15,6 +15,8 @@ Roteiro para quando as peças chegarem. A montagem furo a furo está em
 
 <img src="../hardware/img/emissor-protoboard.png" alt="Protoboard do emissor" width="360">
 
+A imagem é a versão na protoboard de 830. Na pequena (400 pontos), siga o guia furo a furo.
+
 Nos primeiros testes a bateria, o TP5000 e o conector de painel ficam de fora: o C3 é alimentado pelo USB.
 
 ```powershell

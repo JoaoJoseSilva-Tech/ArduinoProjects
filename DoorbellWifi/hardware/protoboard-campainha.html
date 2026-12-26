@@ -38,8 +38,8 @@ th{font-weight:600}
 </style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head>
 <body>
 <header><div>
-<h1>Campainha montada na protoboard de 830 pontos</h1>
-<p>Montagem de bancada do emissor e do receptor, furo a furo. Cada desenho mostra onde entra cada peça e cada jumper; a lista ao lado é a ordem de montagem. Os esquemas elétricos completos estão no Cirkit Designer.</p>
+<h1>Campainha montada na protoboard</h1>
+<p>Montagem de bancada furo a furo: o emissor na protoboard pequena (400 pontos, 30 linhas) e o receptor na grande (830 pontos). Cada desenho mostra onde entra cada peça e cada jumper; a lista ao lado é a ordem de montagem. Os esquemas elétricos completos estão no Cirkit Designer.</p>
 <nav><a href="#emissor">Emissor (ESP32-C3)</a><a href="#receptor">Receptor (ESP32 + MAX98357A)</a><a href="#conferir">Antes de ligar</a></nav>
 </div></header>
 <main>
@@ -52,7 +52,7 @@ th{font-weight:600}
 
 <section id="emissor">
 <h2>Emissor de bancada: ESP32-C3 SuperMini</h2>
-<p class="lead">Nos primeiros testes a bateria, o TP5000 e o conector USB-C de painel ficam de fora: o C3 é alimentado pelo próprio USB-C do computador. Todo o resto é igual ao esquema final.</p>
+<p class="lead">Nos primeiros testes a bateria, o TP5000 e o conector USB-C de painel ficam de fora: o C3 é alimentado pelo próprio USB-C do computador. Todo o resto é igual ao esquema final. Cabe numa protoboard de 400 pontos; na de 830 funciona igual, usando as linhas 1 a 30.</p>
 <div class="grid">
 <svg id="b1" role="img" aria-label="Protoboard do emissor"></svg>
 <div>
@@ -60,12 +60,12 @@ th{font-weight:600}
 <ol>
 <li><b>C3</b> atravessando o canal nas linhas 1–8, pinos nas colunas <b>d</b> e <b>h</b>, componentes para cima e USB-C para fora da placa. Confira na serigrafia: o pino <b>5V fica em h1 (direita)</b> e o GPIO5 em d1 (esquerda). Se estiver ao contrário, a placa está virada.</li>
 <li><b>Alimentação:</b> jumper i2 (GND) → trilho − esquerdo; jumper i3 (3V3) → trilho + esquerdo. <b>Nada na linha do 5V (h1).</b></li>
-<li><b>Capacitores 470 µF</b> nas linhas 48 e 56, direto entre os trilhos + e − da esquerda. Perna longa (+) no trilho vermelho; faixa clara (−) no azul.</li>
-<li><b>LED:</b> jumper j5 (GPIO3) → e29; resistor 330 Ω de b29 a b23; LED com perna longa (ânodo) em a23 e perna curta no trilho − esquerdo.</li>
+<li><b>Capacitores 470 µF</b> perto das linhas 12 e 18, direto entre os trilhos + e − da esquerda. Perna longa (+) no trilho vermelho; faixa clara (−) no azul.</li>
+<li><b>LED:</b> jumper j5 (GPIO3) → e16; resistor 330 Ω de b16 a b22; LED com perna longa (ânodo) em a22 e perna curta no trilho − esquerdo.</li>
 <li><b>Botão</b> ao lado da placa, com dois fios: j4 (GPIO4) numa perna e j2 (GND) na outra. Use pernas em <b>diagonal</b>: funciona em qualquer orientação do botão.</li>
-<li><b>GND e 3,3 V da parte de baixo:</b> trilho − → d30; trilho + → c27; d27 → d32; e32 → e40.</li>
-<li><b>Buzzer</b> com os 3 pinos em a30–a32 e a plaquinha para fora, à esquerda: GND em a30, I/O em a31, VCC em a32. Confira os nomes na sua plaquinha. Jumper a1 (GPIO5) → e31.</li>
-<li><b>Divisor de tensão:</b> 100 kΩ de c30 a c34; 100 kΩ de b34 a b40; jumper j7 (GPIO1) → e34. Com USB ele lê o 3,3 V (≈1,65 V no pino); com a bateria, vai ler a célula.</li>
+<li><b>Buzzer</b> com os 3 pinos em j20–j22 e a plaquinha para fora, à direita: VCC em j20, I/O em j21, GND em j22. <b>Confira os nomes na sua plaquinha</b>; se a ordem for outra, troque os fios do próximo passo para seguir os nomes.</li>
+<li><b>Fios do buzzer:</b> trilho + → f20 (VCC); a1 (GPIO5) → f21 (I/O); trilho − → f22 (GND).</li>
+<li><b>Divisor de tensão:</b> 100 kΩ do trilho + esquerdo até b26; 100 kΩ de c26 a c30; a30 → trilho −; jumper i7 (GPIO1) → e26. Com USB ele lê o 3,3 V (≈1,65 V no pino); com a bateria, vai ler a célula.</li>
 </ol>
 </div></div>
 <h3>Ligações para conferir com o multímetro</h3>
@@ -156,20 +156,18 @@ function board(id,rows,items){
   svg.innerHTML=s+top.join("");
 }
 const L1=["GPIO5","GPIO6","GPIO7","GPIO8","GPIO9","GPIO10","GPIO20","GPIO21"],R1=["5V","GND","3V3","GPIO4","GPIO3","GPIO2","GPIO1","GPIO0"];
-board("b1",58,[
+board("b1",30,[
  {t:"mod",c1:"d",c2:"h",r1:1,r2:8,label:"",fill:"#1f3b57",pins:[...L1.map((n,i)=>["d",i+1,n]),...R1.map((n,i)=>["h",i+1,n])]},
  {t:"w",a:["i",2],b:["L-",2],k:"gnd"},{t:"w",a:["i",3],b:["L+",3],k:"pwr"},
  {t:"ext",x:x("R+")+44,r:4,w:80,h:30,label:"botão",fill:"#333",wires:[["j",4,"sig"],["j",2,"gnd"]]},
- {t:"ext",x:2,r:31,w:x("a")-14,h:44,label:"buzzer",fill:"#1f5fa8"},
- {t:"mod",c1:"a",c2:"a",r1:30,r2:32,label:"",fill:"#1f5fa8",pins:[["a",30,""],["a",31,""],["a",32,""]]},
- {t:"led",a:["a",23],b:["L-",23]},{t:"r",a:["b",23],b:["b",29],label:"330Ω",lx:"c"},
- {t:"w",a:["j",5],b:["e",29],k:"sig",bend:60},
- {t:"w",a:["L-",26],b:["d",30],k:"gnd"},
- {t:"w",a:["L+",27],b:["c",27],k:"pwr"},{t:"w",a:["d",27],b:["d",32],k:"pwr",bend:12},{t:"w",a:["e",32],b:["e",40],k:"pwr",bend:26},
- {t:"w",a:["a",1],b:["e",31],k:"sig",bend:-40},
- {t:"r",a:["c",30],b:["c",34],label:"100k",lx:"d"},{t:"r",a:["b",34],b:["b",40],label:"100k",lx:"c"},
- {t:"w",a:["j",7],b:["e",34],k:"adc",bend:80},
- {t:"cap",a:["L+",48],b:["L-",48],label:"C1 470µF"},{t:"cap",a:["L+",56],b:["L-",56],label:"C2 470µF"}
+ {t:"cap",a:["L+",12],b:["L-",12],label:"C1 470µF"},{t:"cap",a:["L+",18],b:["L-",18],label:"C2 470µF"},
+ {t:"w",a:["j",5],b:["e",16],k:"sig",bend:30},{t:"r",a:["b",16],b:["b",22],label:"330Ω",lx:"c"},{t:"led",a:["a",22],b:["L-",22]},
+ {t:"mod",c1:"j",c2:"j",r1:20,r2:22,label:"",fill:"#1f5fa8",pins:[["j",20,""],["j",21,""],["j",22,""]]},
+ {t:"ext",x:x("j")+12,r:21,w:120,h:60,label:"buzzer",fill:"#1f5fa8"},
+ {t:"w",a:["L+",20],b:["f",20],k:"pwr"},{t:"w",a:["a",1],b:["f",21],k:"sig",bend:-40},{t:"w",a:["L-",24],b:["f",22],k:"gnd"},
+ {t:"r",a:["L+",26],b:["b",26],label:""},{t:"r",a:["c",26],b:["c",30],label:"100k",lx:"d"},
+ {t:"ext",x:26,r:26,w:58,h:20,label:"100k →",fill:"#8a6a3a"},
+ {t:"w",a:["a",30],b:["L-",30],k:"gnd"},{t:"w",a:["i",7],b:["e",26],k:"adc",bend:20}
 ]);
 const L2=["EN","VP","VN","D34","D35","D32","D33","D25","D26","D27","D14","D12","D13","GND","VIN"],R2=["D23","D22","TX0","RX0","D21","D19","D18","D5","TX2","RX2","D4","D2","D15","GND","3V3"];
 board("b2",46,[

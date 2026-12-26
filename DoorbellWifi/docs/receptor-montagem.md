@@ -111,3 +111,6 @@ py -m platformio device monitor -b 115200
 Com o potenciômetro no mínimo o toque fica mudo: gire para o meio antes de concluir que não há som.
 O programa de teste usa no máximo uns 37% da amplitude, para poupar a USB do PC. Então o "dim-dom" em 100% ainda não é o volume
 máximo do alto-falante.
+
+**Anel apagado?** Há um teste só dele, com os 12 LEDs em vermelho, verde e azul: acrescente `-e teste_anel` ao comando de gravar.
+Compila, mas ainda não foi usado na placa. Depois, grave de novo sem o `-e` para voltar ao programa normal.

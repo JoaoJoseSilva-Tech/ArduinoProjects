@@ -3,7 +3,7 @@
 Registro da montagem de bancada iniciada em 26/12/2026. O desenho furo a furo está em
 [`../hardware/protoboard-campainha.html`](../hardware/protoboard-campainha.html) (abrir no navegador).
 
-> **Situação:** tudo montado, 11 fios conferidos por foto e continuidade testada pelo Joao em 26/12/2026. Falta gravar e testar pelo USB.
+> **Situação em 26/12/2026:** montado e gravado. **Som e anel funcionando** pelo USB do PC. Falta confirmar se a leitura do volume fica estável.
 
 <img src="../hardware/img/receptor-montado-foto.jpg" alt="Receptor montado na protoboard de 830 pontos" width="420">
 
@@ -75,8 +75,26 @@ SD (linha 22) e GAIN (linha 23) ficam soltos. Se o volume girar ao contrário, t
 - Continuidade entre os trilhos + e − da direita: **não pode apitar**. Um bipe rápido pode ser o capacitor carregando; contínuo é curto.
 - Trilho + com j6, j7, j8, j9, j10 e j12: **silêncio** em todos.
 - Faixa clara do capacitor no trilho −.
+- Pernas do resistor e pontas dos fios bem no fundo do furo.
+
+**Problemas que apareceram na montagem**
+
+| Sintoma | Causa e solução |
+|---|---|
+| Anel todo apagado, com 5 V medidos nele | Mau contato do resistor de 330 Ω na protoboard. Reencaixar resolveu |
+| D27 e resistor em linhas diferentes (30 e 31) | O sinal não chega ao anel. Os dois precisam estar na mesma linha |
+| PC não cria porta COM para a placa | Falta o driver do chip USB (item 5) |
+| Volume lido em 0%, sem som | Botão no mínimo ou mau contato nos fios de j41, j43 ou j45 |
 
 ## 5. Gravar e testar
+
+**Driver (uma vez por PC):** o chip USB desta placa é o CP2102, e o Windows não trazia o driver.
+
+1. Baixe o **CP210x Universal Windows Driver** na [Silicon Labs](https://www.silabs.com/developers/usb-to-uart-bridge-vcp-drivers?tab=downloads) e extraia o .zip.
+2. Com acesso de administrador, clique com o botão direito em `silabser.inf` e escolha **Instalar**.
+3. Tire e recoloque o cabo. Deve aparecer uma porta "Silicon Labs CP210x" (aqui, **COM7**, driver 11.6.0.420; a porta pode mudar).
+
+O emissor não precisa disso: o ESP32-C3 tem USB próprio.
 
 ```powershell
 cd "$HOME\Documents\Claude\ArduinoProjects\DoorbellWifi"
@@ -86,8 +104,10 @@ py -m platformio device monitor -b 115200
 
 | Teste | Esperado | Resultado |
 |---|---|---|
-| Anel | Luz azul girando pelos 12 LEDs | a testar |
-| Som | "Dim-dom" a cada 5 s | a testar |
-| Volume | `volume: NN%` muda ao girar, e o toque seguinte acompanha | a testar |
+| Anel | Luz azul girando pelos 12 LEDs | Funcionou depois de reencaixar o resistor; 5 V medidos no anel |
+| Som | "Dim-dom" a cada 5 s | Funcionou; sem erro de I2S, queda de energia ou reinício na serial |
+| Volume | `volume: NN%` muda ao girar, e o toque seguinte acompanha | Vai de 0 a 100%, mas a leitura pulou durante o giro; falta conferir a estabilidade |
 
 Com o potenciômetro no mínimo o toque fica mudo: gire para o meio antes de concluir que não há som.
+O programa de teste usa no máximo uns 37% da amplitude, para poupar a USB do PC. Então o "dim-dom" em 100% ainda não é o volume
+máximo do alto-falante.

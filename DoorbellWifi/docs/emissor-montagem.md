@@ -112,13 +112,13 @@ O Monitor Serial do Arduino IDE precisa estar fechado, senão ocupa a porta COM.
 |---|---|---|
 | Ao ligar | LED pisca 3 vezes, 1 bipe | Gravou e o apito contínuo do programa antigo parou |
 | Apertar o botão | LED acende e 2 bipes, uma linha `botão apertado` por toque | 3 toques registrados, LED e 2 bipes em cada um |
+| Resistor do LED no multímetro | 330 Ω | Perto de 330 Ω |
 | Leitura da bateria pelo USB | Perto de 3300 mV, estável | 3234 a 3236 mV em 30 leituras |
 
 Buzzer apitando sem parar: o programa está com a lógica invertida. O MH-FMD (`低电平触发` na placa = acionado em nível baixo)
 pede `BUZZER_LIGA = LOW`, como já está no código.
 
 **Ainda não testado:** funcionamento com a bateria, consumo, deep sleep e Wi-Fi.
-Também falta anotar o valor medido do resistor do LED: pelas fotos, a terceira faixa é escura (marrom = 330 Ω; preto = 33 Ω).
 
 ## Por que cada peça está ali
 

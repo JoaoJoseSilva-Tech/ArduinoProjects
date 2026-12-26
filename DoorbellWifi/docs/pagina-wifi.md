@@ -89,4 +89,6 @@ minuto. Com um celular na rede própria, espera até 10 minutos entre tentativas
 | Escolher um toque e tocar em **Ouvir** | Toca com a cor dele |
 | Tocar em **Usar este**, desligar e ligar | A escolha continua salva |
 
-**Som alto só com a fonte de 5 V/2 A.** Na USB do PC, deixe o botão no mudo.
+**Som alto só com a fonte de 5 V/2 A.** Na USB do PC, deixe o botão no mínimo.
+
+**Volume mínimo:** a campainha nunca fica muda. Com o botão no fim, ainda toca baixinho (`VOLUME_MINIMO`, 10%, no `main.cpp`).

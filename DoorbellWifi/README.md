@@ -135,7 +135,7 @@ DoorbellWifi/
 - [x] Montar o emissor e conferir com o sketch de teste (26/12/2026)
 - [ ] Montar o receptor e conferir com o sketch de teste
 - [ ] Página de configuração do Wi-Fi no receptor
-- [ ] Pareamento do emissor com o receptor (programado, falta testar)
+- [x] Pareamento do emissor com o receptor e toque pelo Wi-Fi (0,3 s na bancada)
 - [ ] Firmware do receptor: Wi-Fi, broker PicoMQTT, toque + voz da flash, anel, volume
 - [ ] Firmware do emissor: deep sleep, Wi-Fi rápido, MQTT local + reserva na nuvem, bipes, bateria
 - [ ] Medir latência e consumo em deep sleep

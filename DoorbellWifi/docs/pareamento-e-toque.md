@@ -1,7 +1,7 @@
 # Do botão ao toque: como as placas conversam
 
-> **Situação (26/12/2026):** programa escrito, **o pareamento funcionou de primeira nas placas**. O toque chega, mas demorava
-> 7 s ou mais e falhou uma vez; a correção (atalho com o IP) está em teste.
+> **Situação (26/12/2026):** programa escrito, **pareamento e toque funcionando nas placas**, na bancada. Falta testar no lugar do portão, com o
+> roteador religado e com a bateria.
 > O uso e as decisões estão em [`configuracao-e-pareamento.md`](configuracao-e-pareamento.md); a página, em [`pagina-wifi.md`](pagina-wifi.md).
 
 São duas conversas diferentes:
@@ -90,9 +90,22 @@ Wi-Fi da casa, mas o receptor só toca com assinatura válida. O PicoMQTT não g
 No Monitor Serial do emissor (115200), cada toque mostra o tempo: `Wi-Fi em X ms, total Y ms`. A meta é ficar abaixo de 600 ms.
 **A senha do Wi-Fi não aparece no Monitor Serial.**
 
+## Resultados na bancada (26/12/2026)
+
+Emissor no USB do PC e receptor na fonte, perto do roteador.
+
+| Versão | Toque completo (do aperto à confirmação) |
+|---|---|
+| Primeira | 6,7 s; depois, uma falha após 8 s |
+| Com o atalho do IP | 3,5 e 3,8 s |
+| Com o atalho e 20 MHz nas duas placas | 1,2 s, 1,0 s, 0,30 s, 0,30 s e 0,28 s; 5 de 5 entregues |
+
+A tentativa de baixar a potência do rádio do emissor (8,5 dBm) não mudou nada, então ficou na máxima.
+
 ## O que ainda falta
 
-- **Dormir entre os toques** (deep sleep), junto com a montagem da bateria.
+- **Dormir entre os toques** (deep sleep), junto com a montagem da bateria. Renovar o endereço deixa o rádio ligado mais uns 3 s por toque:
+  para poupar bateria, talvez baste uma vez por dia.
 - **Buscar sozinho** a senha nova quando o Wi-Fi da casa mudar. Por enquanto, é preciso parear de novo.
 - Nuvem de reserva (HiveMQ).
 - Fixar o endereço do receptor no roteador, para o IP da página não mudar (opcional).

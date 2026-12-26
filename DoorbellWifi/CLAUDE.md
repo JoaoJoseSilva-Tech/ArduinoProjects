@@ -9,7 +9,7 @@ juntos com toque, voz e luz. Usuários finais são idosos: confiabilidade e volu
 
 ## Situação (26/12/2026)
 - Protótipo de bancada: 1 emissor + 1 receptor. **Emissor montado e testado pelo USB** (LED, buzzer, botão, divisor lendo 3,23 V); ainda sem bateria. Receptor montado e gravado, **som e anel funcionando**; volume melhorou com os 4 toques novos, falta testar com caixa (`docs/receptor-montagem.md`).
-- Firmware: os dois são o programa principal em construção. Receptor: Wi-Fi, página, 4 toques, broker e pareamento. Emissor: pareia e entrega o toque pelo Wi-Fi, **sem deep sleep ainda**. Pareamento e toque **sem teste nas placas** (`docs/pareamento-e-toque.md`).
+- Firmware: os dois são o programa principal em construção. Receptor: Wi-Fi, página, 4 toques, broker e pareamento. Emissor: pareia e entrega o toque pelo Wi-Fi, **sem deep sleep ainda**. Pareamento e toque **funcionando na bancada, em uns 0,3 s** (`docs/pareamento-e-toque.md`).
 - Protoboards do emissor e do receptor desenhadas e conferidas no Cirkit (imagens em `hardware/img/`).
 
 ## Decisões que não devem ser revertidas sem falar com o João
@@ -64,7 +64,7 @@ py -m platformio run -d firmware/receptor               # idem para o receptor
 ## Próximos passos
 - **Antes de instalar em casa:** apagar `SENHA_PROPRIA_TESTE` do `firmware/receptor/platformio.ini` (senha fixa só para a bancada).
 1. Testar o falante numa caixa, para aumentar o volume (`docs/receptor-montagem.md`, item 6).
-2. Testar pareamento e toque nas placas (`docs/pareamento-e-toque.md`).
+2. Testar o toque no lugar do portão e com o roteador religado (`docs/pareamento-e-toque.md`).
 3. Firmware do receptor: voz na flash (partição `huge_app.csv`), alerta de bateria e de emissor sumido.
 4. Firmware do emissor: deep sleep com wake no GPIO 4 (`esp_sleep_enable_gpio_wakeup_on_hp_periph_powerdown`; a antiga `esp_deep_sleep_enable_gpio_wakeup` não existe mais), medir o tempo com DHCP (meta < 600 ms), reserva na nuvem (o programa já ocupa 82% da partição; TLS pode exigir `board_build.partitions = huge_app.csv`). Buzzer apita em LOW: segurar o GPIO 5 em HIGH também no deep sleep (`gpio_hold_en`).
 5. Medir latência e consumo; caixa do emissor (pronta ou impressa na Bambu A1).

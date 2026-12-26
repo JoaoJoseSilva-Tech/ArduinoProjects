@@ -12,7 +12,7 @@ namespace {
 constexpr uint32_t TEMPO_TENTATIVA_MS   = 20 * 1000;       // cada tentativa de conexão
 constexpr uint32_t ENTRE_TENTATIVAS_MS  = 5 * 1000;
 constexpr uint32_t ABRIR_PROPRIA_MS     = 3 * 60 * 1000;   // sem o Wi-Fi da casa por esse tempo: abre a rede própria
-constexpr uint32_t ENTRE_TENTATIVAS_PROPRIA_MS = 60 * 1000;      // com a rede própria aberta, tenta menos
+constexpr uint32_t ENTRE_TENTATIVAS_PROPRIA_MS = 30 * 1000;      // com a rede própria aberta, tenta menos
 constexpr uint32_t ESPERA_COM_CELULAR_MS = 10 * 60 * 1000; // celular na página: não atrapalhar com tentativas
 constexpr uint32_t FECHAR_PROPRIA_MS    = 3 * 60 * 1000;   // depois de conectar, dá tempo de ver o resultado no celular
 constexpr uint32_t FECHAR_PROPRIA_MAX_MS = 10 * 60 * 1000; // mesmo com alguém conectado nela

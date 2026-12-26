@@ -1,7 +1,7 @@
 # Do botão ao toque: como as placas conversam
 
-> **Situação (26/12/2026):** programa escrito, **pareamento e toque funcionando nas placas**, na bancada. Falta testar no lugar do portão, com o
-> roteador religado e com a bateria.
+> **Situação (26/12/2026):** programa escrito, **pareamento e toque funcionando nas placas**, na bancada e com o emissor num power bank
+> (o João não registrou o lugar nem a quantidade de toques). Falta testar com o roteador religado e com a bateria.
 > O uso e as decisões estão em [`configuracao-e-pareamento.md`](configuracao-e-pareamento.md); a página, em [`pagina-wifi.md`](pagina-wifi.md).
 
 São duas conversas diferentes:
@@ -32,7 +32,7 @@ que só o emissor abre. Nada disso fica escrito no código: é sorteado a cada p
 3. Fala com o último IP do receptor. Se não responder, procura pelo nome `campainha.local`.
 4. Publica em `campainha/toque`: `{"id":"portao","seq":12,"bat_mv":3280,"ass":"..."}`
 5. O receptor confere a assinatura, responde em `campainha/entregue` e **toca**. Depois do som, o anel pisca por 15 s.
-6. O emissor recebe a confirmação e dá **2 bipes**. Se em 15 s não conseguir, dá **1 bipe longo**.
+6. O emissor recebe a confirmação e dá **2 bipes**. Se em 20 s não conseguir, dá **1 bipe longo**.
 
 - **Por que o atalho guarda o IP:** pedir um endereço ao roteador levou mais de 3 s em 24 de 24 medições (26/12/2026); entrar no Wi-Fi,
   só 0,4 s. Depois de entregar, sem ninguém esperando, o emissor renova esse endereço, para o roteador não dá-lo a outro aparelho.
@@ -85,7 +85,7 @@ Wi-Fi da casa, mas o receptor só toca com assinatura válida. O PicoMQTT não g
 | **Sim, piscou** | A campainha toca, 2 bipes, anel verde, "Botão pareado" |
 | Apertar uma vez | 1 bipe, a campainha toca, 2 bipes |
 | Desligar e ligar as duas placas e apertar | Toca sem parear de novo |
-| Desligar o receptor e apertar | 1 bipe longo depois de uns 15 s |
+| Desligar o receptor e apertar | 1 bipe longo depois de uns 20 s |
 
 No Monitor Serial do emissor (115200), cada toque mostra o tempo: `Wi-Fi em X ms, total Y ms`. A meta é ficar abaixo de 600 ms.
 **A senha do Wi-Fi não aparece no Monitor Serial.**
@@ -99,6 +99,11 @@ Emissor no USB do PC e receptor na fonte, perto do roteador.
 | Primeira | 6,7 s; depois, uma falha após 8 s |
 | Com o atalho do IP | 3,5 e 3,8 s |
 | Com o atalho e 20 MHz nas duas placas | 1,2 s, 1,0 s, 0,30 s, 0,30 s e 0,28 s; 5 de 5 entregues |
+
+Na percepção do João, o toque ficou "quase em tempo real".
+
+Um 6º toque, 3 minutos depois, levou 2,95 s, quase tudo esperando o receptor. Causa não confirmada: ele pode ter sido apertado com o receptor
+religando. Depois disso, o emissor passou a repetir em 0,5 s quando o receptor não atende e a registrar em que etapa falhou.
 
 A tentativa de baixar a potência do rádio do emissor (8,5 dBm) não mudou nada, então ficou na máxima.
 

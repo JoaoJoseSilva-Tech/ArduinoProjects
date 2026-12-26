@@ -14,7 +14,7 @@ juntos com toque, voz e luz. Usuários finais são idosos: confiabilidade e volu
 
 ## Decisões que não devem ser revertidas sem falar com o João
 - **Broker MQTT local dentro do receptor principal (PicoMQTT)**, achado por mDNS; **HiveMQ Cloud só como reserva** do emissor.
-- **Wi-Fi configurado só na página do receptor; o emissor recebe tudo por pareamento** (ESP-NOW cifrado, janela de 2 min aberta no receptor + segurar o botão ~10 s). Nada de Wi-Fi fixo no código. Ler `docs/configuracao-e-pareamento.md` antes de programar. Página programada (`docs/pagina-wifi.md`), sem teste na placa; pareamento ainda não programado.
+- **Wi-Fi configurado só na página do receptor; o emissor recebe tudo por pareamento** (ESP-NOW cifrado, janela de 2 min aberta no receptor + segurar o botão ~10 s). Nada de Wi-Fi fixo no código. Ler `docs/configuracao-e-pareamento.md` antes de programar. Página programada e testada na placa (`docs/pagina-wifi.md`); pareamento ainda não programado.
 - Áudio por **I2S no MAX98357A** (não DAC interno, não PAM8403). Volume por software lendo o pot no GPIO 34, com mínimo de 10%: a campainha nunca fica muda.
 - Bateria **LiFePO4** direto no **3V3** do C3 (nunca 5V). Recarga pelo **TP5000 no modo LiFePO4 (3,6 V)** dentro da caixa, com USB-C de painel.
 - LED do emissor no **GPIO 3** (GPIO 8 é strapping e tem LED da placa).
@@ -59,7 +59,7 @@ py -m platformio run -d firmware/receptor               # idem para o receptor
 
 ## Próximos passos
 - **Antes de instalar em casa:** apagar `SENHA_PROPRIA_TESTE` do `firmware/receptor/platformio.ini` (senha fixa só para a bancada).
-1. Testar a página de Wi-Fi do receptor na placa; aumentar o volume (`docs/receptor-montagem.md`, item 6).
+1. Testar o falante numa caixa, para aumentar o volume (`docs/receptor-montagem.md`, item 6).
 2. Pareamento do emissor (`docs/configuracao-e-pareamento.md`).
 3. Firmware do receptor: broker PicoMQTT, toque + voz na flash (partição `huge_app.csv`), anel, volume, LWT.
 4. Firmware do emissor: deep sleep com wake no GPIO 4, Wi-Fi rápido (canal + BSSID guardados; medir com DHCP, meta < 600 ms), 1 bipe ao apertar e 2 após entrega, MQTT local com reserva na nuvem, bateria no payload, anti-repique. Buzzer apita em LOW: segurar o GPIO 5 em HIGH também no deep sleep (`gpio_hold_en`).

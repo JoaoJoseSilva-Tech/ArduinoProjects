@@ -1,6 +1,6 @@
 # Configuração do Wi-Fi e pareamento
 
-> **Situação (26/12/2026): decidido com o João. A página de Wi-Fi está programada ([`pagina-wifi.md`](pagina-wifi.md)), sem teste na placa. O pareamento ainda não foi programado.**
+> **Situação (26/12/2026): decidido com o João. A página de Wi-Fi está programada e testada na placa ([`pagina-wifi.md`](pagina-wifi.md)). O pareamento ainda não foi programado.**
 > Ordem combinada: 1) teste do receptor, 2) página de Wi-Fi no receptor, 3) pareamento do emissor.
 
 **Objetivo:** configurar em casa e levar para a casa dos pais sem recompilar. O Wi-Fi é digitado **uma vez só**, na

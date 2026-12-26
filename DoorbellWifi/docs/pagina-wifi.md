@@ -1,7 +1,7 @@
 # Página do receptor (Wi-Fi e toque): como funciona o código
 
-> **Situação (26/12/2026):** programa escrito e página testada num navegador com um receptor simulado. Na placa, a rede própria, a página
-> e a conexão com o Wi-Fi da casa **funcionaram** (26/12/2026). Faltam os outros testes da tabela no fim.
+> **Situação (26/12/2026):** **testado na placa pelo João, e tudo funcionou**: rede própria, conexão com o Wi-Fi da casa,
+> reconexão ao religar na fonte e a página pela rede da casa. No celular dele, `campainha.local` não abriu, só o IP; no PC, os dois abriram.
 > O fluxo completo, com o pareamento, está em [`configuracao-e-pareamento.md`](configuracao-e-pareamento.md).
 
 ## O caminho, do celular até a flash

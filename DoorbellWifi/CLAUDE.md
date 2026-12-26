@@ -57,6 +57,10 @@ py -m platformio run -d firmware/receptor               # idem para o receptor
 - Primeira compilação baixa ~1 GB de toolchain em `%USERPROFILE%\.platformio` e leva uns 10 min.
 - Antes de commitar mudança de firmware, compilar **as duas** placas.
 
+## Armadilhas do Wi-Fi já medidas (26/12/2026)
+- **Sempre `esp_wifi_set_bandwidth(WIFI_IF_STA, WIFI_BW20)` antes do `WiFi.begin()`**: no padrão (40 MHz), ping de uns 300 ms; em 20 MHz, uns 8 ms (`-e teste_rede` no receptor).
+- **DHCP leva mais de 3 s** neste core: o emissor reaproveita o último IP e renova depois do toque (`-e teste_wifi` no emissor).
+
 ## Próximos passos
 - **Antes de instalar em casa:** apagar `SENHA_PROPRIA_TESTE` do `firmware/receptor/platformio.ini` (senha fixa só para a bancada).
 1. Testar o falante numa caixa, para aumentar o volume (`docs/receptor-montagem.md`, item 6).

@@ -63,6 +63,7 @@ void ligarRadio() {
   WiFi.setHostname("campainha-portao");
   WiFi.mode(WIFI_STA);
   esp_wifi_set_country_code("BR", true);  // libera os canais 12 e 13
+  esp_wifi_set_bandwidth(WIFI_IF_STA, WIFI_BW20);  // no padrão (40 MHz) a rede responde devagar; ver rede.cpp do receptor
   WiFi.setSleep(false);          // resposta mais rápida; fica ligado só por poucos segundos
 }
 

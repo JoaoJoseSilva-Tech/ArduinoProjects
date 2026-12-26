@@ -4,6 +4,7 @@
 #include <Preferences.h>
 #include <WiFi.h>
 #include <esp_mac.h>
+#include <esp_wifi.h>
 #include "campainha_config.h"
 
 namespace {
@@ -107,6 +108,8 @@ void tentar(const Rede &rede) {
   tentando = true;
   inicioTentativa = millis();
   Serial.printf("[rede] conectando em \"%s\"\n", rede.nome.c_str());
+  // Canal de 20 MHz. No padrão (40 MHz) a placa levava uns 300 ms para responder; assim, uns 8 ms (medido em 26/12/2026).
+  if (esp_wifi_set_bandwidth(WIFI_IF_STA, WIFI_BW20) != ESP_OK) Serial.println("[rede] ERRO ao escolher 20 MHz");
   WiFi.begin(rede.nome.c_str(), rede.senha.c_str());
 }
 

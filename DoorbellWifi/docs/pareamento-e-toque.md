@@ -36,6 +36,8 @@ que só o emissor abre. Nada disso fica escrito no código: é sorteado a cada p
 
 - **Por que o atalho guarda o IP:** pedir um endereço ao roteador levou mais de 3 s em 24 de 24 medições (26/12/2026); entrar no Wi-Fi,
   só 0,4 s. Depois de entregar, sem ninguém esperando, o emissor renova esse endereço, para o roteador não dá-lo a outro aparelho.
+- **Por que 20 MHz:** no modo padrão (40 MHz), o receptor respondia em uns 300 ms, com atrasos de mais de 1 s. Em 20 MHz, em uns 8 ms.
+  Medido com `teste_rede` em 3 rodadas (26/12/2026). Anel, som e broker não eram a causa.
 - `seq` é um contador que só cresce. Quem gravar um toque e repetir depois é recusado.
 - `ass` é a assinatura, feita com a chave do par. Sem a chave, não dá para inventar um toque.
 - Se a confirmação se perder, o emissor manda o **mesmo** número de novo. O receptor confirma sem tocar duas vezes.

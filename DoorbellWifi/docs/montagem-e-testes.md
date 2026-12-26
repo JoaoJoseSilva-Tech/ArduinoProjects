@@ -38,7 +38,7 @@ Se a gravação falhar, segure o botão **BOOT** da placa, aperte e solte **RESE
 
 ## Receptor (ESP32 DevKit)
 
-Montagem furo a furo: [`../hardware/protoboard-campainha.html`](../hardware/protoboard-campainha.html). O esquema do Cirkit ainda mostra
+Passo a passo e tabela de fios: [`receptor-montagem.md`](receptor-montagem.md). Desenho: [`../hardware/protoboard-campainha.html`](../hardware/protoboard-campainha.html). O esquema do Cirkit ainda mostra
 os pinos antigos (DIN no GPIO 22 e potenciômetro no 3V3); hoje são GPIO 33 e GPIO 32.
 
 ```powershell

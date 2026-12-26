@@ -8,7 +8,7 @@ receptores em casa (ESP32 DevKit V1 + MAX98357A + alto-falante + anel WS2812 + p
 juntos com toque, voz e luz. Usuários finais são idosos: confiabilidade e volume/luz importam mais que recursos.
 
 ## Situação (26/12/2026)
-- Protótipo de bancada: 1 emissor + 1 receptor. **Emissor montado e testado pelo USB** (LED, buzzer, botão, divisor lendo 3,23 V); ainda sem bateria. Receptor por montar.
+- Protótipo de bancada: 1 emissor + 1 receptor. **Emissor montado e testado pelo USB** (LED, buzzer, botão, divisor lendo 3,23 V); ainda sem bateria. Receptor com as peças encaixadas; faltam os fios e o teste (`docs/receptor-montagem.md`).
 - Firmware atual = **sketches de teste de bancada** (não é o firmware final). Os dois compilam.
 - Protoboards do emissor e do receptor desenhadas e conferidas no Cirkit (imagens em `hardware/img/`).
 
@@ -36,7 +36,7 @@ Ao mudar um pino: atualizar o `main.cpp`, este arquivo, o `README.md` e o `hardw
 - `firmware/comum/include/secrets.h` — **nunca versionar** (está no `.gitignore`). Só para testes de desenvolvimento: os sketches de teste não usam e o firmware final guarda os dados na flash (página + pareamento).
 - `firmware/emissor/` e `firmware/receptor/` — um projeto PlatformIO por placa; pinos no topo de cada `src/main.cpp`.
 - `hardware/` — links do Cirkit, `img/` (esquemas e protoboard exportados do Cirkit; reexportar quando o desenho mudar), `protoboard-campainha.html` (montagem furo a furo), orçamento (a planilha viva é a do Google Drive).
-- `docs/ambiente.md` (remontar o ambiente), `docs/montagem-e-testes.md` (roteiro de bancada), `docs/configuracao-e-pareamento.md` (fluxo de Wi-Fi e pareamento), `docs/emissor-montagem.md` (emissor montado: solda, fios, erros, resultados), `docs/projeto-original.pdf`.
+- `docs/ambiente.md` (remontar o ambiente), `docs/montagem-e-testes.md` (roteiro de bancada), `docs/configuracao-e-pareamento.md` (fluxo de Wi-Fi e pareamento), `docs/emissor-montagem.md` (emissor montado: solda, fios, erros, resultados), `docs/receptor-montagem.md` (receptor, em andamento), `docs/projeto-original.pdf`.
 
 ## Tópicos MQTT
 - `campainha/toque` — emissor publica `{"id":"portao","seq":N,"bat_mv":3280}`; receptores tocam.

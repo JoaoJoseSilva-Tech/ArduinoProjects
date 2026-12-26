@@ -75,7 +75,7 @@ th{font-weight:600}
 <section id="receptor">
 <h2>Receptor: ESP32 DevKit V1 + MAX98357A</h2>
 <p class="lead">As duas fileiras da DevKit V1 comprada ficam a 25,4 mm uma da outra (10 furos). Na protoboard de 830 sobra furo livre <b>de um lado só</b>. Por isso todas as ligações saem do lado direito, onde ficam VIN, GND, D25, D26, D27, D32, D33 e D34. Só há um trilho de alimentação: 5 V.</p>
-<div class="warn"><b>Só os trilhos da direita são usados.</b> O trilho + tem 5 V: nunca ligue um pino D do ESP32 nele.</div>
+<div class="warn"><b>Só os trilhos da direita são usados.</b> O <b>+ é o de dentro</b> (vermelho, perto da coluna j) e o <b>− é o de fora</b> (azul). O trilho + tem 5 V: nunca ligue um pino D do ESP32 nele.</div>
 <div class="grid">
 <svg id="b2" role="img" aria-label="Protoboard do receptor"></svg>
 <div>
@@ -87,7 +87,7 @@ th{font-weight:600}
 <li><b>Fios do amplificador:</b> trilho + → j20 (VIN); trilho − → j21 (GND); j9 (D33) → j24 (DIN); j7 (D26) → j25 (BCLK); j8 (D25) → j26 (LRC). SD e GAIN ficam soltos. Alto-falante no borne do módulo: terminal + no + do borne (lado do VIN), terminal − no − (lado do LRC).</li>
 <li><b>Anel WS2812:</b> j6 (D27) → j30; resistor 330 Ω de h30 a h34; fio de entrada de dados do anel (contato DI, nunca DO) em j34; fio 5V no trilho +; fio GND no trilho −. No verso deste anel (WCMCU-2812B-12) os contatos vêm nesta ordem: DO, GND, 5V, DI; o DO fica sem fio.</li>
 <li><b>Capacitor 470 µF</b> entre os trilhos + e − da direita, perto da linha 36: perna longa no +, faixa clara no −.</li>
-<li><b>Potenciômetro 10k</b> com as pernas em f40, f42 e f44. Fios: j10 (D32) → j40; j12 (D34) → j42 (perna do meio); trilho − → j44. O D32 fica sempre em 3,3 V pelo programa e alimenta o potenciômetro. Se o volume girar ao contrário, troque os fios de j40 e j44.</li>
+<li><b>Potenciômetro 10k</b> com as pernas em f41, f43 e f45. Fios: j10 (D32) → j41; j12 (D34) → j43 (perna do meio); trilho − → j45. O D32 fica sempre em 3,3 V pelo programa e alimenta o potenciômetro. Se o volume girar ao contrário, troque os fios de j41 e j45.</li>
 </ol>
 </div></div>
 <h3>Ligações para conferir com o multímetro</h3>
@@ -108,7 +108,7 @@ th{font-weight:600}
 <script>
 {
 const P=16,X0=96,Y0=34;
-const C={"L+":0,"L-":1,a:3,b:4,c:5,d:6,e:7,f:10,g:11,h:12,i:13,j:14,"R-":16,"R+":17};
+const C={"L+":0,"L-":1,a:3,b:4,c:5,d:6,e:7,f:10,g:11,h:12,i:13,j:14,"R+":16,"R-":17};
 const x=c=>X0+C[c]*P,y=r=>Y0+(r-1)*P;
 const col={pwr:"#d93a3a",gnd:"#2f6fd6",sig:"#f0a020",dat:"#2bb673",adc:"#9a5cd6"};
 const esc=s=>String(s).replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));
@@ -179,11 +179,11 @@ board("b2",46,[
  {t:"w",a:["j",9],b:["j",24],k:"dat",bend:-22},{t:"w",a:["j",7],b:["j",25],k:"dat",bend:-44},{t:"w",a:["j",8],b:["j",26],k:"dat",bend:-66},
  {t:"w",a:["j",6],b:["j",30],k:"sig",bend:26},
  {t:"r",a:["h",30],b:["h",34],label:"330Ω",lx:"f"},
- {t:"ext",x:x("R+")+44,r:34,w:86,h:28,label:"anel WS2812",fill:"#2a2a2a",wires:[["j",34,"sig",1],["R+",33,"pwr",1],["R-",35,"gnd",1]]},
- {t:"cap",a:["R-",38],b:["R+",38],label:"470µF"},
- {t:"mod",c1:"f",c2:"f",r1:40,r2:44,label:"",fill:"#3d6b8f",pins:[["f",40,""],["f",42,""],["f",44,""]]},
- {t:"ext",x:x("a"),r:42,w:x("e")-x("a")+16,h:60,label:"pot 10k",fill:"#3d6b8f"},
- {t:"w",a:["j",10],b:["j",40],k:"adc",bend:38},{t:"w",a:["j",12],b:["j",42],k:"adc",bend:52},{t:"w",a:["R-",44],b:["j",44],k:"gnd"}
+ {t:"ext",x:x("R-")+44,r:34,w:86,h:28,label:"anel WS2812",fill:"#2a2a2a",wires:[["j",34,"sig",1],["R+",33,"pwr",1],["R-",35,"gnd",1]]},
+ {t:"cap",a:["R+",36],b:["R-",36],label:"470µF"},
+ {t:"mod",c1:"f",c2:"f",r1:41,r2:45,label:"",fill:"#3d6b8f",pins:[["f",41,""],["f",43,""],["f",45,""]]},
+ {t:"ext",x:x("a"),r:43,w:x("e")-x("a")+16,h:60,label:"pot 10k",fill:"#3d6b8f"},
+ {t:"w",a:["j",10],b:["j",41],k:"adc",bend:38},{t:"w",a:["j",12],b:["j",43],k:"adc",bend:52},{t:"w",a:["R-",45],b:["j",45],k:"gnd"}
 ]);
 const rows=(id,d)=>document.getElementById(id).innerHTML=d.map(r=>`<tr><td>${esc(r[0])}</td><td>${esc(r[1])}</td></tr>`).join("");
 rows("t1",[["3,3 V","3V3 do C3, + dos dois capacitores, VCC do buzzer, 100k de cima do divisor"],["GND","GND do C3, − dos capacitores, botão, cátodo do LED, GND do buzzer, 100k de baixo"],["GPIO4","botão (outra perna, em diagonal)"],["GPIO3","330 Ω → ânodo do LED"],["GPIO5","I/O do buzzer"],["GPIO1","meio do divisor (entre os dois 100k)"],["5V","nada"]]);

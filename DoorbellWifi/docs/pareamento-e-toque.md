@@ -31,7 +31,7 @@ que só o emissor abre. Nada disso fica escrito no código: é sorteado a cada p
 2. O emissor entra no Wi-Fi pelo **atalho**: repete canal, roteador e endereço IP da última vez.
 3. Fala com o último IP do receptor. Se não responder, procura pelo nome `campainha.local`.
 4. Publica em `campainha/toque`: `{"id":"portao","seq":12,"bat_mv":3280,"ass":"..."}`
-5. O receptor confere a assinatura, responde em `campainha/entregue` e **toca**. Depois do som, o anel pisca por 15 s.
+5. O receptor confere a assinatura, responde em `campainha/entregue` e **toca 3 vezes**, sem o emissor precisar esperar. Depois do som, o anel pisca por 15 s.
 6. O emissor recebe a confirmação e dá **2 bipes**. Se em 20 s não conseguir, dá **1 bipe longo**.
 
 - **Por que o atalho guarda o IP:** pedir um endereço ao roteador levou mais de 3 s em 24 de 24 medições (26/12/2026); entrar no Wi-Fi,

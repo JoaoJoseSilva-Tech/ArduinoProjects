@@ -1,4 +1,6 @@
 // MODELO. Copie este arquivo para "secrets.h" (mesma pasta) e preencha.
+// Só para testes de desenvolvimento: o firmware final recebe o Wi-Fi pela página do receptor e por
+// pareamento (ver docs/configuracao-e-pareamento.md).
 // O secrets.h está no .gitignore e nunca vai para o GitHub.
 #pragma once
 

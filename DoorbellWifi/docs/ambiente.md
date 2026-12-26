@@ -27,23 +27,14 @@ git clone https://github.com/JoaoJoseSilva-Tech/ArduinoProjects.git
 O repositório é privado: na primeira vez o Git abre o login do GitHub (conta JoaoJoseSilva-Tech) pelo
 Git Credential Manager.
 
-## 3. Criar o secrets.h
+## 3. Dados do Wi-Fi
 
-O `secrets.h` tem a senha do Wi-Fi e as credenciais do broker. Ele **não está no GitHub**; é preciso recriar:
+**Não é preciso criar o `secrets.h`** para compilar nem para os testes de bancada. O firmware final também não vai usá-lo: o
+Wi-Fi será digitado na página do receptor e passado ao emissor por pareamento, sem recompilar. Ver
+[`configuracao-e-pareamento.md`](configuracao-e-pareamento.md) (decidido, ainda não programado).
 
-```powershell
-cd "$HOME\Documents\Claude\ArduinoProjects\DoorbellWifi\firmware\comum\include"
-Copy-Item secrets.example.h secrets.h
-notepad secrets.h
-```
-
-Preencha:
-- `WIFI_SSID` e `WIFI_SENHA` da rede de casa (rede de 2,4 GHz: o ESP32 não pega 5 GHz).
-- `WIFI_CANAL` e `WIFI_BSSID` do roteador (o app do roteador ou um app de análise de Wi-Fi no celular mostra).
-- IPs fixos do emissor e do receptor principal, **fora da faixa do DHCP** do roteador.
-- Usuário e senha do broker local (você escolhe) e, se for usar a reserva, os dados do HiveMQ Cloud.
-
-Os sketches de teste de bancada não usam o `secrets.h`; o firmware final vai exigir.
+O `secrets.example.h`, em `firmware/comum/include`, continua como modelo para testes de desenvolvimento. Se for usar, copie
+com o nome `secrets.h` na mesma pasta e preencha. Ele está no `.gitignore`: nunca vai para o GitHub.
 
 ## 4. Abrir e compilar
 
@@ -82,7 +73,7 @@ experimentos pequenos. Se ele estiver aberto, feche o Monitor Serial antes de gr
 | `firmware/emissor/src/main.cpp` | Programa do botão do portão | Lógica e pinos do emissor |
 | `firmware/receptor/src/main.cpp` | Programa do receptor | Lógica e pinos do receptor |
 | `firmware/comum/include/campainha_config.h` | Tópicos MQTT, portas e tempos | Só para mudar o comportamento |
-| `firmware/comum/include/secrets.h` | Wi-Fi, IPs e senhas da casa | Sim, em cada PC; nunca vai para o Git |
+| `firmware/comum/include/secrets.h` | Wi-Fi e senhas para testes de desenvolvimento | Opcional; nunca vai para o Git |
 
 ## 5. Drivers USB
 
@@ -98,7 +89,7 @@ experimentos pequenos. Se ele estiver aberto, feche o Monitor Serial antes de gr
 | GitHub | Código | `JoaoJoseSilva-Tech/ArduinoProjects` (privado) |
 | Cirkit Designer | Esquemas e protoboard | Conta do João; links em [`../hardware/README.md`](../hardware/README.md) |
 | Google Drive | Orçamento | Planilha linkada em [`../hardware/README.md`](../hardware/README.md) |
-| HiveMQ Cloud | Broker MQTT de reserva (plano grátis) | Criar o cluster quando o firmware do emissor estiver pronto; credenciais só no `secrets.h` |
+| HiveMQ Cloud | Broker MQTT de reserva (plano grátis) | Criar o cluster quando o firmware do emissor estiver pronto; credenciais nunca no Git |
 
 ## 7. Conferir que deu certo
 

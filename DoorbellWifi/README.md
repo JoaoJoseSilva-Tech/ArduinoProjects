@@ -26,7 +26,7 @@ ponto a ponto não garantem).
 
 1. A visita aperta o botão. O ESP32-C3 acorda do deep sleep (o botão no GPIO 4 é o gatilho).
 2. O emissor dá **1 bipe curto** e acende o LED na hora, para a visita saber que funcionou.
-3. Conecta no Wi-Fi com **IP fixo, canal e BSSID gravados** (meta: menos de 600 ms) e publica o toque no
+3. Conecta no Wi-Fi com **canal e BSSID aprendidos na primeira conexão** (meta: menos de 600 ms, a medir) e publica o toque no
    **broker MQTT local**, que roda dentro do receptor principal. Se o local não responder, tenta o
    **HiveMQ Cloud** como reserva.
 4. Com a entrega confirmada, dá **2 bipes rápidos** (a visita não precisa apertar de novo) e volta a dormir.
@@ -41,6 +41,7 @@ Revisão feita em 16/12/2026 sobre o [projeto original](docs/projeto-original.pd
 | Tema | Projeto original | Decisão atual | Por quê |
 |---|---|---|---|
 | Broker MQTT | Só nuvem (HiveMQ Cloud) | **Local no receptor principal (PicoMQTT)**, nuvem como reserva | Sem internet a campainha continuaria muda; local também tira o handshake TLS e baixa a latência para menos de 1 s |
+| Configuração do Wi-Fi | Gravada no código | **Página no receptor + pareamento do emissor** ([fluxo](docs/configuracao-e-pareamento.md)) | Levar para outra casa sem recompilar; a senha é digitada uma vez só |
 | Áudio | DAC interno 8 bits (GPIO 25) + PAM8403 estéreo | **MAX98357A (I2S, classe D, 3 W mono)** + 1 falante 4 Ω/3 W | Voz bem mais limpa; o DAC de 8 bits chia |
 | Volume | Knob do PAM8403 | **Potenciômetro 10k no ADC (GPIO 34)**, volume por software | O MAX98357A não tem knob |
 | Alerta visual | — | **Anel WS2812 de 12 LEDs** em cada receptor | Muitos idosos ouvem mal; o anel também mostra avisos (bateria baixa, broker fora) |
@@ -106,7 +107,7 @@ DoorbellWifi/
 ├── firmware/
 │   ├── comum/include/         compartilhado entre as placas
 │   │   ├── campainha_config.h tópicos MQTT, portas, tempos
-│   │   └── secrets.example.h  modelo do secrets.h (Wi-Fi, IPs, broker) — o secrets.h fica fora do Git
+│   │   └── secrets.example.h  modelo do secrets.h, só para testes de desenvolvimento — o secrets.h fica fora do Git
 │   ├── emissor/               projeto PlatformIO do ESP32-C3 (portão)
 │   └── receptor/              projeto PlatformIO do ESP32 DevKit (casa)
 ├── hardware/                  pinagem, Cirkit, protoboard, orçamento
@@ -114,6 +115,7 @@ DoorbellWifi/
 └── docs/
     ├── ambiente.md            como remontar o ambiente do zero
     ├── montagem-e-testes.md   roteiro de bancada
+    ├── configuracao-e-pareamento.md  fluxo decidido: Wi-Fi pela página e pareamento
     ├── emissor-montagem.md    emissor passo a passo: solda, fios, testes e o porquê das peças
     └── projeto-original.pdf   documento inicial do projeto
 ```
@@ -129,6 +131,8 @@ DoorbellWifi/
 - [x] Terminar a protoboard do receptor no Cirkit
 - [x] Montar o emissor e conferir com o sketch de teste (26/12/2026)
 - [ ] Montar o receptor e conferir com o sketch de teste
+- [ ] Página de configuração do Wi-Fi no receptor
+- [ ] Pareamento do emissor com o receptor
 - [ ] Firmware do receptor: Wi-Fi, broker PicoMQTT, toque + voz da flash, anel, volume
 - [ ] Firmware do emissor: deep sleep, Wi-Fi rápido, MQTT local + reserva na nuvem, bipes, bateria
 - [ ] Medir latência e consumo em deep sleep

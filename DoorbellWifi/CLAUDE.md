@@ -13,7 +13,8 @@ juntos com toque, voz e luz. Usuários finais são idosos: confiabilidade e volu
 - Protoboards do emissor e do receptor desenhadas e conferidas no Cirkit (imagens em `hardware/img/`).
 
 ## Decisões que não devem ser revertidas sem falar com o João
-- **Broker MQTT local dentro do receptor principal (PicoMQTT)**, com IP fixo; **HiveMQ Cloud só como reserva** do emissor.
+- **Broker MQTT local dentro do receptor principal (PicoMQTT)**, achado por mDNS; **HiveMQ Cloud só como reserva** do emissor.
+- **Wi-Fi configurado só na página do receptor; o emissor recebe tudo por pareamento** (ESP-NOW cifrado, janela de 2 min aberta no receptor + segurar o botão ~10 s). Nada de Wi-Fi fixo no código. Ler `docs/configuracao-e-pareamento.md` antes de programar. Ainda não programado.
 - Áudio por **I2S no MAX98357A** (não DAC interno, não PAM8403). Volume por software lendo o pot no GPIO 34.
 - Bateria **LiFePO4** direto no **3V3** do C3 (nunca 5V). Recarga pelo **TP5000 no modo LiFePO4 (3,6 V)** dentro da caixa, com USB-C de painel.
 - LED do emissor no **GPIO 3** (GPIO 8 é strapping e tem LED da placa).
@@ -32,10 +33,10 @@ Ao mudar um pino: atualizar o `main.cpp`, este arquivo, o `README.md` e o `hardw
 ## Estrutura e onde mexer
 - `firmware/comum/include/campainha_config.h` — tópicos MQTT, portas, tempos, limiar de bateria (3050 mV). Tudo que emissor e receptor precisam combinar fica aqui.
 - `firmware/comum/include/secrets.example.h` — modelo dos segredos (Wi-Fi, canal/BSSID, IPs fixos, broker local, HiveMQ). Segredo novo entra aqui com valor de exemplo.
-- `firmware/comum/include/secrets.h` — **nunca versionar** (está no `.gitignore`). Os sketches de teste não usam; o firmware final vai exigir.
+- `firmware/comum/include/secrets.h` — **nunca versionar** (está no `.gitignore`). Só para testes de desenvolvimento: os sketches de teste não usam e o firmware final guarda os dados na flash (página + pareamento).
 - `firmware/emissor/` e `firmware/receptor/` — um projeto PlatformIO por placa; pinos no topo de cada `src/main.cpp`.
 - `hardware/` — links do Cirkit, `img/` (esquemas e protoboard exportados do Cirkit; reexportar quando o desenho mudar), `protoboard-campainha.html` (montagem furo a furo), orçamento (a planilha viva é a do Google Drive).
-- `docs/ambiente.md` (remontar o ambiente), `docs/montagem-e-testes.md` (roteiro de bancada), `docs/emissor-montagem.md` (emissor montado: solda, fios, erros, resultados), `docs/projeto-original.pdf`.
+- `docs/ambiente.md` (remontar o ambiente), `docs/montagem-e-testes.md` (roteiro de bancada), `docs/configuracao-e-pareamento.md` (fluxo de Wi-Fi e pareamento), `docs/emissor-montagem.md` (emissor montado: solda, fios, erros, resultados), `docs/projeto-original.pdf`.
 
 ## Tópicos MQTT
 - `campainha/toque` — emissor publica `{"id":"portao","seq":N,"bat_mv":3280}`; receptores tocam.
@@ -57,6 +58,7 @@ py -m platformio run -d firmware/receptor               # idem para o receptor
 
 ## Próximos passos
 1. Montar o receptor → rodar o sketch de teste (`docs/montagem-e-testes.md`).
-2. Firmware do receptor: Wi-Fi, broker PicoMQTT, toque + voz na flash (partição `huge_app.csv`), anel, volume, LWT.
-3. Firmware do emissor: deep sleep com wake no GPIO 4, Wi-Fi rápido (IP fixo + canal + BSSID, meta < 600 ms), 1 bipe ao apertar e 2 após entrega, MQTT local com reserva na nuvem, bateria no payload, anti-repique. Buzzer apita em LOW: segurar o GPIO 5 em HIGH também no deep sleep (`gpio_hold_en`).
-4. Medir latência e consumo; caixa do emissor (pronta ou impressa na Bambu A1).
+2. Página de Wi-Fi no receptor; depois, pareamento do emissor (`docs/configuracao-e-pareamento.md`).
+3. Firmware do receptor: broker PicoMQTT, toque + voz na flash (partição `huge_app.csv`), anel, volume, LWT.
+4. Firmware do emissor: deep sleep com wake no GPIO 4, Wi-Fi rápido (canal + BSSID guardados; medir com DHCP, meta < 600 ms), 1 bipe ao apertar e 2 após entrega, MQTT local com reserva na nuvem, bateria no payload, anti-repique. Buzzer apita em LOW: segurar o GPIO 5 em HIGH também no deep sleep (`gpio_hold_en`).
+5. Medir latência e consumo; caixa do emissor (pronta ou impressa na Bambu A1).

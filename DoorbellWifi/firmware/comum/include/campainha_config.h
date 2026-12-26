@@ -4,7 +4,7 @@
 #pragma once
 
 // ------------------------------------------------------------------ MQTT
-// O broker principal roda DENTRO do receptor principal (PicoMQTT), com IP fixo.
+// O broker principal roda DENTRO do receptor principal (PicoMQTT), achado na rede por mDNS.
 // A nuvem (HiveMQ Cloud) é só reserva, usada pelo emissor se o local não responder.
 #define MQTT_PORTA_LOCAL        1883
 #define MQTT_PORTA_NUVEM        8883   // TLS

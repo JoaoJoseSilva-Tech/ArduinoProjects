@@ -24,7 +24,7 @@ Inclui a parte final: USB-C de painel → TP5000 → bateria LiFePO4 no 3V3, al�
 <img src="img/emissor-protoboard.png" alt="Protoboard do emissor" width="420">
 
 Na bancada o C3 é alimentado pelo USB do PC (sem bateria e sem TP5000). O botão fica ao lado da placa, com dois fios para o GPIO 4 e o GND.
-Esta montagem do Cirkit é a conferida; a página `protoboard-campainha.html` usa outra distribuição de linhas, mas as ligações elétricas são as mesmas.
+A página `protoboard-campainha.html` segue esta mesma distribuição, furo a furo. Com a USB-C para cima, o pino 5V do C3 fica à direita (h1).
 
 ### Receptor — esquema
 

@@ -19,8 +19,8 @@ Nos primeiros testes a bateria, o TP5000 e o conector de painel ficam de fora: o
 
 ```powershell
 cd "$HOME\Documents\Claude\ArduinoProjects\DoorbellWifi"
-pio run -d firmware/emissor -t upload
-pio device monitor -b 115200
+py -m platformio run -d firmware/emissor -t upload
+py -m platformio device monitor -b 115200
 ```
 
 O que deve acontecer:
@@ -36,8 +36,8 @@ Se a gravação falhar, segure o botão **BOOT** da placa, aperte e solte **RESE
 ![Esquema do receptor](../hardware/img/receptor-esquema.png)
 
 ```powershell
-pio run -d firmware/receptor -t upload
-pio device monitor -b 115200
+py -m platformio run -d firmware/receptor -t upload
+py -m platformio device monitor -b 115200
 ```
 
 O que deve acontecer:

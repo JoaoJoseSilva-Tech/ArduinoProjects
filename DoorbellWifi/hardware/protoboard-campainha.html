@@ -58,14 +58,14 @@ th{font-weight:600}
 <div>
 <h3>Ordem de montagem</h3>
 <ol>
-<li><b>C3</b> atravessando o canal central nas linhas 1–8, USB-C para fora da placa (para cima). Lado esquerdo: 5V, GND, 3V3, GPIO4, GPIO3, GPIO2, GPIO1, GPIO0.</li>
-<li><b>Alimentação:</b> jumper a2 (GND) → trilho − esquerdo; jumper a3 (3V3) → trilho + esquerdo. <b>Nada no pino 5V.</b></li>
-<li><b>Pontes de trilho</b> na linha 40/41: + esquerdo → + direito e − esquerdo → − direito (o buzzer e o botão usam o lado direito).</li>
-<li><b>Capacitores 470 µF</b> (C1 linha 10, C2 linha 12) direto entre os trilhos + e − da esquerda. Perna longa (+) no trilho vermelho; faixa clara (−) no azul.</li>
-<li><b>Botão</b> atravessando o canal nas linhas 14 e 16. Use pernas em <b>diagonal</b>: jumper a4 (GPIO4) → a14; jumper j16 → trilho − direito. Diagonal funciona em qualquer orientação do botão.</li>
-<li><b>LED:</b> jumper a5 (GPIO3) → a20; resistor 330 Ω de b20 a b24; LED com perna longa (ânodo) em a24 e perna curta no trilho − esquerdo.</li>
-<li><b>Buzzer</b> com os 3 pinos em i28–i30 e a plaquinha para fora, à direita. Na ordem comum: VCC (i28), I/O (i29), GND (i30). Jumpers: h28 → trilho + direito; j1 (GPIO5) → h29; h30 → trilho − direito.</li>
-<li><b>Divisor de tensão:</b> 100 kΩ do trilho + esquerdo até c33; 100 kΩ de d33 a d37; jumper a37 → trilho −; jumper b33 → a7 (GPIO1). Com USB ele lê o 3,3 V (≈1,65 V no pino); com a bateria, vai ler a célula.</li>
+<li><b>C3</b> atravessando o canal nas linhas 1–8, pinos nas colunas <b>d</b> e <b>h</b>, componentes para cima e USB-C para fora da placa. Confira na serigrafia: o pino <b>5V fica em h1 (direita)</b> e o GPIO5 em d1 (esquerda). Se estiver ao contrário, a placa está virada.</li>
+<li><b>Alimentação:</b> jumper i2 (GND) → trilho − esquerdo; jumper i3 (3V3) → trilho + esquerdo. <b>Nada na linha do 5V (h1).</b></li>
+<li><b>Capacitores 470 µF</b> nas linhas 48 e 56, direto entre os trilhos + e − da esquerda. Perna longa (+) no trilho vermelho; faixa clara (−) no azul.</li>
+<li><b>LED:</b> jumper j5 (GPIO3) → e29; resistor 330 Ω de b29 a b23; LED com perna longa (ânodo) em a23 e perna curta no trilho − esquerdo.</li>
+<li><b>Botão</b> ao lado da placa, com dois fios: j4 (GPIO4) numa perna e j2 (GND) na outra. Use pernas em <b>diagonal</b>: funciona em qualquer orientação do botão.</li>
+<li><b>GND e 3,3 V da parte de baixo:</b> trilho − → d30; trilho + → c27; d27 → d32; e32 → e40.</li>
+<li><b>Buzzer</b> com os 3 pinos em a30–a32 e a plaquinha para fora, à esquerda: GND em a30, I/O em a31, VCC em a32. Confira os nomes na sua plaquinha. Jumper a1 (GPIO5) → e31.</li>
+<li><b>Divisor de tensão:</b> 100 kΩ de c30 a c34; 100 kΩ de b34 a b40; jumper j7 (GPIO1) → e34. Com USB ele lê o 3,3 V (≈1,65 V no pino); com a bateria, vai ler a célula.</li>
 </ol>
 </div></div>
 <h3>Ligações para conferir com o multímetro</h3>
@@ -155,22 +155,21 @@ function board(id,rows,items){
   }
   svg.innerHTML=s+top.join("");
 }
-const L1=["5V","GND","3V3","GPIO4","GPIO3","GPIO2","GPIO1","GPIO0"],R1=["GPIO5","GPIO6","GPIO7","GPIO8","GPIO9","GPIO10","GPIO20","GPIO21"];
-board("b1",42,[
- {t:"mod",c1:"c",c2:"h",r1:1,r2:8,label:"",fill:"#1f3b57",pins:[...L1.map((n,i)=>["c",i+1,n]),...R1.map((n,i)=>["h",i+1,n])]},
- {t:"w",a:["a",2],b:["L-",2],k:"gnd"},{t:"w",a:["a",3],b:["L+",3],k:"pwr"},
- {t:"w",a:["L+",40],b:["R+",40],k:"pwr",bend:0},{t:"w",a:["L-",41],b:["R-",41],k:"gnd"},
- {t:"cap",a:["L+",10],b:["L-",10],label:"C1 470µF"},{t:"cap",a:["L+",12],b:["L-",12],label:"C2"},
- {t:"btn",c1:"e",c2:"f",r1:14,r2:16},
- {t:"w",a:["a",4],b:["a",14],k:"sig",bend:-26},{t:"w",a:["j",16],b:["R-",16],k:"gnd"},
- {t:"w",a:["a",5],b:["a",20],k:"sig",bend:-34},
- {t:"r",a:["b",20],b:["b",24],label:"330Ω",lx:"c"},
- {t:"led",a:["a",24],b:["L-",24]},
- {t:"mod",c1:"i",c2:"i",r1:28,r2:30,label:"",fill:"#1f5fa8",pins:[["i",28,""],["i",29,""],["i",30,""]]},
- {t:"ext",x:x("R+")+14,r:28,w:110,h:44,label:"buzzer",fill:"#1f5fa8"},
- {t:"w",a:["h",28],b:["R+",34],k:"pwr",bend:30},{t:"w",a:["j",1],b:["h",29],k:"sig",bend:40},{t:"w",a:["h",30],b:["R-",35],k:"gnd",bend:20},
- {t:"r",a:["L+",33],b:["c",33],label:"100k"},{t:"r",a:["d",33],b:["d",37],label:"100k",lx:"e"},
- {t:"w",a:["a",37],b:["L-",37],k:"gnd"},{t:"w",a:["b",33],b:["a",7],k:"adc",bend:-60}
+const L1=["GPIO5","GPIO6","GPIO7","GPIO8","GPIO9","GPIO10","GPIO20","GPIO21"],R1=["5V","GND","3V3","GPIO4","GPIO3","GPIO2","GPIO1","GPIO0"];
+board("b1",58,[
+ {t:"mod",c1:"d",c2:"h",r1:1,r2:8,label:"",fill:"#1f3b57",pins:[...L1.map((n,i)=>["d",i+1,n]),...R1.map((n,i)=>["h",i+1,n])]},
+ {t:"w",a:["i",2],b:["L-",2],k:"gnd"},{t:"w",a:["i",3],b:["L+",3],k:"pwr"},
+ {t:"ext",x:x("R+")+44,r:4,w:80,h:30,label:"botão",fill:"#333",wires:[["j",4,"sig"],["j",2,"gnd"]]},
+ {t:"ext",x:2,r:31,w:x("a")-14,h:44,label:"buzzer",fill:"#1f5fa8"},
+ {t:"mod",c1:"a",c2:"a",r1:30,r2:32,label:"",fill:"#1f5fa8",pins:[["a",30,""],["a",31,""],["a",32,""]]},
+ {t:"led",a:["a",23],b:["L-",23]},{t:"r",a:["b",23],b:["b",29],label:"330Ω",lx:"c"},
+ {t:"w",a:["j",5],b:["e",29],k:"sig",bend:60},
+ {t:"w",a:["L-",26],b:["d",30],k:"gnd"},
+ {t:"w",a:["L+",27],b:["c",27],k:"pwr"},{t:"w",a:["d",27],b:["d",32],k:"pwr",bend:12},{t:"w",a:["e",32],b:["e",40],k:"pwr",bend:26},
+ {t:"w",a:["a",1],b:["e",31],k:"sig",bend:-40},
+ {t:"r",a:["c",30],b:["c",34],label:"100k",lx:"d"},{t:"r",a:["b",34],b:["b",40],label:"100k",lx:"c"},
+ {t:"w",a:["j",7],b:["e",34],k:"adc",bend:80},
+ {t:"cap",a:["L+",48],b:["L-",48],label:"C1 470µF"},{t:"cap",a:["L+",56],b:["L-",56],label:"C2 470µF"}
 ]);
 const L2=["EN","VP","VN","D34","D35","D32","D33","D25","D26","D27","D14","D12","D13","GND","VIN"],R2=["D23","D22","TX0","RX0","D21","D19","D18","D5","TX2","RX2","D4","D2","D15","GND","3V3"];
 board("b2",46,[

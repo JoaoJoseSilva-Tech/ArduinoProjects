@@ -18,6 +18,7 @@
 #include "tocador.h"
 #include "toque_escolhido.h"
 #include "toque_remoto.h"
+#include "vigia.h"
 
 constexpr int BRILHO_ANEL = 40;       // de 0 a 255
 constexpr float VOLUME_MINIMO = 0.10f; // campainha nunca fica muda: com o botão no fim, ainda toca baixinho
@@ -83,20 +84,28 @@ void setup() {
   redeIniciar();
   toqueRemotoIniciar();
   paginaIniciar();
+  vigiaIniciar();
 }
 
 void loop() {
+  vigiaEtapa("rede");
   redeAtualizar();
+  vigiaEtapa("broker");
   toqueRemotoAtualizar();
+  vigiaEtapa("tocar");
   if (toqueRemotoChegou()) {
     const bool teste = pareamentoAberto();  // toque de teste do pareamento: uma vez só, e depois o anel fica verde
     tocadorTocar(toqueEscolhido(), teste ? 1 : VEZES_POR_APERTO);
     alertando = !teste;
     alertaDesde = millis();
   }
+  vigiaEtapa("pareamento");
   pareamentoAtualizar();
+  vigiaEtapa("página");
   paginaAtualizar();
+  vigiaEtapa("anel");
   atualizarAnel();
   if (const Toque *toque = paginaPediuToque()) tocadorTocar(*toque);  // igual ao de verdade, para avaliar
+  vigiaEtapa("pausa");
   delay(2);
 }

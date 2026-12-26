@@ -23,6 +23,13 @@ constexpr int PINO_VOLUME_ALIM = 32;  // fica sempre em HIGH: alimenta o potenci
 constexpr int LEDS_ANEL     = 12;
 constexpr int TAXA_AUDIO    = 16000;
 
+// Amplitude com o botão em 100% (fundo de escala: 32767).
+// 12000 (37%) poupa a USB do PC. O ambiente teste_volume usa 26000 (79%), só com a fonte de 5 V/2 A:
+// com o ganho de 9 dB (GAIN solto) dá uns 4 V de pico, cerca de 2 W em 4 Ω, sem ceifar nem passar dos 3 W do falante.
+#ifndef AMPLITUDE_MAXIMA
+#define AMPLITUDE_MAXIMA 12000
+#endif
+
 Adafruit_NeoPixel anel(LEDS_ANEL, PINO_ANEL, NEO_GRB + NEO_KHZ800);
 I2SClass i2s;
 
@@ -45,7 +52,7 @@ void tocarNota(float freqHz, int duracaoMs, float volume) {
     for (int i = 0; i < 128; i++) {
       int k = n + i;
       float envelope = 1.0f - (float)k / total;  // decai como um sino
-      int16_t s = (int16_t)(sinf(2 * PI * freqHz * k / TAXA_AUDIO) * envelope * volume * 12000);
+      int16_t s = (int16_t)(sinf(2 * PI * freqHz * k / TAXA_AUDIO) * envelope * volume * AMPLITUDE_MAXIMA);
       bloco[2 * i] = s;
       bloco[2 * i + 1] = s;
     }
@@ -61,7 +68,7 @@ void setup() {
   anel.begin();
   anel.setBrightness(60);
   anel.show();
-  Serial.println("\n[receptor] teste de bancada");
+  Serial.printf("\n[receptor] teste de bancada (amplitude máxima %d%%)\n", AMPLITUDE_MAXIMA * 100 / 32767);
   iniciarI2S();
 }
 

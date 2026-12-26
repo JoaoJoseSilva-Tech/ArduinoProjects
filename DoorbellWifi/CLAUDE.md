@@ -23,9 +23,9 @@ juntos com toque, voz e luz. Usuários finais são idosos: confiabilidade e volu
 ## Pinagem
 | Emissor (C3) | | Receptor (DevKit) | |
 |---|---|---|---|
-| Botão (wake, pull-up) | GPIO 4 ↔ GND | I2S LRC / BCLK / DIN | GPIO 25 / 26 / 22 |
+| Botão (wake, pull-up) | GPIO 4 ↔ GND | I2S LRC / BCLK / DIN | GPIO 25 / 26 / 33 |
 | LED + 330 Ω | GPIO 3 | Anel WS2812 (12 LEDs, via 330 Ω) | GPIO 27 |
-| Buzzer MH-FMD (apita em LOW; repouso em HIGH) | GPIO 5 | Potenciômetro (cursor) | GPIO 34 |
+| Buzzer MH-FMD (apita em LOW; repouso em HIGH) | GPIO 5 | Potenciômetro (cursor / alimentação 3,3 V) | GPIO 34 / GPIO 32 |
 | Bateria (divisor 100k/100k) | GPIO 1 | MAX98357A VIN e anel | 5 V (VIN) |
 
 Ao mudar um pino: atualizar o `main.cpp`, este arquivo, o `README.md` e o `hardware/README.md` no mesmo commit.

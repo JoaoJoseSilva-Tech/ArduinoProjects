@@ -83,10 +83,10 @@ perto do fim, então o alerta de 3,05 V chega meio em cima da hora.
 | Componente | Especificação | Ligação |
 |---|---|---|
 | Microcontrolador | ESP32 DevKit V1 30 pinos (WROOM-32, USB-C, CP2102) | — |
-| Amplificador | MAX98357A (I2S, 3 W mono) | LRC GPIO 25, BCLK GPIO 26, DIN GPIO 22, VIN 5 V |
+| Amplificador | MAX98357A (I2S, 3 W mono) | LRC GPIO 25, BCLK GPIO 26, DIN GPIO 33, VIN 5 V |
 | Alto-falante | 3" (≈77 mm) 4 Ω 3 W | Borne do MAX98357A |
 | Alerta visual | Anel WS2812 12 LEDs | DIN no GPIO 27 via 330 Ω, 5 V, GND |
-| Volume | Potenciômetro 10k linear | Cursor no GPIO 34, pontas em 3,3 V e GND |
+| Volume | Potenciômetro 10k linear | Cursor no GPIO 34, pontas no GPIO 32 (3,3 V) e GND |
 | Capacitor | 470 µF | Entre 5 V e GND, perto do anel |
 | Fonte | 5 V / 2 A com cabo USB-C | Porta USB-C da placa |
 

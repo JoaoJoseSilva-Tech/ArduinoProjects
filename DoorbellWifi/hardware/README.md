@@ -37,6 +37,10 @@ A imagem acima usa a protoboard de 830; a página `protoboard-campainha.html` tr
 No Cirkit, o ESP32 DevKit V1 e o MAX98357A ficam ao lado da protoboard, ligados por fios: os modelos dessas duas placas na biblioteca do Cirkit não encaixam nos furos. Na protoboard ficam o capacitor de 470 µF, o resistor de 330 Ω do anel e o potenciômetro. Trilho esquerdo = 5 V (VIN), trilho direito = 3,3 V; os dois trilhos + não são ligados entre si, só os de GND.
 Ligações conferidas pela lista de nós do Cirkit em 18/12/2026.
 
+> **Mudou em 26/12/2026:** a DevKit comprada tem as fileiras a 25,4 mm e, na protoboard, só sobra furo livre de um lado. Para usar
+> só esse lado, o DIN do MAX98357A passou do GPIO 22 para o **GPIO 33** e o potenciômetro passou a ser alimentado pelo **GPIO 32**.
+> Os desenhos do Cirkit (esquema e protoboard) ainda mostram a versão antiga: **siga a página `protoboard-campainha.html`**.
+
 ## Pinagem
 
 ### Emissor — ESP32-C3 SuperMini
@@ -57,11 +61,11 @@ Ligações conferidas pela lista de nós do Cirkit em 18/12/2026.
 
 | Pino | Ligação | Observação |
 |---|---|---|
-| VIN (5 V) | VIN do MAX98357A, 5 V do anel, capacitor 470 µF | Trilho esquerdo da protoboard = 5 V |
-| 3V3 | Ponta do potenciômetro | Trilho direito = 3,3 V. **Não unir** os dois trilhos + |
+| VIN (5 V) | VIN do MAX98357A, 5 V do anel, capacitor 470 µF | Único trilho + usado na protoboard |
+| GPIO 32 | Ponta do potenciômetro | Sempre em HIGH: alimenta o pot com 3,3 V |
 | GPIO 25 | LRC do MAX98357A | — |
 | GPIO 26 | BCLK do MAX98357A | — |
-| GPIO 22 | DIN do MAX98357A | — |
+| GPIO 33 | DIN do MAX98357A | Era o GPIO 22 até 26/12/2026 |
 | GPIO 27 | DIN do anel WS2812 via 330 Ω | — |
 | GPIO 34 | Cursor do potenciômetro | Só entrada (ADC1) |
 

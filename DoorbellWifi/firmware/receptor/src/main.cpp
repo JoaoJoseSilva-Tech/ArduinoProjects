@@ -14,9 +14,11 @@
 // ------------------------------------------------------------------ Pinos (ESP32 DevKit V1, 30 pinos)
 constexpr int PINO_I2S_BCLK = 26;  // MAX98357A BCLK
 constexpr int PINO_I2S_LRC  = 25;  // MAX98357A LRC (WS)
-constexpr int PINO_I2S_DIN  = 22;  // MAX98357A DIN
+constexpr int PINO_I2S_DIN  = 33;  // MAX98357A DIN
 constexpr int PINO_ANEL     = 27;  // DIN do anel WS2812 (via 330 Ω)
 constexpr int PINO_VOLUME   = 34;  // cursor do potenciômetro 10k (só entrada, ADC1)
+constexpr int PINO_VOLUME_ALIM = 32;  // fica sempre em HIGH: alimenta o potenciômetro com 3,3 V (0,33 mA)
+// Todos os pinos usados estão do mesmo lado da DevKit: na protoboard só sobra furo livre de um lado.
 
 constexpr int LEDS_ANEL     = 12;
 constexpr int TAXA_AUDIO    = 16000;
@@ -53,6 +55,8 @@ void tocarNota(float freqHz, int duracaoMs, float volume) {
 
 void setup() {
   Serial.begin(115200);
+  pinMode(PINO_VOLUME_ALIM, OUTPUT);
+  digitalWrite(PINO_VOLUME_ALIM, HIGH);
   analogSetAttenuation(ADC_11db);
   anel.begin();
   anel.setBrightness(60);

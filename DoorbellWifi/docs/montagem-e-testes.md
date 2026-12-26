@@ -7,7 +7,7 @@ Roteiro para quando as peças chegarem. A montagem furo a furo está em
 ## Antes de ligar o USB
 
 1. Com tudo desligado, meça continuidade entre + e − de cada trilho: **não pode bipar**.
-2. No receptor, meça entre o + esquerdo (5 V) e o + direito (3,3 V): também não pode bipar.
+2. No receptor, nenhum pino D do ESP32 pode ter continuidade com o trilho + (5 V).
 3. Capacitores com a faixa (−) no trilho azul.
 4. Ligue primeiro só a placa, sem nada além dela, e veja se o PC reconhece a porta.
 
@@ -38,7 +38,8 @@ Se a gravação falhar, segure o botão **BOOT** da placa, aperte e solte **RESE
 
 ## Receptor (ESP32 DevKit)
 
-![Esquema do receptor](../hardware/img/receptor-esquema.png)
+Montagem furo a furo: [`../hardware/protoboard-campainha.html`](../hardware/protoboard-campainha.html). O esquema do Cirkit ainda mostra
+os pinos antigos (DIN no GPIO 22 e potenciômetro no 3V3); hoje são GPIO 33 e GPIO 32.
 
 ```powershell
 py -m platformio run -d firmware/receptor -t upload

@@ -74,21 +74,20 @@ th{font-weight:600}
 
 <section id="receptor">
 <h2>Receptor: ESP32 DevKit V1 + MAX98357A</h2>
-<p class="lead">A DevKit V1 de 30 pinos ocupa as duas metades e deixa só um furo livre por pino (coluna a ou j). É exatamente um jumper por pino, então a montagem foi pensada para isso. Alimentação pela fonte 5 V/2 A na porta USB-C da placa.</p>
+<p class="lead">As duas fileiras da DevKit V1 comprada ficam a 25,4 mm uma da outra (10 furos). Na protoboard de 830 sobra furo livre <b>de um lado só</b>. Por isso todas as ligações saem do lado direito, onde ficam VIN, GND, D25, D26, D27, D32, D33 e D34. Só há um trilho de alimentação: 5 V.</p>
+<div class="warn"><b>Só os trilhos da direita são usados.</b> O trilho + tem 5 V: nunca ligue um pino D do ESP32 nele.</div>
 <div class="grid">
 <svg id="b2" role="img" aria-label="Protoboard do receptor"></svg>
 <div>
 <h3>Ordem de montagem</h3>
 <ol>
-<li><b>ESP32</b> atravessando o canal nas linhas 1–15, antena para cima e USB para baixo. Pinos nas colunas b e i.</li>
-<li><b>Trilhos esquerdos = 5 V:</b> a15 (VIN) → + esquerdo; a14 (GND) → − esquerdo.</li>
-<li><b>Trilhos direitos = 3,3 V:</b> j15 (3V3) → + direito; j14 (GND) → − direito.</li>
-<li><b>Não faça ponte entre os trilhos + da esquerda e da direita</b>: um é 5 V e o outro 3,3 V. Os dois − podem ser ligados.</li>
-<li><b>MAX98357A</b> com os 7 pinos na coluna e, linhas 20–26, plaquinha sobre o lado direito. Ordem comum: LRC, BCLK, DIN, GAIN, SD, GND, VIN.</li>
-<li>Jumpers do amplificador: a20 (LRC) → a8 (GPIO25); a21 (BCLK) → a9 (GPIO26); a22 (DIN) → j2 (GPIO22); a25 (GND) → − esquerdo; a26 (VIN) → + esquerdo (5 V). GAIN e SD ficam soltos. Alto-falante no borne do módulo.</li>
-<li><b>Anel WS2812:</b> jumper a10 (GPIO27) → a30; resistor 330 Ω de b30 a b34; fio DIN do anel em a34; fio 5V do anel no + esquerdo; fio GND no − esquerdo.</li>
-<li><b>Capacitor 470 µF</b> entre os trilhos + e − da esquerda na linha 38, perto de onde entram os fios do anel (perna longa no +).</li>
-<li><b>Potenciômetro 10k</b> no lado direito, pernas em g40, g42, g44 (central = cursor). Jumpers: j40 → + direito (3,3 V); j44 → − direito; f42 → a4 (GPIO34).</li>
+<li><b>ESP32</b> nas linhas 1–15, pinos nas colunas <b>a</b> e <b>i</b>, USB-C para cima e para fora da placa. Confira: <b>VIN em i1</b> e 3V3 em a1. A coluna j fica livre para os fios.</li>
+<li><b>Alimentação:</b> j1 (VIN) → trilho + direito; j2 (GND) → trilho − direito. Se a faixa colorida do trilho tiver uma falha no meio da placa, faça uma ponte no + e outra no −, porque o anel e o potenciômetro ficam na metade de baixo.</li>
+<li><b>MAX98357A</b> com os 7 pinos na coluna f, linhas 20–26, nomes para cima e a plaquinha sobre o lado esquerdo. De cima para baixo: VIN, GND, SD, GAIN, DIN, BCLK, LRC. <b>Confira os nomes na sua placa</b>; se a ordem for outra, siga o nome.</li>
+<li><b>Fios do amplificador:</b> trilho + → j20 (VIN); trilho − → j21 (GND); j9 (D33) → j24 (DIN); j7 (D26) → j25 (BCLK); j8 (D25) → j26 (LRC). SD e GAIN ficam soltos. Alto-falante no borne do módulo.</li>
+<li><b>Anel WS2812:</b> j6 (D27) → j30; resistor 330 Ω de h30 a h34; fio de entrada de dados do anel (DI ou IN, nunca DO/OUT) em j34; fio 5V no trilho +; fio GND no trilho −.</li>
+<li><b>Capacitor 470 µF</b> entre os trilhos + e − da direita, perto da linha 36: perna longa no +, faixa clara no −.</li>
+<li><b>Potenciômetro 10k</b> com as pernas em f40, f42 e f44. Fios: j10 (D32) → j40; j12 (D34) → j42 (perna do meio); trilho − → j44. O D32 fica sempre em 3,3 V pelo programa e alimenta o potenciômetro. Se o volume girar ao contrário, troque os fios de j40 e j44.</li>
 </ol>
 </div></div>
 <h3>Ligações para conferir com o multímetro</h3>
@@ -99,7 +98,7 @@ th{font-weight:600}
 <h2>Antes de ligar o USB</h2>
 <ol>
 <li>Com tudo desligado, meça continuidade entre + e − de cada trilho: <b>não pode bipar</b>.</li>
-<li>No receptor, meça entre o + esquerdo e o + direito: também não pode bipar (5 V e 3,3 V separados).</li>
+<li>No receptor, confira que nenhum pino D do ESP32 tem continuidade com o trilho + (5 V).</li>
 <li>Capacitores eletrolíticos com a faixa (−) virada para o trilho azul. Invertido, ele esquenta e pode estourar.</li>
 <li>Ligue primeiro só a placa, sem nada piscando; depois carregue um sketch de teste (pisca LED, beep, leitura do pot).</li>
 <li>Quando for passar o emissor para a bateria LiFePO4: tire o USB do C3 antes, e a bateria entra no 3V3, <b>nunca no 5V</b>.</li>
@@ -170,27 +169,25 @@ board("b1",30,[
  {t:"ext",x:26,r:26,w:58,h:20,label:"100k →",fill:"#8a6a3a"},
  {t:"w",a:["a",30],b:["L-",30],k:"gnd"},{t:"w",a:["i",7],b:["e",26],k:"adc",bend:20}
 ]);
-const L2=["EN","VP","VN","D34","D35","D32","D33","D25","D26","D27","D14","D12","D13","GND","VIN"],R2=["D23","D22","TX0","RX0","D21","D19","D18","D5","TX2","RX2","D4","D2","D15","GND","3V3"];
+const L2=["3V3","GND","D15","D2","D4","RX2","TX2","D5","D18","D19","D21","RX0","TX0","D22","D23"],R2=["VIN","GND","D13","D12","D14","D27","D26","D25","D33","D32","D35","D34","VN","VP","EN"];
 board("b2",46,[
- {t:"mod",c1:"b",c2:"i",r1:1,r2:15,label:"ESP32 DevKit V1",fill:"#1f3b57",pins:[...L2.map((n,i)=>["b",i+1,n]),...R2.map((n,i)=>["i",i+1,n])]},
- {t:"w",a:["a",15],b:["L+",15],k:"pwr"},{t:"w",a:["a",14],b:["L-",14],k:"gnd"},
- {t:"w",a:["j",15],b:["R+",15],k:"pwr"},{t:"w",a:["j",14],b:["R-",14],k:"gnd"},
- {t:"mod",c1:"e",c2:"i",r1:20,r2:26,label:"MAX98357A",fill:"#7a2b6a",pins:["LRC","BCLK","DIN","GAIN","SD","GND","VIN"].map((n,i)=>["e",20+i,n])},
- {t:"w",a:["a",20],b:["a",8],k:"dat",bend:-40},{t:"w",a:["a",21],b:["a",9],k:"dat",bend:-30},
- {t:"w",a:["a",22],b:["j",2],k:"dat",bend:150},
- {t:"w",a:["a",25],b:["L-",25],k:"gnd"},{t:"w",a:["a",26],b:["L+",26],k:"pwr"},
- {t:"ext",x:x("R+")+14,r:23,w:110,label:"alto-falante 4Ω",fill:"#333",wires:[]},
- {t:"w",a:["a",10],b:["a",30],k:"sig",bend:-50},
- {t:"r",a:["b",30],b:["b",34],label:"330Ω",lx:"c"},
- {t:"ext",x:x("R+")+14,r:32,w:110,h:28,label:"anel WS2812",fill:"#2a2a2a",wires:[["a",34,"sig",1],["L+",35,"pwr",1],["L-",36,"gnd",1]]},
- {t:"cap",a:["L+",38],b:["L-",38],label:"470µF"},
- {t:"mod",c1:"g",c2:"g",r1:40,r2:44,label:"",fill:"#3d6b8f",pins:[["g",40,""],["g",42,""],["g",44,""]]},
- {t:"ext",x:x("R+")+14,r:42,w:110,label:"pot 10k",fill:"#3d6b8f"},
- {t:"w",a:["j",40],b:["R+",40],k:"pwr"},{t:"w",a:["j",44],b:["R-",44],k:"gnd"},{t:"w",a:["f",42],b:["a",4],k:"adc",bend:-120}
+ {t:"mod",c1:"a",c2:"i",r1:1,r2:15,label:"ESP32 DevKit V1",fill:"#1f3b57",pins:[...L2.map((n,i)=>["a",i+1,n]),...R2.map((n,i)=>["i",i+1,n])]},
+ {t:"w",a:["j",1],b:["R+",1],k:"pwr"},{t:"w",a:["j",2],b:["R-",2],k:"gnd"},
+ {t:"mod",c1:"a",c2:"f",r1:20,r2:26,label:"MAX98357A",fill:"#7a2b6a",pins:["VIN","GND","SD","GAIN","DIN","BCLK","LRC"].map((n,i)=>["f",20+i,n])},
+ {t:"ext",x:2,r:23,w:84,label:"alto-falante",fill:"#333"},
+ {t:"w",a:["R+",20],b:["j",20],k:"pwr"},{t:"w",a:["R-",21],b:["j",21],k:"gnd"},
+ {t:"w",a:["j",9],b:["j",24],k:"dat",bend:-22},{t:"w",a:["j",7],b:["j",25],k:"dat",bend:-44},{t:"w",a:["j",8],b:["j",26],k:"dat",bend:-66},
+ {t:"w",a:["j",6],b:["j",30],k:"sig",bend:26},
+ {t:"r",a:["h",30],b:["h",34],label:"330Ω",lx:"f"},
+ {t:"ext",x:x("R+")+44,r:34,w:86,h:28,label:"anel WS2812",fill:"#2a2a2a",wires:[["j",34,"sig",1],["R+",33,"pwr",1],["R-",35,"gnd",1]]},
+ {t:"cap",a:["R-",38],b:["R+",38],label:"470µF"},
+ {t:"mod",c1:"f",c2:"f",r1:40,r2:44,label:"",fill:"#3d6b8f",pins:[["f",40,""],["f",42,""],["f",44,""]]},
+ {t:"ext",x:x("a"),r:42,w:x("e")-x("a")+16,h:60,label:"pot 10k",fill:"#3d6b8f"},
+ {t:"w",a:["j",10],b:["j",40],k:"adc",bend:38},{t:"w",a:["j",12],b:["j",42],k:"adc",bend:52},{t:"w",a:["R-",44],b:["j",44],k:"gnd"}
 ]);
 const rows=(id,d)=>document.getElementById(id).innerHTML=d.map(r=>`<tr><td>${esc(r[0])}</td><td>${esc(r[1])}</td></tr>`).join("");
 rows("t1",[["3,3 V","3V3 do C3, + dos dois capacitores, VCC do buzzer, 100k de cima do divisor"],["GND","GND do C3, − dos capacitores, botão, cátodo do LED, GND do buzzer, 100k de baixo"],["GPIO4","botão (outra perna, em diagonal)"],["GPIO3","330 Ω → ânodo do LED"],["GPIO5","I/O do buzzer"],["GPIO1","meio do divisor (entre os dois 100k)"],["5V","nada"]]);
-rows("t2",[["5 V (trilho esquerdo)","VIN da DevKit, VIN do MAX98357A, 5V do anel, + do 470 µF"],["3,3 V (trilho direito)","3V3 da DevKit, uma ponta do pot"],["GND","GND da DevKit (dois pinos), GND do MAX, GND do anel, − do 470 µF, outra ponta do pot"],["GPIO25","LRC"],["GPIO26","BCLK"],["GPIO22","DIN"],["GPIO27","330 Ω → DIN do anel"],["GPIO34","cursor (pino do meio) do pot"],["GAIN, SD","soltos"]]);
+rows("t2",[["5 V (trilho +)","VIN da DevKit, VIN do MAX98357A, 5V do anel, + do 470 µF"],["GND (trilho −)","GND da DevKit, GND do MAX98357A, GND do anel, − do 470 µF, uma ponta do pot"],["D25","LRC"],["D26","BCLK"],["D33","DIN do MAX98357A"],["D27","330 Ω → entrada de dados do anel"],["D32","a outra ponta do pot (3,3 V pelo programa)"],["D34","perna do meio do pot"],["GAIN, SD","soltos"]]);
 }
 </script>
 </body>

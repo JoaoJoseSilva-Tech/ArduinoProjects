@@ -1,7 +1,7 @@
 # Do botão ao toque: como as placas conversam
 
-> **Situação (26/12/2026):** programa escrito, **pareamento e toque funcionando nas placas**, na bancada. Falta testar no lugar do portão, com o
-> roteador religado e com a bateria.
+> **Situação (26/12/2026):** programa escrito, **pareamento e toque funcionando nas placas**, na bancada e com o emissor num power bank
+> (o João não registrou o lugar nem a quantidade de toques). Falta testar com o roteador religado e com a bateria.
 > O uso e as decisões estão em [`configuracao-e-pareamento.md`](configuracao-e-pareamento.md); a página, em [`pagina-wifi.md`](pagina-wifi.md).
 
 São duas conversas diferentes:
@@ -99,6 +99,11 @@ Emissor no USB do PC e receptor na fonte, perto do roteador.
 | Primeira | 6,7 s; depois, uma falha após 8 s |
 | Com o atalho do IP | 3,5 e 3,8 s |
 | Com o atalho e 20 MHz nas duas placas | 1,2 s, 1,0 s, 0,30 s, 0,30 s e 0,28 s; 5 de 5 entregues |
+
+Na percepção do João, o toque ficou "quase em tempo real".
+
+Um 6º toque, 3 minutos depois, levou 2,95 s, quase tudo esperando o receptor. Causa não confirmada: ele pode ter sido apertado com o receptor
+religando. Depois disso, o emissor passou a repetir em 0,5 s quando o receptor não atende e a registrar em que etapa falhou.
 
 A tentativa de baixar a potência do rádio do emissor (8,5 dBm) não mudou nada, então ficou na máxima.
 

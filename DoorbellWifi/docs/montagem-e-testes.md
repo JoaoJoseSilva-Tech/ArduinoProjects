@@ -29,6 +29,7 @@ py -m platformio device monitor -b 115200
 ```
 
 O que deve acontecer:
+- (gravar com `-e teste_bancada`; sem isso, vai o programa principal)
 - O LED pisca 3 vezes e o buzzer dá 1 bipe.
 - A cada 2 s aparece `bateria: ~3300 mV` (pelo USB ele lê o 3,3 V da placa).
 - Apertando o botão: LED acende e 2 bipes rápidos.

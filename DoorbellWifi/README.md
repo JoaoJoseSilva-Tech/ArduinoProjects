@@ -116,6 +116,7 @@ DoorbellWifi/
     ├── ambiente.md            como remontar o ambiente do zero
     ├── montagem-e-testes.md   roteiro de bancada
     ├── configuracao-e-pareamento.md  fluxo decidido: Wi-Fi pela página e pareamento
+    ├── pareamento-e-toque.md  como as placas conversam, bloco a bloco
     ├── emissor-montagem.md    emissor passo a passo: solda, fios, testes e o porquê das peças
     ├── receptor-montagem.md   receptor passo a passo: solda, furos, fios e testes (em andamento)
     ├── pagina-wifi.md         página de Wi-Fi do receptor: o código explicado bloco a bloco
@@ -134,7 +135,7 @@ DoorbellWifi/
 - [x] Montar o emissor e conferir com o sketch de teste (26/12/2026)
 - [ ] Montar o receptor e conferir com o sketch de teste
 - [ ] Página de configuração do Wi-Fi no receptor
-- [ ] Pareamento do emissor com o receptor
+- [ ] Pareamento do emissor com o receptor (programado, falta testar)
 - [ ] Firmware do receptor: Wi-Fi, broker PicoMQTT, toque + voz da flash, anel, volume
 - [ ] Firmware do emissor: deep sleep, Wi-Fi rápido, MQTT local + reserva na nuvem, bipes, bateria
 - [ ] Medir latência e consumo em deep sleep

@@ -1,0 +1,93 @@
+# Do botão ao toque: como as placas conversam
+
+> **Situação (26/12/2026):** programa escrito, **ainda sem teste nas placas**. A página foi testada num navegador com um receptor simulado.
+> O uso e as decisões estão em [`configuracao-e-pareamento.md`](configuracao-e-pareamento.md); a página, em [`pagina-wifi.md`](pagina-wifi.md).
+
+São duas conversas diferentes:
+
+| | Pareamento | Toque |
+|---|---|---|
+| Quando | Uma vez, ou ao mudar de casa ou de Wi-Fi | A cada aperto do botão |
+| Por onde | Rádio direto entre as placas (**ESP-NOW**), sem roteador | **Wi-Fi da casa**, com mensagens **MQTT** |
+| Para quê | O emissor aprende o Wi-Fi, o endereço do receptor e a chave | O emissor avisa e o receptor confirma |
+
+## O pareamento, passo a passo
+
+1. Na página, **Parear o botão** abre uma janela de 2 minutos. O anel pisca azul.
+2. Segurando o botão do portão por 10 s, o emissor dá 3 bipes e passa pelos canais 1 a 13 mandando um **PEDIDO**.
+3. O receptor responde com uma **OFERTA**. O LED do emissor começa a piscar rápido.
+4. A página pergunta se a luz está piscando. Ao tocar em **Sim, piscou**, o receptor manda os **DADOS**: Wi-Fi da casa, seu endereço e uma chave nova.
+5. O emissor desliga o rádio direto, entra no Wi-Fi e manda um **toque de teste**.
+6. A campainha toca. Só então cada lado troca o pareamento antigo pelo novo.
+
+**Como a senha do Wi-Fi viaja sem ser lida:** cada placa cria um par de chaves. A parte pública vai pelo ar; a privada, não. Juntando
+a sua privada com a pública da outra, as duas chegam ao **mesmo segredo**. Com ele, o receptor fecha os DADOS num "envelope"
+que só o emissor abre. Nada disso fica escrito no código: é sorteado a cada pareamento.
+
+## O toque, passo a passo
+
+1. Botão apertado: LED aceso e **1 bipe**.
+2. O emissor entra no Wi-Fi, usando o canal e o roteador da última vez para ir mais rápido.
+3. Fala com o último IP do receptor. Se não responder, procura pelo nome `campainha.local`.
+4. Publica em `campainha/toque`: `{"id":"portao","seq":12,"bat_mv":3280,"ass":"..."}`
+5. O receptor confere a assinatura, responde em `campainha/entregue` e **toca**. Depois do som, o anel pisca por 15 s.
+6. O emissor recebe a confirmação e dá **2 bipes**. Se em 8 s não conseguir, dá **1 bipe longo**.
+
+- `seq` é um contador que só cresce. Quem gravar um toque e repetir depois é recusado.
+- `ass` é a assinatura, feita com a chave do par. Sem a chave, não dá para inventar um toque.
+- Se a confirmação se perder, o emissor manda o **mesmo** número de novo. O receptor confirma sem tocar duas vezes.
+
+O **broker MQTT** (o "correio" que entrega as mensagens) roda dentro do próprio receptor, na porta 1883. Ele aceita qualquer aparelho do
+Wi-Fi da casa, mas o receptor só toca com assinatura válida. O PicoMQTT não guarda mensagens (`retained`) nem avisa queda (LWT).
+
+## Onde está cada parte (`firmware/`)
+
+| Arquivo | O que faz |
+|---|---|
+| `comum/include/campainha_config.h` | Tempos, tópicos e porta. **É aqui que se ajusta**, por exemplo, os 10 s do botão |
+| `comum/include/mensagens.h` | O formato de todas as mensagens, igual nas duas placas |
+| `comum/include/cifra.h` | Combinar chave, fechar envelope e assinar |
+| `emissor/src/main.cpp` | Botão, bipes e a ordem das coisas |
+| `emissor/src/pareamento.cpp` | Procura o receptor e recebe os dados |
+| `emissor/src/entrega.cpp` | Entra no Wi-Fi, manda o toque e espera a confirmação |
+| `emissor/include/placa_emissor.h` | Pinos, buzzer e bateria |
+| `receptor/src/pareamento.cpp` | A janela de 2 minutos |
+| `receptor/src/toque_remoto.cpp` | Broker, conferência do toque e confirmação |
+
+## Luzes e bipes
+
+| Emissor | Significado |
+|---|---|
+| 1 bipe curto | Apertou |
+| 2 bipes curtos | Campainha avisada, ou pareamento pronto |
+| 1 bipe longo | Não entregou, ou não pareou |
+| 3 bipes curtos | Começou a procurar o receptor |
+| LED aceso / piscando rápido | Procurando / achou e espera o "Sim" na página |
+
+| Anel do receptor | Significado |
+|---|---|
+| Azul piscando | Janela de pareamento aberta |
+| Verde por 5 s | Conectou ou pareou |
+| Piscando na cor do toque por 15 s | Tocaram a campainha |
+
+## Testar
+
+| Passo | Esperado |
+|---|---|
+| Apertar sem parear | 1 bipe curto e 1 longo |
+| Segurar 10 s com a janela **fechada** | 3 bipes, LED aceso uns 15 s, 1 bipe longo |
+| Abrir a janela e segurar 10 s | 3 bipes, LED piscando rápido, pergunta na página |
+| **Sim, piscou** | A campainha toca, 2 bipes, anel verde, "Botão pareado" |
+| Apertar uma vez | 1 bipe, a campainha toca, 2 bipes |
+| Desligar e ligar as duas placas e apertar | Toca sem parear de novo |
+| Desligar o receptor e apertar | 1 bipe longo depois de uns 8 s |
+
+No Monitor Serial do emissor (115200), cada toque mostra o tempo: `Wi-Fi em X ms, total Y ms`. A meta é ficar abaixo de 600 ms.
+**A senha do Wi-Fi não aparece no Monitor Serial.**
+
+## O que ainda falta
+
+- **Dormir entre os toques** (deep sleep), junto com a montagem da bateria.
+- **Buscar sozinho** a senha nova quando o Wi-Fi da casa mudar. Por enquanto, é preciso parear de novo.
+- Nuvem de reserva (HiveMQ).
+- Fixar o endereço do receptor no roteador, para o IP da página não mudar (opcional).

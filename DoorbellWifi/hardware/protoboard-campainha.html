@@ -84,8 +84,8 @@ th{font-weight:600}
 <li><b>ESP32</b> nas linhas 1–15, pinos nas colunas <b>a</b> e <b>i</b>, USB-C para cima e para fora da placa. Confira: <b>VIN em i1</b> e 3V3 em a1. A coluna j fica livre para os fios.</li>
 <li><b>Alimentação:</b> j1 (VIN) → trilho + direito; j2 (GND) → trilho − direito. Se a faixa colorida do trilho tiver uma falha no meio da placa, faça uma ponte no + e outra no −, porque o anel e o potenciômetro ficam na metade de baixo.</li>
 <li><b>MAX98357A</b> com os 7 pinos na coluna f, linhas 20–26, nomes para cima e a plaquinha sobre o lado esquerdo. De cima para baixo: VIN, GND, SD, GAIN, DIN, BCLK, LRC. <b>Confira os nomes na sua placa</b>; se a ordem for outra, siga o nome.</li>
-<li><b>Fios do amplificador:</b> trilho + → j20 (VIN); trilho − → j21 (GND); j9 (D33) → j24 (DIN); j7 (D26) → j25 (BCLK); j8 (D25) → j26 (LRC). SD e GAIN ficam soltos. Alto-falante no borne do módulo.</li>
-<li><b>Anel WS2812:</b> j6 (D27) → j30; resistor 330 Ω de h30 a h34; fio de entrada de dados do anel (DI ou IN, nunca DO/OUT) em j34; fio 5V no trilho +; fio GND no trilho −.</li>
+<li><b>Fios do amplificador:</b> trilho + → j20 (VIN); trilho − → j21 (GND); j9 (D33) → j24 (DIN); j7 (D26) → j25 (BCLK); j8 (D25) → j26 (LRC). SD e GAIN ficam soltos. Alto-falante no borne do módulo: terminal + no + do borne (lado do VIN), terminal − no − (lado do LRC).</li>
+<li><b>Anel WS2812:</b> j6 (D27) → j30; resistor 330 Ω de h30 a h34; fio de entrada de dados do anel (contato DI, nunca DO) em j34; fio 5V no trilho +; fio GND no trilho −. No verso deste anel (WCMCU-2812B-12) os contatos vêm nesta ordem: DO, GND, 5V, DI; o DO fica sem fio.</li>
 <li><b>Capacitor 470 µF</b> entre os trilhos + e − da direita, perto da linha 36: perna longa no +, faixa clara no −.</li>
 <li><b>Potenciômetro 10k</b> com as pernas em f40, f42 e f44. Fios: j10 (D32) → j40; j12 (D34) → j42 (perna do meio); trilho − → j44. O D32 fica sempre em 3,3 V pelo programa e alimenta o potenciômetro. Se o volume girar ao contrário, troque os fios de j40 e j44.</li>
 </ol>

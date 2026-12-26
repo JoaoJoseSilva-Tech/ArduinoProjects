@@ -1,6 +1,7 @@
 // Emissor (portão) — firmware principal, em construção.
 // Já faz: ao apertar, avisa o receptor pelo Wi-Fi da casa e espera a confirmação; segurando 10 s, pareia.
-// Falta: dormir entre os toques (deep sleep, com a bateria) e a nuvem de reserva.
+// Entre os toques, dorme (sono.cpp). No cabo do PC, fica acordado.
+// Falta: a nuvem de reserva.
 //
 // Bipes: 1 curto = apertou | 2 curtos = entregue | 1 longo = não entregou (ou não pareou) | 3 curtos = começou a parear
 // O teste da montagem (LED, buzzer, bateria) ficou em testes/bancada.cpp.
@@ -11,12 +12,17 @@
 #include "entrega.h"
 #include "pareamento.h"
 #include "placa_emissor.h"
+#include "sono.h"
 
 Preferences flash;  // área da memória que não se apaga ao desligar
 DadosPar par;       // Wi-Fi da casa, endereço do receptor e chave
 Atalho atalho = {};
 bool pareado = false;
 uint32_t seq = 0;   // contador de toques
+
+// Estas sobrevivem ao sono, mas não à falta de energia. 0 = ainda não aconteceu desde que a pilha foi colocada.
+RTC_DATA_ATTR uint64_t ultimoToque = 0;
+RTC_DATA_ATTR uint64_t ultimaRenovacao = 0;
 
 void bipeErro() { bipe(1, 700); }
 
@@ -37,7 +43,12 @@ void tocarCampainha() {
   flash.putUInt("seq", ++seq);  // antes de mandar: um número nunca pode ser usado em dois toques
   if (entregarToque(par, atalho, seq, lerBateriaMv(), TEMPO_ENTREGA_MS)) {
     bipe(2);
-    renovarEndereco(atalho);
+    // Renovar deixa o rádio ligado mais uns 3 s: de vez em quando basta, e poupa a pilha.
+    if (ultimaRenovacao == 0 || relogioMs() - ultimaRenovacao > RENOVAR_ENDERECO_MS) {
+      if (renovarEndereco(atalho)) ultimaRenovacao = relogioMs();
+    } else {
+      desligarRadio();
+    }
     guardarSeMudou(parAntes, atalhoAntes);
   } else {
     bipeErro();
@@ -64,7 +75,8 @@ void parear() {
     bipeErro();
     return;
   }
-  renovarEndereco(novoAtalho);
+  desligarRadio();
+  ultimaRenovacao = relogioMs();  // este endereço acabou de vir do roteador
   par = novo;
   atalho = novoAtalho;
   seq = 1;
@@ -76,37 +88,58 @@ void parear() {
   bipe(2);
 }
 
-void setup() {
-  iniciarPlaca();
-  Serial.begin(115200);
-  delay(1500);  // tempo para o monitor serial conectar pela USB nativa
-  if (!cifraIniciar()) Serial.println("[emissor] ERRO ao iniciar a criptografia");
-
-  flash.begin("par", false);
-  pareado = flash.getBytes("dados", &par, sizeof(par)) == sizeof(par);
-  flash.getBytes("atalho", &atalho, sizeof(atalho));
-  seq = flash.getUInt("seq", 0);
-  Serial.printf("\n[emissor] pronto, %s, bateria %d mV\n", pareado ? "pareado" : "ainda não pareado", lerBateriaMv());
-}
-
-void loop() {
-  static uint32_t ultimoToque = 0;
-  delay(5);
-  if (!botaoApertado()) return;
-  delay(25);  // o contato treme um pouco ao apertar
-  if (!botaoApertado()) return;
-
+// Cuida de um aperto do botão, do começo ao fim.
+void atenderBotao() {
   const uint32_t apertouEm = millis();
-  if (ultimoToque == 0 || apertouEm - ultimoToque > ANTI_REPIQUE_MS) {
+  if (ultimoToque == 0 || relogioMs() - ultimoToque > ANTI_REPIQUE_MS) {
     digitalWrite(PINO_LED, HIGH);
     bipe(1);
     tocarCampainha();
     digitalWrite(PINO_LED, LOW);
-    ultimoToque = millis();
+    ultimoToque = relogioMs();
   }
   // O toque já foi. Se continuarem segurando até completar 10 s, tenta parear.
   while (botaoApertado() && millis() - apertouEm < SEGURAR_PAREAR_MS) delay(10);
   if (botaoApertado()) parear();
-  while (botaoApertado()) delay(10);
+  // Espera soltar, mas não para sempre: um botão travado não pode deixar a placa acordada.
+  const uint32_t desde = millis();
+  while (botaoApertado() && millis() - desde < ESPERAR_SOLTAR_MS) delay(10);
   delay(50);
+}
+
+void setup() {
+  const Acordou motivo = sonoMotivo();
+  iniciarPlaca();
+  sonoLiberarPinos();
+  if (motivo == Acordou::RELOGIO && botaoApertado()) dormir();  // continua travado
+
+  Serial.begin(115200);
+  if (!cifraIniciar()) Serial.println("[emissor] ERRO ao iniciar a criptografia");
+  flash.begin("par", false);
+  pareado = flash.getBytes("dados", &par, sizeof(par)) == sizeof(par);
+  flash.getBytes("atalho", &atalho, sizeof(atalho));
+  seq = flash.getUInt("seq", 0);
+
+  if (motivo == Acordou::BOTAO) {
+    atenderBotao();
+  } else if (motivo == Acordou::LIGOU) {
+    digitalWrite(PINO_LED, HIGH);  // sinal de vida ao colocar a pilha
+    delay(2000);                   // tempo para o PC reconhecer a placa, se for ele do outro lado do cabo
+    digitalWrite(PINO_LED, LOW);
+    Serial.printf("\n[emissor] pronto, %s, bateria %d mV\n", pareado ? "pareado" : "ainda não pareado", lerBateriaMv());
+  }
+}
+
+void loop() {
+  if (!caboDoPc()) {
+    // Confirma por meio segundo: a USB pode falhar por um instante.
+    const uint32_t desde = millis();
+    while (!caboDoPc() && !botaoApertado() && millis() - desde < 500) delay(10);
+    if (!caboDoPc() && !botaoApertado()) dormir();
+  }
+  delay(5);
+  if (!botaoApertado()) return;
+  delay(25);  // o contato treme um pouco ao apertar
+  if (botaoApertado()) atenderBotao();
+  if (botaoApertado() && !caboDoPc()) dormir();  // travado
 }

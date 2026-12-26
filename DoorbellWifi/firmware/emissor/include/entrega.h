@@ -15,5 +15,6 @@ struct Atalho {
 bool entregarToque(DadosPar &par, Atalho &atalho, uint32_t seq, int bateriaMv, uint32_t limiteMs);
 
 // Depois do toque, com calma: pede o endereço de novo ao roteador, para ele não dar o nosso a outro aparelho.
-// Desiste se apertarem o botão. Sempre desliga o rádio no fim.
-void renovarEndereco(Atalho &atalho);
+// Desiste se apertarem o botão. Sempre desliga o rádio no fim. Devolve true se o endereço está em dia.
+bool renovarEndereco(Atalho &atalho);
+void desligarRadio();

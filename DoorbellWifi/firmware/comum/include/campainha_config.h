@@ -19,6 +19,8 @@
 #define BATERIA_ALERTA_MV       3050   // abaixo disso, pedir recarga (LiFePO4 é plana até o fim: alerta chega tarde)
 #define TEMPO_ENTREGA_MS        20000  // o normal é bem menos; melhor tocar tarde do que não tocar. Se não entregar nesse tempo, desiste e dá o bipe de erro
 #define ANTI_REPIQUE_MS         3000   // ignora toques repetidos nesse intervalo
+#define RENOVAR_ENDERECO_MS     (12UL * 60 * 60 * 1000)  // pede o endereço de novo ao roteador, no máximo, a cada 12 h
+#define ESPERAR_SOLTAR_MS       30000  // botão preso por mais que isso: dorme e confere de minuto em minuto
 #define SEGURAR_PAREAR_MS       10000  // botão segurado por esse tempo: tenta parear
 
 // ------------------------------------------------------------------ Pareamento

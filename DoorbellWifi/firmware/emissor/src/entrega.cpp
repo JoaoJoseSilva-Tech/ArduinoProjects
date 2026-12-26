@@ -163,20 +163,25 @@ bool entregarToque(DadosPar &par, Atalho &atalho, uint32_t seq, int bateriaMv, u
   if (confirmado) anotarConexao(atalho);
   mqtt.disconnect();
   conexao.stop();
-  if (!confirmado) WiFi.disconnect(true);  // desliga o rádio; se entregou, quem desliga é renovarEndereco()
+  if (!confirmado) WiFi.disconnect(true);  // desliga o rádio; se entregou, quem desliga é renovarEndereco() ou desligarRadio()
   return confirmado;
 }
 
-void renovarEndereco(Atalho &atalho) {
+void desligarRadio() { WiFi.disconnect(true); }
+
+bool renovarEndereco(Atalho &atalho) {
   const uint32_t desde = millis();
+  bool renovou = enderecoNovo;  // esta conexão já pediu o endereço ao roteador
   if (!enderecoNovo && !botaoApertado()) {
     temIpNovo = false;
     usarDhcp();
     while (!temIpNovo && millis() - desde < NOVA_TENTATIVA_MS && !botaoApertado()) delay(10);
     if (temIpNovo) {
+      renovou = true;
       anotarConexao(atalho);
       Serial.printf("[entrega] endereço renovado em %lu ms\n", (unsigned long)(millis() - desde));
     }
   }
-  WiFi.disconnect(true);
+  desligarRadio();
+  return renovou;
 }

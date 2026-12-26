@@ -95,14 +95,14 @@ void setup() {
   conectar(nome, senha);
 
   fase("normal (b/g/n)", false, false);
-  modo("só b/g", WIFI_PROTOCOL_11B | WIFI_PROTOCOL_11G, WIFI_BW_HT20, nome, senha);
+  modo("só b/g", WIFI_PROTOCOL_11B | WIFI_PROTOCOL_11G, WIFI_BW20, nome, senha);
   fase("só b/g", false, false);
-  modo("b/g/n em 20 MHz", WIFI_PROTOCOL_11B | WIFI_PROTOCOL_11G | WIFI_PROTOCOL_11N, WIFI_BW_HT20, nome, senha);
+  modo("b/g/n em 20 MHz", WIFI_PROTOCOL_11B | WIFI_PROTOCOL_11G | WIFI_PROTOCOL_11N, WIFI_BW20, nome, senha);
   fase("b/g/n em 20 MHz", false, false);
   WiFi.setTxPower(WIFI_POWER_5dBm);
   fase("b/g/n em 20 MHz, potência bem baixa", false, false);
   WiFi.setTxPower(WIFI_POWER_19_5dBm);
-  modo("só b/g", WIFI_PROTOCOL_11B | WIFI_PROTOCOL_11G, WIFI_BW_HT20, nome, senha);
+  modo("só b/g", WIFI_PROTOCOL_11B | WIFI_PROTOCOL_11G, WIFI_BW20, nome, senha);
   broker.begin();
   iniciarSom();
   fase("só b/g com anel, broker e som em silêncio", true, true);

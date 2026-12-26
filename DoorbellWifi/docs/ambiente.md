@@ -31,7 +31,7 @@ Git Credential Manager.
 
 **Não é preciso criar o `secrets.h`** para compilar nem para os testes de bancada. O firmware final também não vai usá-lo: o
 Wi-Fi será digitado na página do receptor e passado ao emissor por pareamento, sem recompilar. Ver
-[`configuracao-e-pareamento.md`](configuracao-e-pareamento.md) (decidido, ainda não programado).
+[`configuracao-e-pareamento.md`](configuracao-e-pareamento.md) e [`pareamento-e-toque.md`](pareamento-e-toque.md).
 
 O `secrets.example.h`, em `firmware/comum/include`, continua como modelo para testes de desenvolvimento. Se for usar, copie
 com o nome `secrets.h` na mesma pasta e preencha. Ele está no `.gitignore`: nunca vai para o GitHub.

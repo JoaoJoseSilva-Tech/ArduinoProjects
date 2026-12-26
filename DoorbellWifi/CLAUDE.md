@@ -9,12 +9,12 @@ juntos com toque, voz e luz. Usuários finais são idosos: confiabilidade e volu
 
 ## Situação (26/12/2026)
 - Protótipo de bancada: 1 emissor + 1 receptor. **Emissor montado e testado pelo USB** (LED, buzzer, botão, divisor lendo 3,23 V); ainda sem bateria. Receptor montado e gravado, **som e anel funcionando**; volume melhorou com os 4 toques novos, falta testar com caixa (`docs/receptor-montagem.md`).
-- Firmware: emissor ainda é o sketch de teste; receptor já é o programa principal em construção (Wi-Fi, página e escolha entre 4 toques, padrão `telefone`).
+- Firmware: os dois são o programa principal em construção. Receptor: Wi-Fi, página, 4 toques, broker e pareamento. Emissor: pareia e entrega o toque pelo Wi-Fi, **sem deep sleep ainda**. Pareamento e toque **funcionando na bancada, em uns 0,3 s** (`docs/pareamento-e-toque.md`).
 - Protoboards do emissor e do receptor desenhadas e conferidas no Cirkit (imagens em `hardware/img/`).
 
 ## Decisões que não devem ser revertidas sem falar com o João
 - **Broker MQTT local dentro do receptor principal (PicoMQTT)**, achado por mDNS; **HiveMQ Cloud só como reserva** do emissor.
-- **Wi-Fi configurado só na página do receptor; o emissor recebe tudo por pareamento** (ESP-NOW cifrado, janela de 2 min aberta no receptor + segurar o botão ~10 s). Nada de Wi-Fi fixo no código. Ler `docs/configuracao-e-pareamento.md` antes de programar. Página programada e testada na placa (`docs/pagina-wifi.md`); pareamento ainda não programado.
+- **Wi-Fi configurado só na página do receptor; o emissor recebe tudo por pareamento** (ESP-NOW cifrado, janela de 2 min aberta no receptor + segurar o botão ~10 s). Nada de Wi-Fi fixo no código. Ler `docs/configuracao-e-pareamento.md` antes de programar. Página programada e testada na placa (`docs/pagina-wifi.md`); pareamento programado (`docs/pareamento-e-toque.md`).
 - Áudio por **I2S no MAX98357A** (não DAC interno, não PAM8403). Volume por software lendo o pot no GPIO 34, com mínimo de 10%: a campainha nunca fica muda.
 - Bateria **LiFePO4** direto no **3V3** do C3 (nunca 5V). Recarga pelo **TP5000 no modo LiFePO4 (3,6 V)** dentro da caixa, com USB-C de painel.
 - LED do emissor no **GPIO 3** (GPIO 8 é strapping e tem LED da placa).
@@ -28,22 +28,22 @@ juntos com toque, voz e luz. Usuários finais são idosos: confiabilidade e volu
 | Buzzer MH-FMD (apita em LOW; repouso em HIGH) | GPIO 5 | Potenciômetro (cursor / alimentação 3,3 V) | GPIO 34 / GPIO 32 |
 | Bateria (divisor 100k/100k) | GPIO 1 | MAX98357A VIN e anel | 5 V (VIN) |
 
-Ao mudar um pino: atualizar o `main.cpp`, este arquivo, o `README.md` e o `hardware/README.md` no mesmo commit.
+Ao mudar um pino: atualizar o `placa_*.h`, este arquivo, o `README.md` e o `hardware/README.md` no mesmo commit.
 
 ## Estrutura e onde mexer
 - `firmware/comum/include/campainha_config.h` — tópicos MQTT, portas, tempos, limiar de bateria (3050 mV). Tudo que emissor e receptor precisam combinar fica aqui.
+- `firmware/comum/include/mensagens.h` — formato de todas as mensagens; `cifra.h` — criptografia. Só API PSA: no mbedTLS 4 deste core, `mbedtls/ecdh.h` e `hkdf.h` não existem.
 - `firmware/comum/include/secrets.example.h` — modelo dos segredos (Wi-Fi, canal/BSSID, IPs fixos, broker local, HiveMQ). Segredo novo entra aqui com valor de exemplo.
 - `firmware/comum/include/secrets.h` — **nunca versionar** (está no `.gitignore`). Só para testes de desenvolvimento: os sketches de teste não usam e o firmware final guarda os dados na flash (página + pareamento).
-- `firmware/emissor/` e `firmware/receptor/` — um projeto PlatformIO por placa. Pinos do emissor no topo do `src/main.cpp`; pinos e leitura do volume do receptor em `include/placa_receptor.h`.
+- `firmware/emissor/` e `firmware/receptor/` — um projeto PlatformIO por placa. Pinos do emissor em `emissor/include/placa_emissor.h`; pinos e leitura do volume do receptor em `include/placa_receptor.h`.
 - `firmware/receptor/testes/` — testes separados, gravados com `-e teste_bancada`, `-e teste_anel` ou `-e teste_toques`; `-e teste_volume` é o teste de bancada no volume máximo. Som alto só com a fonte de 5 V/2 A.
 - `hardware/` — links do Cirkit, `img/` (esquemas e protoboard exportados do Cirkit; reexportar quando o desenho mudar), `protoboard-campainha.html` (montagem furo a furo), orçamento (a planilha viva é a do Google Drive).
-- `docs/ambiente.md` (remontar o ambiente), `docs/montagem-e-testes.md` (roteiro de bancada), `docs/configuracao-e-pareamento.md` (fluxo de Wi-Fi e pareamento), `docs/emissor-montagem.md` (emissor montado: solda, fios, erros, resultados), `docs/receptor-montagem.md` (receptor, em andamento), `docs/pagina-wifi.md` (código da página, bloco a bloco), `docs/projeto-original.pdf`.
+- `docs/ambiente.md` (remontar o ambiente), `docs/montagem-e-testes.md` (roteiro de bancada), `docs/configuracao-e-pareamento.md` (fluxo de Wi-Fi e pareamento), `docs/emissor-montagem.md` (emissor montado: solda, fios, erros, resultados), `docs/receptor-montagem.md` (receptor, em andamento), `docs/pagina-wifi.md` (código da página, bloco a bloco), `docs/pareamento-e-toque.md` (conversa entre as placas, bloco a bloco), `docs/projeto-original.pdf`.
 
 ## Tópicos MQTT
-- `campainha/toque` — emissor publica `{"id":"portao","seq":N,"bat_mv":3280}`; receptores tocam.
-- `campainha/emissor/bateria` — mV da bateria, retido.
-- `campainha/receptor/<nome>/status` — LWT `offline` / `online`.
-- `campainha/alerta` — avisos para o anel (bateria baixa, broker fora).
+- `campainha/toque` — emissor publica `{"id":"portao","seq":N,"bat_mv":3280,"ass":"..."}`, assinado com a chave do par; receptor confere e toca.
+- `campainha/entregue` — receptor confirma `{"seq":N,"ass":"..."}`; só aí o emissor dá os 2 bipes.
+- O PicoMQTT (broker local) é só QoS 0 e **ignora retained e LWT**: bateria vai dentro do toque, e queda tem de ser percebida por tempo.
 
 ## Comandos (da pasta `DoorbellWifi`)
 ```
@@ -57,10 +57,14 @@ py -m platformio run -d firmware/receptor               # idem para o receptor
 - Primeira compilação baixa ~1 GB de toolchain em `%USERPROFILE%\.platformio` e leva uns 10 min.
 - Antes de commitar mudança de firmware, compilar **as duas** placas.
 
+## Armadilhas do Wi-Fi já medidas (26/12/2026)
+- **Sempre `esp_wifi_set_bandwidth(WIFI_IF_STA, WIFI_BW20)` antes do `WiFi.begin()`**: no padrão (40 MHz), ping de uns 300 ms; em 20 MHz, uns 8 ms (`-e teste_rede` no receptor).
+- **DHCP leva mais de 3 s** neste core: o emissor reaproveita o último IP e renova depois do toque (`-e teste_wifi` no emissor).
+
 ## Próximos passos
 - **Antes de instalar em casa:** apagar `SENHA_PROPRIA_TESTE` do `firmware/receptor/platformio.ini` (senha fixa só para a bancada).
 1. Testar o falante numa caixa, para aumentar o volume (`docs/receptor-montagem.md`, item 6).
-2. Pareamento do emissor (`docs/configuracao-e-pareamento.md`).
-3. Firmware do receptor: broker PicoMQTT, toque + voz na flash (partição `huge_app.csv`), anel, volume, LWT.
-4. Firmware do emissor: deep sleep com wake no GPIO 4, Wi-Fi rápido (canal + BSSID guardados; medir com DHCP, meta < 600 ms), 1 bipe ao apertar e 2 após entrega, MQTT local com reserva na nuvem, bateria no payload, anti-repique. Buzzer apita em LOW: segurar o GPIO 5 em HIGH também no deep sleep (`gpio_hold_en`).
+2. Testar o toque no lugar do portão e com o roteador religado (`docs/pareamento-e-toque.md`).
+3. Firmware do receptor: voz na flash (partição `huge_app.csv`), alerta de bateria e de emissor sumido.
+4. Firmware do emissor: deep sleep com wake no GPIO 4 (`esp_sleep_enable_gpio_wakeup_on_hp_periph_powerdown`; a antiga `esp_deep_sleep_enable_gpio_wakeup` não existe mais), medir o tempo com DHCP (meta < 600 ms), reserva na nuvem (o programa já ocupa 82% da partição; TLS pode exigir `board_build.partitions = huge_app.csv`). Buzzer apita em LOW: segurar o GPIO 5 em HIGH também no deep sleep (`gpio_hold_en`).
 5. Medir latência e consumo; caixa do emissor (pronta ou impressa na Bambu A1).

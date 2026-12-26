@@ -11,7 +11,8 @@
 3. A página pede a lista de redes; o receptor procura e devolve.
 4. Você escolhe a rede, digita a senha e toca em **Conectar**.
 5. O receptor **experimenta** a rede por até 20 segundos. Conectou: salva. Não conectou: diz o motivo e fica com a antiga.
-6. Depois de uns 3 minutos conectado, ele fecha a rede própria. A página passa a abrir em `http://campainha.local`.
+6. Depois de uns 3 minutos conectado, ele fecha a rede própria. A página passa a abrir pelo endereço em números
+   que ela mostra em **Situação** (ex.: `http://192.168.1.84`). `http://campainha.local` funciona no PC, mas não em todo celular.
 
 ## Onde está cada parte (`firmware/receptor/`)
 
@@ -46,6 +47,7 @@
 | `/api/toques` | `enviarToques` | Lista de toques e qual está em uso |
 | `/api/ouvir` | `receberOuvir` | Toca um deles, sem mudar a escolha |
 | `/api/toque` | `receberToque` | Salva o toque escolhido |
+| `/api/parear` | `receberParear` | Abre, confirma ou cancela o pareamento do botão do portão |
 
 ## Escolha do toque
 
@@ -63,6 +65,8 @@ Para criar outro toque, basta acrescentar uma linha em `toques.h`: ele aparece s
 | Ponto branco girando | Conectando |
 | Verde por 5 segundos | Conectou |
 | Azul, verde, amarelo ou roxo durante o som | Tocando; cada toque tem a sua cor |
+| Azul piscando | Janela de pareamento aberta ([`pareamento-e-toque.md`](pareamento-e-toque.md)) |
+| Piscando na cor do toque por 15 s | Tocaram a campainha |
 | Apagado | Tudo certo |
 
 ## Senhas

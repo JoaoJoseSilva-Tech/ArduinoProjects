@@ -29,6 +29,7 @@ p{margin:0 0 8px}.fraco{color:var(--fraco);font-size:16px}.ok{color:var(--ok)}.e
 .opcao{display:flex;align-items:center;gap:12px;min-height:48px;margin:0;font-weight:400}.opcao input{width:24px;height:24px}
 .dupla{display:flex;gap:12px}.dupla button{flex:1}
 .marcar{display:flex;align-items:center;gap:10px;font-weight:400}.marcar input{width:24px;height:24px}
+#endereco a{display:block;font-size:22px;font-weight:600;color:var(--cor);overflow-wrap:anywhere}
 [hidden]{display:none!important}
 </style>
 </head>
@@ -38,7 +39,18 @@ p{margin:0 0 8px}.fraco{color:var(--fraco);font-size:16px}.ok{color:var(--ok)}.e
 <section>
 <h2>Situação</h2>
 <p id="situacao" role="status">Carregando…</p>
-<p id="endereco" class="fraco" hidden></p>
+<p id="endereco" class="fraco" hidden>Endereço desta página no Wi-Fi da casa (anote ou salve nos favoritos):<a id="linkIp"></a>Em alguns aparelhos, http://campainha.local também funciona.</p>
+</section>
+<section>
+<h2>Botão do portão</h2>
+<p id="botao">Carregando…</p>
+<p id="parear" role="status" hidden></p>
+<div id="perguntaPiscou" class="dupla" hidden>
+<button id="piscou" type="button">Sim, piscou</button>
+<button id="naoPiscou" class="leve" type="button">Não</button>
+</div>
+<button id="abrirParear" class="leve" type="button" disabled>Parear o botão</button>
+<button id="cancelarParear" class="leve" type="button" hidden>Cancelar</button>
 </section>
 <section>
 <h2>Toque</h2>
@@ -106,11 +118,12 @@ async function atualizar() {
     $('situacao').textContent = frases[e.estado];
     $('situacao').className = e.estado === 'conectado' ? 'ok' : '';
     $('endereco').hidden = !e.ip;
-    $('endereco').textContent = 'No Wi-Fi da casa, abra http://campainha.local ou http://' + e.ip;
+    $('linkIp').textContent = $('linkIp').href = 'http://' + e.ip;
+    mostrarBotao(e);
     if (testando && e.teste === 'deu_certo') {
       travar(false);
       $('senha').value = '';
-      avisar('Pronto! Rede salva. Pode voltar o celular para o Wi-Fi da casa.', 'ok');
+      avisar('Pronto! Rede salva. Volte o celular para o Wi-Fi da casa e abra http://' + e.ip + (e.pareado ? ' Depois, pareie o botão de novo: ele ainda tem a rede antiga.' : ''), 'ok');
     } else if (testando && e.teste === 'falhou') {
       travar(false);
       avisar(e.motivo, 'erro');
@@ -123,6 +136,48 @@ async function atualizar() {
   }
   setTimeout(atualizar, 2000);
 }
+
+// Botão do portão: último toque, bateria e pareamento.
+let pareandoAqui = false;  // só mostra o resultado para quem começou o pareamento nesta tela
+function haQuantoTempo(s) {
+  return s < 60 ? 'há menos de 1 minuto' : s < 3600 ? 'há ' + Math.floor(s / 60) + ' min' : 'há ' + Math.floor(s / 3600) + ' h';
+}
+function mostrarBotao(e) {
+  $('botao').textContent = !e.pareado ? 'Nenhum botão pareado ainda.'
+    : 'Pareado. ' + (e.tocou_ha < 0 ? 'Nenhum toque desde que a campainha ligou.'
+      : 'Último toque ' + haQuantoTempo(e.tocou_ha) + ', bateria em ' + (e.bateria / 1000).toFixed(2).replace('.', ',') + ' V.');
+  const aberto = ['procurando', 'achado', 'enviando'].includes(e.parear);
+  if (aberto) pareandoAqui = true;
+  const frases = {
+    procurando: 'Traga o botão para perto. Aperte e segure por 10 segundos, até ouvir 3 bipes. Faltam ' + e.restante + ' s.',
+    achado: 'Achei um botão! A luz dele está piscando rápido?',
+    enviando: 'Mandando os dados. Se der certo, a campainha toca sozinha.',
+    deu_certo: 'Pronto! Botão pareado.',
+    falhou: e.parear_motivo
+  };
+  const texto = pareandoAqui ? frases[e.parear] : '';
+  $('parear').hidden = !texto;
+  if ($('parear').textContent !== (texto || '')) $('parear').textContent = texto || '';
+  $('parear').className = e.parear === 'deu_certo' ? 'ok' : e.parear === 'falhou' ? 'erro' : '';
+  $('perguntaPiscou').hidden = e.parear !== 'achado';
+  $('abrirParear').hidden = aberto;
+  $('abrirParear').disabled = e.estado !== 'conectado';
+  $('abrirParear').textContent = e.pareado ? 'Parear outro botão' : 'Parear o botão';
+  $('cancelarParear').hidden = !aberto || e.parear === 'achado';
+}
+async function acaoParear(acao) {
+  pareandoAqui = acao !== 'cancelar';
+  try { await mandar('/api/parear', {acao}); }
+  catch (erro) {
+    $('parear').hidden = false;
+    $('parear').className = 'erro';
+    $('parear').textContent = 'A campainha não respondeu. Tente de novo.';
+  }
+}
+$('abrirParear').onclick = () => acaoParear('abrir');
+$('piscou').onclick = () => acaoParear('confirmar');
+$('naoPiscou').onclick = () => acaoParear('cancelar');
+$('cancelarParear').onclick = () => acaoParear('cancelar');
 
 function escolheu() {
   const op = $('lista').selectedOptions[0];

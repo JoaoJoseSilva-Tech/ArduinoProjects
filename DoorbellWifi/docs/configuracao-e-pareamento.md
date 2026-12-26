@@ -1,6 +1,6 @@
 # Configuração do Wi-Fi e pareamento
 
-> **Situação (26/12/2026): decidido com o João. A página de Wi-Fi está programada e testada na placa ([`pagina-wifi.md`](pagina-wifi.md)). O pareamento ainda não foi programado.**
+> **Situação (26/12/2026): decidido com o João. A página de Wi-Fi está programada e testada na placa ([`pagina-wifi.md`](pagina-wifi.md)). O pareamento está programado ([`pareamento-e-toque.md`](pareamento-e-toque.md)), e também funcionando nas placas, na bancada.**
 > Ordem combinada: 1) teste do receptor, 2) página de Wi-Fi no receptor, 3) pareamento do emissor.
 
 **Objetivo:** configurar em casa e levar para a casa dos pais sem recompilar. O Wi-Fi é digitado **uma vez só**, na
@@ -16,9 +16,9 @@ página do receptor, e o emissor recebe tudo dele.
    `campainha.local` ou pelo IP.
 
 ### Parear o emissor
-1. Com o emissor **dentro de casa, perto do receptor**, tocar em **"Parear emissor"** na página. O anel pisca azul por 2 minutos.
-2. Segurar o botão do emissor por uns 10 segundos.
-3. A página pergunta **"o emissor piscou?"**. Confirmar.
+1. Com o emissor **dentro de casa, perto do receptor**, tocar em **"Parear o botão"** na página. O anel pisca azul por 2 minutos.
+2. Segurar o botão do emissor por 10 segundos, até ouvir 3 bipes.
+3. A página pergunta se a luz dele está piscando. Tocar em **"Sim, piscou"**.
 4. O anel fica verde, o emissor dá 2 bipes e a campainha toca como teste.
 
 Apertar o botão **sempre toca a campainha primeiro**. O pareamento só é tentado se continuar segurando.
@@ -28,7 +28,7 @@ Apertar o botão **sempre toca a campainha primeiro**. O pareamento só é tenta
 | Situação | O que acontece |
 |---|---|
 | Mudou a senha ou o roteador | Depois de alguns minutos sem rede, o receptor reabre a página, mas continua tentando a rede antiga |
-| Emissor depois dessa mudança | Tenta buscar os dados novos direto no receptor. Do portão pode não alcançar: aí, levar para perto e parear de novo |
+| Emissor depois dessa mudança | Por enquanto, levar para perto e parear de novo. Buscar os dados sozinho fica para depois |
 | Emissor não consegue entregar o toque | Dá um bipe de erro, diferente dos 2 bipes de entregue |
 | Alguém segura o botão no portão | Só toca a campainha: sem a janela aberta no receptor, não há pareamento |
 
@@ -60,7 +60,7 @@ Apertar o botão **sempre toca a campainha primeiro**. O pareamento só é tenta
 | Dados enviados | Nome e senha do Wi-Fi, endereço do receptor e chave do par | Em mensagens de até 250 bytes, que servem nas duas versões do ESP-NOW |
 | Onde ficam salvos | Flash de cada placa (NVS) | Sobrevivem a falta de energia e troca de bateria |
 | Endereço do emissor | DHCP; canal e BSSID aprendidos na primeira conexão e guardados | Ninguém digita dados do roteador; se falhar, procura a rede de novo |
-| Achar o receptor | Nome na rede (mDNS), com o último IP guardado | O IP pode mudar em cada casa |
+| Achar o receptor | Nome na rede (mDNS), com o último IP guardado | O IP pode mudar em cada casa. O emissor tenta primeiro o último IP, que é mais rápido |
 | Autenticação do toque | Assinatura com a chave do par + contador salvo na flash | Evita toque falso ou repetido |
 
 **Consumo:** o rádio do pareamento só liga ao parear ou ao buscar dados novos, sempre com limite de tempo. O deep sleep

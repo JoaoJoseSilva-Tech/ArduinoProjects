@@ -1,26 +1,30 @@
 // Configuração compartilhada entre o emissor (portão) e os receptores (casa).
 // Tudo que os dois lados precisam combinar fica aqui: tópicos MQTT, broker e tempos.
-// Pinos de cada placa ficam no main.cpp de cada firmware.
+// O formato das mensagens fica em mensagens.h. Pinos: placa_emissor.h e placa_receptor.h.
 #pragma once
 
 // ------------------------------------------------------------------ MQTT
-// O broker principal roda DENTRO do receptor principal (PicoMQTT), achado na rede por mDNS.
-// A nuvem (HiveMQ Cloud) é só reserva, usada pelo emissor se o local não responder.
+// O broker principal roda DENTRO do receptor principal (PicoMQTT). O emissor usa o último IP conhecido
+// e, se mudou, procura pelo nome na rede (mDNS). A nuvem (HiveMQ Cloud) é uma reserva ainda não programada.
+// O PicoMQTT não guarda mensagens (retained) nem avisa queda (LWT): quem precisar disso guarda por conta própria.
+#define NOME_NA_REDE            "campainha"   // http://campainha.local
 #define MQTT_PORTA_LOCAL        1883
-#define MQTT_PORTA_NUVEM        8883   // TLS
+#define MQTT_PORTA_NUVEM        8883          // TLS
 
 // Tópicos
-#define TOPICO_TOQUE            "campainha/toque"            // emissor publica; receptores tocam
-#define TOPICO_BATERIA          "campainha/emissor/bateria"  // mV da LiFePO4, retido
-#define TOPICO_STATUS_RECEPTOR  "campainha/receptor/%s/status" // %s = nome do receptor; LWT "offline"
-#define TOPICO_ALERTA           "campainha/alerta"           // avisos para o anel de LEDs (ex.: bateria baixa)
-
-// Payload do toque (JSON): {"id":"portao","seq":123,"bat_mv":3280}
+#define TOPICO_TOQUE            "campainha/toque"     // emissor publica; receptor toca
+#define TOPICO_ENTREGUE         "campainha/entregue"  // receptor confirma que recebeu
 
 // ------------------------------------------------------------------ Emissor
 #define BATERIA_ALERTA_MV       3050   // abaixo disso, pedir recarga (LiFePO4 é plana até o fim: alerta chega tarde)
-#define TEMPO_MAX_ACORDADO_MS   8000   // se não entregar nesse tempo, desiste e volta a dormir
+#define TEMPO_ENTREGA_MS        15000  // o normal é bem menos; melhor tocar tarde do que não tocar. Se não entregar nesse tempo, desiste e dá o bipe de erro
 #define ANTI_REPIQUE_MS         3000   // ignora toques repetidos nesse intervalo
+#define SEGURAR_PAREAR_MS       10000  // botão segurado por esse tempo: tenta parear
+
+// ------------------------------------------------------------------ Pareamento
+#define PAREAR_JANELA_MS        120000 // a página abre a janela; ela fecha sozinha
+#define PAREAR_PROCURA_MS       15000  // o emissor desiste se nenhum receptor responder
+#define PAREAR_TESTE_MS         20000  // depois de receber os dados: tempo para o toque de teste chegar
 
 // ------------------------------------------------------------------ Receptor
 #define DURACAO_ALERTA_LUZ_MS   15000  // anel pisca por esse tempo após o toque

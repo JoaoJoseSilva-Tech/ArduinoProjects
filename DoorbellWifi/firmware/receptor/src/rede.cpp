@@ -4,10 +4,10 @@
 #include <Preferences.h>
 #include <WiFi.h>
 #include <esp_mac.h>
+#include <esp_wifi.h>
+#include "campainha_config.h"
 
 namespace {
-
-constexpr char NOME_NA_REDE[] = "campainha";  // endereço http://campainha.local
 
 constexpr uint32_t TEMPO_TENTATIVA_MS   = 20 * 1000;       // cada tentativa de conexão
 constexpr uint32_t ENTRE_TENTATIVAS_MS  = 5 * 1000;
@@ -108,6 +108,8 @@ void tentar(const Rede &rede) {
   tentando = true;
   inicioTentativa = millis();
   Serial.printf("[rede] conectando em \"%s\"\n", rede.nome.c_str());
+  // Canal de 20 MHz. No padrão (40 MHz) a placa levava uns 300 ms para responder; assim, uns 8 ms (medido em 26/12/2026).
+  if (esp_wifi_set_bandwidth(WIFI_IF_STA, WIFI_BW20) != ESP_OK) Serial.println("[rede] ERRO ao escolher 20 MHz");
   WiFi.begin(rede.nome.c_str(), rede.senha.c_str());
 }
 
@@ -121,6 +123,8 @@ void aoConectar() {
   tentando = false;
   conectadoDesde = millis();
   Serial.printf("[rede] conectado em \"%s\", endereço %s\n", WiFi.SSID().c_str(), WiFi.localIP().toString().c_str());
+  WiFi.setSleep(false);  // de novo, já conectado: com economia de energia, toque e página demoram a responder
+  Serial.printf("[rede] sinal %d dBm, economia de energia %s\n", (int)WiFi.RSSI(), WiFi.getSleep() == WIFI_PS_NONE ? "desligada" : "LIGADA");
   if (MDNS.begin(NOME_NA_REDE)) {
     MDNS.addService("http", "tcp", 80);
     Serial.printf("[rede] página: http://%s.local\n", NOME_NA_REDE);
@@ -233,6 +237,7 @@ EstadoRede redeEstado() {
 
 bool redePropriaAberta() { return propriaAberta; }
 String redeNome() { return salva.nome; }
+const String &redeSenhaDaCasa() { return salva.senha; }
 String redeIp() { return temIp ? WiFi.localIP().toString() : String(); }
 const String &redeSenhaPropria() { return senhaPropria; }
 

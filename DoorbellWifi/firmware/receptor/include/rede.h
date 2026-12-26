@@ -11,6 +11,7 @@ void redeAtualizar();  // chamar sempre no loop()
 EstadoRede redeEstado();
 bool redePropriaAberta();        // a rede "Campainha-XXXX" está no ar?
 String redeNome();               // Wi-Fi da casa que está salvo ("" se nenhum)
+const String &redeSenhaDaCasa();  // só para o pareamento mandar ao emissor, cifrada. Nunca mostrar
 String redeIp();                 // endereço na rede da casa ("" se não conectado)
 const String &redeSenhaPropria();  // senha da rede "Campainha-XXXX", que também protege a página na rede da casa
 

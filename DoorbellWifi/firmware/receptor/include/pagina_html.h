@@ -1,0 +1,168 @@
+// A página que aparece no celular: HTML (estrutura), CSS (aparência) e JavaScript (conversa com o receptor).
+// Fica inteira na flash e não usa nada da internet, porque na rede própria não há internet.
+#pragma once
+#include <Arduino.h>
+
+const char PAGINA_HTML[] PROGMEM = R"html(<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Campainha</title>
+<style>
+:root{--fundo:#f3f5f8;--cartao:#fff;--texto:#1b2430;--fraco:#566272;--linha:#b9c2ce;--cor:#1257b8;--ok:#176c36;--erro:#b3261e}
+@media(prefers-color-scheme:dark){:root{--fundo:#12171e;--cartao:#1c232d;--texto:#eef2f7;--fraco:#a9b4c2;--linha:#4a5666;--cor:#8ab8ff;--ok:#7fd69a;--erro:#ffb4ab}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--fundo);color:var(--texto);font:18px/1.45 system-ui,sans-serif}
+main{max-width:520px;margin:0 auto;padding:20px 16px 40px}
+h1{font-size:26px;margin:4px 0 16px}
+h2{font-size:20px;margin:0 0 12px}
+section{background:var(--cartao);border-radius:14px;padding:18px;margin-bottom:16px}
+label{display:block;font-weight:600;margin:14px 0 6px}
+select,input[type=text],input[type=password],button{width:100%;min-height:52px;font:inherit;border-radius:10px}
+select,input[type=text],input[type=password]{padding:0 12px;border:1px solid var(--linha);background:var(--cartao);color:var(--texto)}
+button{border:0;background:var(--cor);color:var(--cartao);font-weight:600;margin-top:16px;cursor:pointer}
+button.leve{background:none;color:var(--cor);border:1px solid var(--cor)}
+button:disabled{opacity:.55;cursor:default}
+:focus-visible{outline:3px solid var(--cor);outline-offset:2px}
+p{margin:0 0 8px}.fraco{color:var(--fraco);font-size:16px}.ok{color:var(--ok)}.erro{color:var(--erro)}
+.marcar{display:flex;align-items:center;gap:10px;font-weight:400}.marcar input{width:24px;height:24px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+<h1>Campainha</h1>
+<section>
+<h2>Situação</h2>
+<p id="situacao" role="status">Carregando…</p>
+<p id="endereco" class="fraco" hidden></p>
+<button id="tocar" class="leve" type="button">Tocar para testar</button>
+</section>
+<section>
+<h2>Wi-Fi da casa</h2>
+<form id="form">
+<label for="lista" style="margin-top:0">Rede</label>
+<select id="lista"><option value="">Procurando redes…</option></select>
+<button id="procurar" class="leve" type="button">Procurar de novo</button>
+<div id="blocoOutra" hidden>
+<label for="outra">Nome da rede</label>
+<input id="outra" type="text" maxlength="32" autocapitalize="none" autocorrect="off" spellcheck="false">
+</div>
+<div id="blocoSenha">
+<label for="senha">Senha do Wi-Fi</label>
+<input id="senha" type="password" maxlength="63" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false">
+<label class="marcar"><input id="ver" type="checkbox"> Mostrar a senha</label>
+</div>
+<button id="salvar" type="submit">Conectar</button>
+<p id="aviso" role="alert" style="margin-top:14px" hidden></p>
+</form>
+<p class="fraco" style="margin-top:14px">Só aparecem redes de 2,4 GHz, que são as que a campainha usa.</p>
+</section>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const OUTRA = '\u0000outra';       // opção "outra rede": nome impossível, não se confunde com uma rede real
+let testando = false;              // esperando o resultado da rede que acabei de mandar
+const prazo = () => AbortSignal.timeout(6000);  // desiste se a campainha não responder em 6 s
+
+// Manda um comando ao receptor. O cabeçalho prova que o pedido saiu desta página.
+async function mandar(caminho, dados) {
+  const r = await fetch(caminho, {method: 'POST', headers: {'X-Campainha': '1'}, body: new URLSearchParams(dados), signal: prazo()});
+  if (!r.ok) throw new Error(await r.text());
+}
+function avisar(texto, tipo) {
+  $('aviso').hidden = !texto;
+  $('aviso').textContent = texto || '';
+  $('aviso').className = tipo || '';
+}
+function travar(sim) {
+  if (!sim) testando = false;
+  for (const id of ['salvar', 'procurar', 'lista', 'senha', 'outra']) $(id).disabled = sim;
+  $('salvar').textContent = sim ? 'Conectando…' : 'Conectar';
+}
+
+// Pergunta a situação a cada 2 segundos.
+async function atualizar() {
+  try {
+    const e = await (await fetch('/api/estado', {signal: prazo()})).json();
+    const frases = {
+      configurar: 'Ainda sem Wi-Fi. Escolha a rede da casa abaixo.',
+      conectando: 'Conectando ao Wi-Fi…',
+      conectado: 'Conectada em “' + e.rede + '”.',
+      sem_rede: 'Não consigo entrar em “' + e.rede + '”. Continuo tentando. Se a rede ou a senha mudou, escolha de novo abaixo.'
+    };
+    $('situacao').textContent = frases[e.estado];
+    $('situacao').className = e.estado === 'conectado' ? 'ok' : '';
+    $('endereco').hidden = !e.ip;
+    $('endereco').textContent = 'No Wi-Fi da casa, abra http://campainha.local ou http://' + e.ip;
+    if (testando && e.teste === 'deu_certo') {
+      travar(false);
+      $('senha').value = '';
+      avisar('Pronto! Rede salva. Pode voltar o celular para o Wi-Fi da casa.', 'ok');
+    } else if (testando && e.teste === 'falhou') {
+      travar(false);
+      avisar(e.motivo, 'erro');
+    }
+  } catch (erro) {
+    $('situacao').className = '';
+    $('situacao').textContent = testando
+      ? 'O celular saiu da rede da campainha. Isso é normal. Volte para a rede dela para ver o resultado, ou abra http://campainha.local no Wi-Fi da casa.'
+      : 'Sem contato com a campainha. Confira em qual Wi-Fi o celular está.';
+  }
+  setTimeout(atualizar, 2000);
+}
+
+function escolheu() {
+  const op = $('lista').selectedOptions[0];
+  $('blocoOutra').hidden = op.value !== OUTRA;
+  $('blocoSenha').hidden = op.dataset.aberta === '1';
+}
+async function procurar() {
+  const antes = $('lista').value;
+  $('procurar').disabled = true;
+  $('lista').replaceChildren(new Option('Procurando redes…', ''));
+  let redes = [];
+  for (let vez = 0; vez < 30; vez++) {
+    try {
+      const r = await (await fetch('/api/redes', {signal: prazo()})).json();
+      if (r.pronto) { redes = r.redes; break; }
+    } catch (erro) { /* tenta de novo */ }
+    await new Promise(ok => setTimeout(ok, 1000));
+  }
+  const opcoes = redes.map(r => {
+    const op = new Option(r.nome + (r.sinal < -75 ? ' (sinal fraco)' : '') + (r.aberta ? ' (sem senha)' : ''), r.nome);
+    op.dataset.aberta = r.aberta ? '1' : '';
+    return op;
+  });
+  $('lista').replaceChildren(new Option(redes.length ? 'Escolha a rede' : 'Nenhuma rede encontrada', ''), ...opcoes, new Option('Outra rede…', OUTRA));
+  if ([...$('lista').options].some(o => o.value === antes)) $('lista').value = antes;
+  $('procurar').disabled = $('salvar').disabled;
+  escolheu();
+}
+
+$('lista').onchange = escolheu;
+$('procurar').onclick = procurar;
+$('ver').onchange = () => { $('senha').type = $('ver').checked ? 'text' : 'password'; };
+$('tocar').onclick = async () => {
+  $('tocar').disabled = true;
+  try { await mandar('/api/toque', {}); } catch (erro) { /* a situação mostra se perdeu contato */ }
+  setTimeout(() => { $('tocar').disabled = false; }, 4000);
+};
+$('form').onsubmit = async ev => {
+  ev.preventDefault();
+  const nome = $('lista').value === OUTRA ? $('outra').value : $('lista').value;
+  const senha = $('blocoSenha').hidden ? '' : $('senha').value;
+  if (!nome) return avisar('Escolha uma rede.', 'erro');
+  if (senha && senha.length < 8) return avisar('A senha do Wi-Fi tem pelo menos 8 caracteres.', 'erro');
+  avisar('Testando a rede. Leva até 20 segundos, e o celular pode sair da rede da campainha.');
+  travar(true);
+  try { await mandar('/api/rede', {nome, senha}); testando = true; }
+  catch (erro) { travar(false); avisar(erro.message || 'Sem contato com a campainha.', 'erro'); }
+};
+atualizar();
+procurar();
+</script>
+</body>
+</html>
+)html";

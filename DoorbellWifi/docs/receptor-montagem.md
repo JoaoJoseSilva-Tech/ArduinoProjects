@@ -98,7 +98,7 @@ O emissor não precisa disso: o ESP32-C3 tem USB próprio.
 
 ```powershell
 cd "$HOME\Documents\Claude\ArduinoProjects\DoorbellWifi"
-py -m platformio run -d firmware/receptor -t upload
+py -m platformio run -d firmware/receptor -e teste_bancada -t upload
 py -m platformio device monitor -b 115200
 ```
 
@@ -112,8 +112,8 @@ Com o potenciômetro no mínimo o toque fica mudo: gire para o meio antes de con
 O programa de teste usa no máximo uns 37% da amplitude, para poupar a USB do PC. Então o "dim-dom" em 100% ainda não é o volume
 máximo do alto-falante.
 
-**Anel apagado?** Há um teste só dele, com os 12 LEDs em vermelho, verde e azul: acrescente `-e teste_anel` ao comando de gravar.
-Compila, mas ainda não foi usado na placa. Depois, grave de novo sem o `-e` para voltar ao programa normal.
+**Anel apagado?** Há um teste só dele, com os 12 LEDs em vermelho, verde e azul: troque `-e teste_bancada` por `-e teste_anel` no comando de gravar.
+Compila, mas ainda não foi usado na placa. Sem o `-e`, grava o programa principal, com a página de Wi-Fi ([`pagina-wifi.md`](pagina-wifi.md)).
 
 ## 6. Pendência: volume baixo
 

@@ -42,7 +42,7 @@ Passo a passo e tabela de fios: [`receptor-montagem.md`](receptor-montagem.md). 
 os pinos antigos (DIN no GPIO 22 e potenciômetro no 3V3); hoje são GPIO 33 e GPIO 32.
 
 ```powershell
-py -m platformio run -d firmware/receptor -t upload
+py -m platformio run -d firmware/receptor -e teste_bancada -t upload
 py -m platformio device monitor -b 115200
 ```
 

@@ -123,6 +123,7 @@ bool falarAteConfirmar(DadosPar &par, const char *mensagem, uint32_t tempo) {
       Serial.printf("[entrega] entregue: Wi-Fi em %lu ms, total %lu ms\n", (unsigned long)tempoWifi, (unsigned long)gasto());
       return true;
     }
+    delay(100);  // se o receptor estiver ligando, dá tempo de ele ficar pronto
     if (tentativa % TENTATIVAS_ANTES_DO_NOME != 0) continue;
     // O roteador pode ter dado outro endereço ao receptor: pergunta pelo nome.
     if (MDNS.begin("campainha-portao")) {
@@ -130,7 +131,6 @@ bool falarAteConfirmar(DadosPar &par, const char *mensagem, uint32_t tempo) {
       if (achado != IPAddress()) ip = achado;
       MDNS.end();
     }
-    delay(100);
   }
   return false;
 }

@@ -12,6 +12,8 @@ constexpr uint32_t ATALHO_MS = 2000;           // sem DHCP, conecta em uns 0,3 s
 constexpr uint32_t ATALHO_RECEPTOR_MS = 5000;  // conectou pelo atalho, mas o receptor não responde: pede endereço novo
 constexpr uint32_t NOVA_TENTATIVA_MS = 9000;   // só o DHCP leva de 3 a 5 s
 constexpr uint32_t ESPERAR_RESPOSTA_MS = 1200;
+constexpr uint32_t ABRIR_CONEXAO_MS = 500;     // o normal é uns 20 ms; se um pacote se perder, é mais rápido começar outra
+constexpr int TENTATIVAS_ANTES_DO_NOME = 3;    // procurar o receptor pelo nome leva até 1 s: só se o IP falhar várias vezes
 
 NetworkClient conexao;
 PubSubClient mqtt(conexao);
@@ -90,11 +92,16 @@ bool conectarDoZero(const DadosPar &par) {
 bool falarCom(IPAddress ip) {
   mqtt.disconnect();
   conexao.stop();
-  if (!conexao.connect(ip, MQTT_PORTA_LOCAL, 1500)) return false;
+  if (!conexao.connect(ip, MQTT_PORTA_LOCAL, ABRIR_CONEXAO_MS)) {
+    Serial.printf("[entrega] %lu ms: o receptor não atendeu\n", (unsigned long)gasto());
+    return false;
+  }
   mqtt.setServer(ip, MQTT_PORTA_LOCAL);
   mqtt.setSocketTimeout(3);
   mqtt.setCallback(aoReceber);
-  return mqtt.connect("emissor-portao") && mqtt.subscribe(TOPICO_ENTREGUE);
+  if (mqtt.connect("emissor-portao") && mqtt.subscribe(TOPICO_ENTREGUE)) return true;
+  Serial.printf("[entrega] %lu ms: atendeu, mas o broker não respondeu\n", (unsigned long)gasto());
+  return false;
 }
 
 // Manda o toque e espera a confirmação. O mesmo número pode ir de novo: o receptor não toca duas vezes.
@@ -102,6 +109,7 @@ bool mandarToque(const char *mensagem) {
   if (!mqtt.publish(TOPICO_TOQUE, mensagem)) return false;
   const uint32_t desde = millis();
   while (!confirmado && millis() - desde < ESPERAR_RESPOSTA_MS && mqtt.loop()) delay(2);
+  if (!confirmado) Serial.printf("[entrega] %lu ms: toque enviado, sem confirmação\n", (unsigned long)gasto());
   return confirmado;
 }
 
@@ -109,12 +117,13 @@ bool mandarToque(const char *mensagem) {
 bool falarAteConfirmar(DadosPar &par, const char *mensagem, uint32_t tempo) {
   const uint32_t desde = millis(), tempoWifi = gasto();
   IPAddress ip = lerIp(par.ip);
-  while (millis() - desde < tempo && !acabouTempo()) {
+  for (int tentativa = 1; millis() - desde < tempo && !acabouTempo(); tentativa++) {
     if (falarCom(ip) && mandarToque(mensagem)) {
       guardarIp(par.ip, ip);
       Serial.printf("[entrega] entregue: Wi-Fi em %lu ms, total %lu ms\n", (unsigned long)tempoWifi, (unsigned long)gasto());
       return true;
     }
+    if (tentativa % TENTATIVAS_ANTES_DO_NOME != 0) continue;
     // O roteador pode ter dado outro endereço ao receptor: pergunta pelo nome.
     if (MDNS.begin("campainha-portao")) {
       const IPAddress achado = MDNS.queryHost(NOME_NA_REDE, 1000);

@@ -1,6 +1,6 @@
 # Configuração do Wi-Fi e pareamento
 
-> **Situação (26/12/2026): decidido com o João, ainda não programado nem testado nas placas.**
+> **Situação (26/12/2026): decidido com o João. A página de Wi-Fi está programada e testada na placa ([`pagina-wifi.md`](pagina-wifi.md)). O pareamento ainda não foi programado.**
 > Ordem combinada: 1) teste do receptor, 2) página de Wi-Fi no receptor, 3) pareamento do emissor.
 
 **Objetivo:** configurar em casa e levar para a casa dos pais sem recompilar. O Wi-Fi é digitado **uma vez só**, na
@@ -45,6 +45,7 @@ Apertar o botão **sempre toca a campainha primeiro**. O pareamento só é tenta
 - A criptografia protege de quem só escuta. Alguém com equipamento próprio, por perto, naqueles 2 minutos, poderia tentar
   se passar pelo emissor; a confirmação na página e parear dentro de casa reduzem esse risco.
 - Quem **furtar o emissor** e tiver conhecimento técnico pode extrair dele a senha do Wi-Fi. Se acontecer, trocar a senha.
+- Com o roteador desligado ou travado, a campainha não toca.
 - Não funciona em rede de convidados ou com isolamento entre aparelhos.
 
 ## Decisões técnicas
@@ -52,6 +53,7 @@ Apertar o botão **sempre toca a campainha primeiro**. O pareamento só é tenta
 | Tema | Decisão | Motivo |
 |---|---|---|
 | Troca entre as placas | **ESP-NOW** (rádio direto, sem roteador) | Funciona antes de o emissor conhecer o Wi-Fi |
+| Caminho do toque | **Só pelo Wi-Fi da casa**; ESP-NOW fica só para o pareamento, sem reserva direta | Decisão do João (26/12/2026): pela distância até o portão, o rádio direto não compensa |
 | Canal | O emissor varre os canais 1 a 13 até o receptor responder | O receptor conectado fica preso ao canal do roteador |
 | Rádio do receptor | Economia de energia do Wi-Fi desligada | Senão perde mensagens; ele fica na tomada |
 | Chaves | Troca X25519 e conteúdo cifrado no nosso código | O ESP-NOW não troca chaves sozinho |
@@ -72,5 +74,9 @@ não muda. Um botão travado apertado não pode manter a placa acordada.
 - Se os 10 segundos são confortáveis.
 - Como informar os dados da nuvem de reserva (HiveMQ), que hoje só existem no `secrets.example.h`.
 - Senha da rede própria do receptor: por exemplo, impressa numa etiqueta na caixa.
+
+## Ideia para o futuro
+
+- **Tocar a campainha à distância por MQTT.** Só uma ideia por enquanto, sem trabalho previsto.
 
 Referência: [ESP-NOW, documentação da Espressif](https://docs.espressif.com/projects/esp-idf/en/stable/esp32c3/api-reference/network/esp_now.html).

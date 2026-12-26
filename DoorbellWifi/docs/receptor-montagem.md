@@ -3,7 +3,7 @@
 Registro da montagem de bancada iniciada em 26/12/2026. O desenho furo a furo está em
 [`../hardware/protoboard-campainha.html`](../hardware/protoboard-campainha.html) (abrir no navegador).
 
-> **Situação em 26/12/2026:** montado e gravado. **Som e anel funcionando** pelo USB do PC. Falta confirmar se a leitura do volume fica estável.
+> **Situação em 26/12/2026:** montado e gravado. **Som, anel e volume funcionando.** O volume melhorou com os toques novos; falta testar com o falante numa caixa (item 6).
 
 <img src="../hardware/img/receptor-montado-foto.jpg" alt="Receptor montado na protoboard de 830 pontos" width="420">
 
@@ -68,7 +68,7 @@ Só os trilhos da **direita** são usados: + é o de dentro (vermelho), − é o
 | 10 | j12 (D34) | j43 | leitura do volume (perna do meio) |
 | 11 | trilho − | j45 | GND do potenciômetro |
 
-SD (linha 22) e GAIN (linha 23) ficam soltos. Se o volume girar ao contrário, troque os fios de j41 e j45.
+SD (linha 22) e GAIN (linha 23) ficam soltos. O botão sai invertido nesta ligação; o programa corrige, então não troque os fios.
 
 ## 4. Conferir antes de ligar
 
@@ -98,7 +98,7 @@ O emissor não precisa disso: o ESP32-C3 tem USB próprio.
 
 ```powershell
 cd "$HOME\Documents\Claude\ArduinoProjects\DoorbellWifi"
-py -m platformio run -d firmware/receptor -t upload
+py -m platformio run -d firmware/receptor -e teste_bancada -t upload
 py -m platformio device monitor -b 115200
 ```
 
@@ -106,11 +106,35 @@ py -m platformio device monitor -b 115200
 |---|---|---|
 | Anel | Luz azul girando pelos 12 LEDs | Funcionou depois de reencaixar o resistor; 5 V medidos no anel |
 | Som | "Dim-dom" a cada 5 s | Funcionou; sem erro de I2S, queda de energia ou reinício na serial |
-| Volume | `volume: NN%` muda ao girar, e o toque seguinte acompanha | Vai de 0 a 100%, mas a leitura pulou durante o giro; falta conferir a estabilidade |
+| Volume | `volume: NN%` muda ao girar, e o toque seguinte acompanha | Estável: 18 a 19% em 30 leituras com o botão parado no meio. Sai invertido e fora de proporção; corrigido no programa |
 
 Com o potenciômetro no mínimo o toque fica mudo: gire para o meio antes de concluir que não há som.
 O programa de teste usa no máximo uns 37% da amplitude, para poupar a USB do PC. Então o "dim-dom" em 100% ainda não é o volume
 máximo do alto-falante.
 
-**Anel apagado?** Há um teste só dele, com os 12 LEDs em vermelho, verde e azul: acrescente `-e teste_anel` ao comando de gravar.
-Compila, mas ainda não foi usado na placa. Depois, grave de novo sem o `-e` para voltar ao programa normal.
+**Anel apagado?** Há um teste só dele, com os 12 LEDs em vermelho, verde e azul: troque `-e teste_bancada` por `-e teste_anel` no comando de gravar.
+Compila, mas ainda não foi usado na placa. Sem o `-e`, grava o programa principal, com a página de Wi-Fi ([`pagina-wifi.md`](pagina-wifi.md)).
+
+## 6. Volume: o que foi testado e o que falta
+
+Teste de 26/12/2026 na fonte de 5 V/2 A, com o "dim-dom" em 79% da amplitude (cerca de 2 W de pico no falante): não rachou e a placa
+não reiniciou, mas o Joao achou **baixo para um idoso ouvir**.
+
+O que já se sabe:
+- **O amplificador está perto do limite.** Em 5 V e 4 Ω, a [ficha do MAX98357A](https://www.analog.com/en/products/max98357a.html) dá 2,5 W com 1% de distorção e 3,2 W com 10%.
+- **Ligar o pino GAIN não ajuda.** Solto (9 dB), o sinal cheio já pede os 3,2 W. Mais ganho só distorce e pode passar dos 3 W do falante.
+
+O que tentar, nesta ordem:
+
+| Opção | Ganho esperado (estimativa) |
+|---|---|
+| Toque mais "cheio" e sem sumir (`-e teste_toques`) | 4 a 8 dB sobre o "dim-dom" antigo, calculado |
+| Caixa fechada atrás do falante; solto na mesa, a parte de trás cancela a da frente | a medir |
+| Segundo MAX98357A com outro falante igual, na mesma fonte | 3 a 6 dB |
+| Conversor PCM5102A + amplificador TPA3118 + fonte de 12 V + falante de 8 Ω e 10 W ou mais | uns 5 dB, mais o que o falante render |
+
+**Resultado em 26/12/2026:** o Joao gostou dos 4 toques na fonte e pediu para manter todos, com a escolha na página
+([`pagina-wifi.md`](pagina-wifi.md)). O padrão é o telefone, o mais forte. Ainda falta testar com o falante numa caixa.
+
+**Teste dos toques** (`-e teste_toques`): 4 toques em sequência, azul (dim-dom cheio), verde (bipes), amarelo (dois tons) e roxo
+(telefone). Usar com a fonte de 5 V/2 A. Ele liga travado em silêncio, com um ponto branco girando, até o botão passar pelo mudo.

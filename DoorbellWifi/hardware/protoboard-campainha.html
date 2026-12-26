@@ -62,7 +62,7 @@ th{font-weight:600}
 <li><b>Alimentação:</b> jumper i2 (GND) → trilho − esquerdo; jumper i3 (3V3) → trilho + esquerdo. <b>Nada na linha do 5V (h1).</b></li>
 <li><b>Capacitores 470 µF</b> perto das linhas 12 e 18, direto entre os trilhos + e − da esquerda. Perna longa (+) no trilho vermelho; faixa clara (−) no azul.</li>
 <li><b>LED:</b> jumper j5 (GPIO3) → e16; resistor 330 Ω de b16 a b22; LED com perna longa (ânodo) em a22 e perna curta no trilho − esquerdo.</li>
-<li><b>Botão</b> ao lado da placa, com dois fios: j4 (GPIO4) numa perna e j2 (GND) na outra. Use pernas em <b>diagonal</b>: funciona em qualquer orientação do botão.</li>
+<li><b>Botão</b> de 4 pernas sobre o canal central, pernas em e12, e14, f12 e f14. Fios em <b>diagonal</b>: j4 (GPIO4) → j12; trilho − esquerdo → a14. Na diagonal funciona em qualquer orientação do botão.</li>
 <li><b>Buzzer</b> com os 3 pinos em j20–j22 e a plaquinha para fora, à direita: VCC em j20, I/O em j21, GND em j22. <b>Confira os nomes na sua plaquinha</b>; se a ordem for outra, troque os fios do próximo passo para seguir os nomes.</li>
 <li><b>Fios do buzzer:</b> trilho + → f20 (VCC); a1 (GPIO5) → f21 (I/O); trilho − → f22 (GND).</li>
 <li><b>Divisor de tensão:</b> 100 kΩ do trilho + esquerdo até b26; 100 kΩ de c26 a c30; a30 → trilho −; jumper i7 (GPIO1) → e26. Com USB ele lê o 3,3 V (≈1,65 V no pino); com a bateria, vai ler a célula.</li>
@@ -159,7 +159,8 @@ const L1=["GPIO5","GPIO6","GPIO7","GPIO8","GPIO9","GPIO10","GPIO20","GPIO21"],R1
 board("b1",30,[
  {t:"mod",c1:"d",c2:"h",r1:1,r2:8,label:"",fill:"#1f3b57",pins:[...L1.map((n,i)=>["d",i+1,n]),...R1.map((n,i)=>["h",i+1,n])]},
  {t:"w",a:["i",2],b:["L-",2],k:"gnd"},{t:"w",a:["i",3],b:["L+",3],k:"pwr"},
- {t:"ext",x:x("R+")+44,r:4,w:80,h:30,label:"botão",fill:"#333",wires:[["j",4,"sig"],["j",2,"gnd"]]},
+ {t:"btn",c1:"e",c2:"f",r1:12,r2:14},
+ {t:"w",a:["j",4],b:["j",12],k:"sig",bend:26},{t:"w",a:["L-",15],b:["a",14],k:"gnd"},
  {t:"cap",a:["L+",12],b:["L-",12],label:"C1 470µF"},{t:"cap",a:["L+",18],b:["L-",18],label:"C2 470µF"},
  {t:"w",a:["j",5],b:["e",16],k:"sig",bend:30},{t:"r",a:["b",16],b:["b",22],label:"330Ω",lx:"c"},{t:"led",a:["a",22],b:["L-",22]},
  {t:"mod",c1:"j",c2:"j",r1:20,r2:22,label:"",fill:"#1f5fa8",pins:[["j",20,""],["j",21,""],["j",22,""]]},

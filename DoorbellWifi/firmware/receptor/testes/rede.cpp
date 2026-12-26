@@ -15,6 +15,15 @@ constexpr uint32_t FASE_MS = 30000;
 Adafruit_NeoPixel anel(LEDS_ANEL, PINO_ANEL, NEO_GRB + NEO_KHZ800);
 PicoMQTT::Server broker(1883);
 
+// Com o som desligado, os três fios do amplificador ficariam soltos e ele viraria interferência em ruído.
+// Presos em LOW, sem relógio, o MAX98357A fica quieto.
+void calarAmplificador() {
+  for (const int pino : {PINO_I2S_BCLK, PINO_I2S_LRC, PINO_I2S_DIN}) {
+    pinMode(pino, OUTPUT);
+    digitalWrite(pino, LOW);
+  }
+}
+
 // Fica 30 s fazendo só o que a fase pede.
 void fase(int numero, const char *nome, bool comAnel, bool comBroker) {
   Serial.printf("[teste] fase %d: %s | sinal %d dBm\n", numero, nome, (int)WiFi.RSSI());
@@ -31,6 +40,7 @@ void fase(int numero, const char *nome, bool comAnel, bool comBroker) {
 }
 
 void setup() {
+  calarAmplificador();
   Serial.begin(115200);
   Serial.println("\n[teste] iniciando");
   iniciarVolume();
@@ -57,6 +67,7 @@ void setup() {
   iniciarSom();  // o relógio do som passa a correr sem parar, mesmo em silêncio
   fase(4, "Wi-Fi + som ligado, em silêncio", false, false);
   i2s.end();
+  calarAmplificador();
   fase(5, "só o Wi-Fi, de novo", false, false);
   WiFi.setTxPower(WIFI_POWER_11dBm);
   fase(6, "só o Wi-Fi, potência menor", false, false);

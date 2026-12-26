@@ -1,6 +1,7 @@
 # Do botão ao toque: como as placas conversam
 
-> **Situação (26/12/2026):** programa escrito, **ainda sem teste nas placas**. A página foi testada num navegador com um receptor simulado.
+> **Situação (26/12/2026):** programa escrito, **o pareamento funcionou de primeira nas placas**. O toque chega, mas demorava
+> 7 s ou mais e falhou uma vez; a correção (atalho com o IP) está em teste.
 > O uso e as decisões estão em [`configuracao-e-pareamento.md`](configuracao-e-pareamento.md); a página, em [`pagina-wifi.md`](pagina-wifi.md).
 
 São duas conversas diferentes:
@@ -27,12 +28,14 @@ que só o emissor abre. Nada disso fica escrito no código: é sorteado a cada p
 ## O toque, passo a passo
 
 1. Botão apertado: LED aceso e **1 bipe**.
-2. O emissor entra no Wi-Fi, usando o canal e o roteador da última vez para ir mais rápido.
+2. O emissor entra no Wi-Fi pelo **atalho**: repete canal, roteador e endereço IP da última vez.
 3. Fala com o último IP do receptor. Se não responder, procura pelo nome `campainha.local`.
 4. Publica em `campainha/toque`: `{"id":"portao","seq":12,"bat_mv":3280,"ass":"..."}`
 5. O receptor confere a assinatura, responde em `campainha/entregue` e **toca**. Depois do som, o anel pisca por 15 s.
-6. O emissor recebe a confirmação e dá **2 bipes**. Se em 8 s não conseguir, dá **1 bipe longo**.
+6. O emissor recebe a confirmação e dá **2 bipes**. Se em 15 s não conseguir, dá **1 bipe longo**.
 
+- **Por que o atalho guarda o IP:** pedir um endereço ao roteador levou mais de 3 s em 24 de 24 medições (26/12/2026); entrar no Wi-Fi,
+  só 0,4 s. Depois de entregar, sem ninguém esperando, o emissor renova esse endereço, para o roteador não dá-lo a outro aparelho.
 - `seq` é um contador que só cresce. Quem gravar um toque e repetir depois é recusado.
 - `ass` é a assinatura, feita com a chave do par. Sem a chave, não dá para inventar um toque.
 - Se a confirmação se perder, o emissor manda o **mesmo** número de novo. O receptor confirma sem tocar duas vezes.
@@ -80,7 +83,7 @@ Wi-Fi da casa, mas o receptor só toca com assinatura válida. O PicoMQTT não g
 | **Sim, piscou** | A campainha toca, 2 bipes, anel verde, "Botão pareado" |
 | Apertar uma vez | 1 bipe, a campainha toca, 2 bipes |
 | Desligar e ligar as duas placas e apertar | Toca sem parear de novo |
-| Desligar o receptor e apertar | 1 bipe longo depois de uns 8 s |
+| Desligar o receptor e apertar | 1 bipe longo depois de uns 15 s |
 
 No Monitor Serial do emissor (115200), cada toque mostra o tempo: `Wi-Fi em X ms, total Y ms`. A meta é ficar abaixo de 600 ms.
 **A senha do Wi-Fi não aparece no Monitor Serial.**

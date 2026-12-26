@@ -33,8 +33,10 @@ void medir(bool potenciaBaixa, bool comAtalho) {
   esp_wifi_set_country_code("BR", true);
   WiFi.setSleep(false);
   WiFi.setTxPower(potenciaBaixa ? WIFI_POWER_8_5dBm : WIFI_POWER_19_5dBm);
-  associou = ganhouIp = 0;
-  quedas = motivo = 0;
+  associou = 0;
+  ganhouIp = 0;
+  quedas = 0;
+  motivo = 0;
   inicio = millis();
   if (comAtalho) WiFi.begin(par.rede, par.senha, atalho.canal, atalho.bssid);
   else           WiFi.begin(par.rede, par.senha);

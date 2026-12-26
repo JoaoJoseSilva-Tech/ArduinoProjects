@@ -37,6 +37,7 @@ void tocarCampainha() {
   flash.putUInt("seq", ++seq);  // antes de mandar: um número nunca pode ser usado em dois toques
   if (entregarToque(par, atalho, seq, lerBateriaMv(), TEMPO_ENTREGA_MS)) {
     bipe(2);
+    renovarEndereco(atalho);
     guardarSeMudou(parAntes, atalhoAntes);
   } else {
     bipeErro();
@@ -63,6 +64,7 @@ void parear() {
     bipeErro();
     return;
   }
+  renovarEndereco(novoAtalho);
   par = novo;
   atalho = novoAtalho;
   seq = 1;

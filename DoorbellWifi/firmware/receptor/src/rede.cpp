@@ -120,6 +120,8 @@ void aoConectar() {
   tentando = false;
   conectadoDesde = millis();
   Serial.printf("[rede] conectado em \"%s\", endereço %s\n", WiFi.SSID().c_str(), WiFi.localIP().toString().c_str());
+  WiFi.setSleep(false);  // de novo, já conectado: com economia de energia, toque e página demoram a responder
+  Serial.printf("[rede] sinal %d dBm, economia de energia %s\n", (int)WiFi.RSSI(), WiFi.getSleep() == WIFI_PS_NONE ? "desligada" : "LIGADA");
   if (MDNS.begin(NOME_NA_REDE)) {
     MDNS.addService("http", "tcp", 80);
     Serial.printf("[rede] página: http://%s.local\n", NOME_NA_REDE);

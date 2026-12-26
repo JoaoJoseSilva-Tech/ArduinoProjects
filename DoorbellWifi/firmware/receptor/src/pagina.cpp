@@ -2,8 +2,10 @@
 #include <WebServer.h>
 #include <WiFi.h>
 #include "pagina_html.h"
+#include "pareamento.h"
 #include "rede.h"
 #include "toque_escolhido.h"
+#include "toque_remoto.h"
 
 namespace {
 
@@ -70,13 +72,23 @@ void enviarEstado() {
   s += ",\"teste\":\"" + String(TESTES[(int)teste]) + "\"";
   s += ",\"motivo\":" + json(redeMotivoFalha());
   s += ",\"rede\":" + json(redeNome());
-  s += ",\"ip\":" + json(redeIp()) + "}";
+  s += ",\"ip\":" + json(redeIp());
+  // Botão do portão
+  static const char *PAREAMENTO[] = {"fechado", "procurando", "achado", "enviando", "deu_certo", "falhou"};
+  s += ",\"pareado\":" + String(emissorPareado() ? "true" : "false");
+  s += ",\"bateria\":" + String(emissorBateriaMv()) + ",\"tocou_ha\":" + String(emissorSegundos());
+  s += ",\"parear\":\"" + String(PAREAMENTO[(int)pareamentoEstado()]) + "\",\"restante\":" + String(pareamentoRestante());
+  s += ",\"parear_motivo\":" + json(pareamentoMotivo()) + "}";
   responderJson(s);  // a senha salva nunca sai daqui
 }
 
 // A busca leva uns segundos. A página pergunta de novo até a lista ficar pronta.
 void enviarRedes() {
   if (!autorizado()) return;
+  if (pareamentoAberto()) {  // procurar redes muda de canal, e o receptor perderia as mensagens do emissor
+    responderJson("{\"pronto\":false}");
+    return;
+  }
   const int achadas = WiFi.scanComplete();
   if (achadas < 0) {
     if (achadas != WIFI_SCAN_RUNNING) WiFi.scanNetworks(true);
@@ -151,6 +163,22 @@ void receberToque() {
   responderJson("{}");
 }
 
+void receberParear() {
+  if (!comandoValido()) return;
+  const String acao = servidor.arg("acao");
+  if (acao == "abrir") {
+    if (!pareamentoAbrir()) {
+      servidor.send(409, "text/plain; charset=utf-8", "Primeiro conecte a campainha ao Wi-Fi da casa.");
+      return;
+    }
+  } else if (acao == "confirmar") {
+    pareamentoConfirmar();
+  } else {
+    pareamentoCancelar();
+  }
+  responderJson("{}");
+}
+
 // O celular testa um endereço qualquer ao entrar no Wi-Fi. Mandar para a nossa página faz ela abrir sozinha.
 void outroEndereco() {
   if (!veioDaRedePropria()) {
@@ -173,6 +201,7 @@ void paginaIniciar() {
   servidor.on("/api/toques", HTTP_GET, enviarToques);
   servidor.on("/api/ouvir", HTTP_POST, receberOuvir);
   servidor.on("/api/toque", HTTP_POST, receberToque);
+  servidor.on("/api/parear", HTTP_POST, receberParear);
   servidor.onNotFound(outroEndereco);
   servidor.begin();
 }
@@ -181,6 +210,7 @@ void paginaAtualizar() {
   servidor.handleClient();
   if (pediuRede && millis() - pediuRedeEm > 500) {
     pediuRede = false;
+    pareamentoCancelar();  // a rede vai mudar: não pode ir a antiga para o emissor
     redeExperimentar(nomePedido, senhaPedida);
     senhaPedida = "";
   }

@@ -1,29 +1,38 @@
 // Receptor (casa) — firmware principal, em construção.
-// Já faz: página de configuração (Wi-Fi e escolha do toque), botão de volume e anel mostrando a situação.
+// Já faz: página de configuração (Wi-Fi, escolha do toque e pareamento), recebe os toques do portão pelo Wi-Fi,
+// botão de volume e anel mostrando a situação.
 // Som alto só com a fonte de 5 V/2 A. Na USB do PC, deixe o botão no mínimo.
-// Falta: pareamento do emissor, broker local (PicoMQTT), aviso falado, alerta de bateria.
+// Falta: aviso falado, alerta de bateria no anel.
 //
 // Como ler: o setup() roda uma vez ao ligar; o loop() repete sem parar e só chama cada parte.
 
 #include <Arduino.h>
 #include <Adafruit_NeoPixel.h>
+#include "campainha_config.h"
+#include "cifra.h"
 #include "pagina.h"
+#include "pareamento.h"
 #include "placa_receptor.h"  // pinos e botão de volume
 #include "rede.h"
 #include "som.h"
 #include "toque_escolhido.h"
+#include "toque_remoto.h"
 
 constexpr int BRILHO_ANEL = 40;       // de 0 a 255
 constexpr float VOLUME_MINIMO = 0.10f; // campainha nunca fica muda: com o botão no fim, ainda toca baixinho
-constexpr uint32_t MOSTRAR_CONECTADO_MS = 5000;
+constexpr uint32_t MOSTRAR_VERDE_MS = 5000;
 
 Adafruit_NeoPixel anel(LEDS_ANEL, PINO_ANEL, NEO_GRB + NEO_KHZ800);
 
+bool alertando = false;  // tocaram: o anel continua piscando depois do som
+uint32_t alertaDesde = 0;
+
 // Anel: branco girando = conectando | amarelo respirando = rede própria aberta, esperando configurar
-//       verde por 5 s = conectou     | apagado = tudo certo
+//       verde por 5 s = conectou ou pareou | azul piscando = janela de pareamento aberta | apagado = tudo certo
+//       piscando na cor do toque por 15 s = tocaram a campainha
 void atualizarAnel() {
-  static uint32_t ultimo = 0, conectadoEm = 0;
-  static bool estavaConectado = false;
+  static uint32_t ultimo = 0, verdeDesde = 0;
+  static bool estavaConectado = false, estavaPareado = false;
   static int passo = 0;
   if (millis() - ultimo < 40) return;
   ultimo = millis();
@@ -31,12 +40,21 @@ void atualizarAnel() {
 
   const EstadoRede estado = redeEstado();
   const bool conectado = estado == EstadoRede::CONECTADO;
-  if (conectado && !estavaConectado) conectadoEm = millis();
+  const bool pareou = pareamentoEstado() == Pareamento::DEU_CERTO;
+  if ((conectado && !estavaConectado) || (pareou && !estavaPareado)) verdeDesde = millis();
   estavaConectado = conectado;
+  estavaPareado = pareou;
+  if (alertando && millis() - alertaDesde > DURACAO_ALERTA_LUZ_MS) alertando = false;
+  const bool aceso = (passo / 10) % 2 == 0;  // pisca: 0,4 s aceso, 0,4 s apagado
 
   anel.clear();
-  if (conectado) {
-    if (millis() - conectadoEm < MOSTRAR_CONECTADO_MS) anel.fill(anel.Color(0, 255, 0));
+  if (alertando) {
+    const Toque &toque = toqueEscolhido();
+    if (aceso) anel.fill(anel.Color(toque.r, toque.g, toque.b));
+  } else if (pareamentoAberto()) {
+    if (aceso) anel.fill(anel.Color(0, 0, 255));
+  } else if (conectado) {
+    if (millis() - verdeDesde < MOSTRAR_VERDE_MS) anel.fill(anel.Color(0, 255, 0));
   } else if (estado == EstadoRede::CONECTANDO) {
     anel.setPixelColor((passo / 2) % LEDS_ANEL, anel.Color(255, 255, 255));
   } else if (redePropriaAberta()) {
@@ -62,13 +80,22 @@ void setup() {
   anel.setBrightness(BRILHO_ANEL);
   anel.show();
   if (!iniciarSom()) Serial.println("[receptor] ERRO ao iniciar o som");
+  if (!cifraIniciar()) Serial.println("[receptor] ERRO ao iniciar a criptografia");
   toqueCarregar();
   redeIniciar();
+  toqueRemotoIniciar();
   paginaIniciar();
 }
 
 void loop() {
   redeAtualizar();
+  toqueRemotoAtualizar();
+  if (toqueRemotoChegou()) {
+    tocarComLuz(toqueEscolhido());
+    alertando = !pareamentoAberto();  // no toque de teste do pareamento, o anel fica verde em vez de piscar
+    alertaDesde = millis();
+  }
+  pareamentoAtualizar();
   paginaAtualizar();
   atualizarAnel();
   if (const Toque *toque = paginaPediuToque()) tocarComLuz(*toque);

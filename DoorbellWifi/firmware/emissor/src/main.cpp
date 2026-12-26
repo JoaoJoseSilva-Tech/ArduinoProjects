@@ -1,82 +1,110 @@
-// Emissor (portão) — SKETCH DE TESTE DE BANCADA
-// Serve para conferir a montagem da protoboard antes do firmware de verdade:
-//   - ao ligar: pisca o LED e dá 1 bipe
-//   - a cada 2 s: mostra no monitor serial a leitura da bateria (divisor 100k/100k)
-//   - ao apertar o botão: acende o LED e dá 2 bipes rápidos
-// Firmware final (a fazer): deep sleep, acorda pelo botão, Wi-Fi rápido, MQTT local com nuvem de reserva.
+// Emissor (portão) — firmware principal, em construção.
+// Já faz: ao apertar, avisa o receptor pelo Wi-Fi da casa e espera a confirmação; segurando 10 s, pareia.
+// Falta: dormir entre os toques (deep sleep, com a bateria) e a nuvem de reserva.
+//
+// Bipes: 1 curto = apertou | 2 curtos = entregue | 1 longo = não entregou (ou não pareou) | 3 curtos = começou a parear
+// O teste da montagem (LED, buzzer, bateria) ficou em testes/bancada.cpp.
 
 #include <Arduino.h>
+#include <Preferences.h>
 #include "campainha_config.h"
+#include "entrega.h"
+#include "pareamento.h"
+#include "placa_emissor.h"
 
-// ------------------------------------------------------------------ Pinos (ESP32-C3 SuperMini)
-constexpr int PINO_BOTAO   = 4;  // botão entre GPIO4 e GND (pull-up interno); também acorda do deep sleep
-constexpr int PINO_LED     = 3;  // LED + 330 Ω (saiu do GPIO8, que é pino de boot e já tem LED na placa)
-constexpr int PINO_BUZZER  = 5;  // sinal do módulo buzzer ativo
-constexpr int PINO_BATERIA = 1;  // meio do divisor 100k/100k (ADC1)
+Preferences flash;  // área da memória que não se apaga ao desligar
+DadosPar par;       // Wi-Fi da casa, endereço do receptor e chave
+Atalho atalho = {};
+bool pareado = false;
+uint32_t seq = 0;   // contador de toques
 
-// O módulo comprado (MH-FMD, "低电平触发" na placa) apita com o pino em LOW e fica quieto em HIGH.
-// Se trocar por um módulo que apita em HIGH, mude aqui.
-constexpr int BUZZER_LIGA = LOW;
+void bipeErro() { bipe(1, 700); }
 
-void buzzer(bool ligado) { digitalWrite(PINO_BUZZER, ligado ? BUZZER_LIGA : !BUZZER_LIGA); }
+// Só grava o que mudou: a flash tem um número limitado de gravações.
+void guardarSeMudou(const DadosPar &parAntes, const Atalho &atalhoAntes) {
+  if (memcmp(&parAntes, &par, sizeof(par)) != 0) flash.putBytes("dados", &par, sizeof(par));
+  if (memcmp(&atalhoAntes, &atalho, sizeof(atalho)) != 0) flash.putBytes("atalho", &atalho, sizeof(atalho));
+}
 
-void bipe(int vezes, int duracaoMs = 80, int pausaMs = 80) {
-  for (int i = 0; i < vezes; i++) {
-    buzzer(true);
-    delay(duracaoMs);
-    buzzer(false);
-    delay(pausaMs);
+void tocarCampainha() {
+  if (!pareado) {
+    Serial.println("[emissor] ainda não pareado: segure o botão por 10 s com a janela aberta na página");
+    bipeErro();
+    return;
+  }
+  const DadosPar parAntes = par;
+  const Atalho atalhoAntes = atalho;
+  flash.putUInt("seq", ++seq);  // antes de mandar: um número nunca pode ser usado em dois toques
+  if (entregarToque(par, atalho, seq, lerBateriaMv(), TEMPO_ENTREGA_MS)) {
+    bipe(2);
+    guardarSeMudou(parAntes, atalhoAntes);
+  } else {
+    bipeErro();
   }
 }
 
-int lerBateriaMv() {
-  // O divisor corta a tensão pela metade; analogReadMilliVolts já aplica a calibração do ADC.
-  uint32_t soma = 0;
-  for (int i = 0; i < 16; i++) soma += analogReadMilliVolts(PINO_BATERIA);
-  return (soma / 16) * 2;
+void parear() {
+  Serial.println("[parear] procurando o receptor");
+  bipe(3);
+  DadosPar novo = {};
+  const ResultadoPar resultado = receberPareamento(novo);
+  if (resultado != ResultadoPar::RECEBIDO) {
+    Serial.println(resultado == ResultadoPar::NINGUEM     ? "[parear] nenhum receptor com a janela aberta"
+                   : resultado == ResultadoPar::SEM_DADOS ? "[parear] ninguém confirmou na página"
+                                                          : "[parear] ERRO no rádio ou na criptografia");
+    bipeErro();
+    return;
+  }
+  // Toque de teste com os dados novos. Só se ele chegar é que o pareamento antigo é trocado.
+  Serial.println("[parear] dados recebidos; testando pelo Wi-Fi da casa");
+  Atalho novoAtalho = {};
+  if (!entregarToque(novo, novoAtalho, 1, lerBateriaMv(), PAREAR_TESTE_MS)) {
+    Serial.println("[parear] o teste falhou; nada foi trocado");
+    bipeErro();
+    return;
+  }
+  par = novo;
+  atalho = novoAtalho;
+  seq = 1;
+  pareado = true;
+  flash.putBytes("dados", &par, sizeof(par));
+  flash.putBytes("atalho", &atalho, sizeof(atalho));
+  flash.putUInt("seq", seq);
+  Serial.println("[parear] pronto");
+  bipe(2);
 }
 
 void setup() {
-  // Primeiro de tudo, deixa o buzzer em repouso: o pull-up segura o pino em HIGH e o nível é
-  // definido antes de virar saída, para não sair um bipe falso ao ligar.
-  pinMode(PINO_BUZZER, INPUT_PULLUP);
-  buzzer(false);
-  pinMode(PINO_BUZZER, OUTPUT);
-  buzzer(false);
-
+  iniciarPlaca();
   Serial.begin(115200);
-  pinMode(PINO_BOTAO, INPUT_PULLUP);
-  pinMode(PINO_LED, OUTPUT);
-  analogSetAttenuation(ADC_11db);
-
   delay(1500);  // tempo para o monitor serial conectar pela USB nativa
-  Serial.println("\n[emissor] teste de bancada");
+  if (!cifraIniciar()) Serial.println("[emissor] ERRO ao iniciar a criptografia");
 
-  for (int i = 0; i < 3; i++) {
-    digitalWrite(PINO_LED, HIGH); delay(150);
-    digitalWrite(PINO_LED, LOW);  delay(150);
-  }
-  bipe(1);
+  flash.begin("par", false);
+  pareado = flash.getBytes("dados", &par, sizeof(par)) == sizeof(par);
+  flash.getBytes("atalho", &atalho, sizeof(atalho));
+  seq = flash.getUInt("seq", 0);
+  Serial.printf("\n[emissor] pronto, %s, bateria %d mV\n", pareado ? "pareado" : "ainda não pareado", lerBateriaMv());
 }
 
 void loop() {
-  static uint32_t ultimaLeitura = 0;
-  static bool estavaApertado = false;
+  static uint32_t ultimoToque = 0;
+  delay(5);
+  if (!botaoApertado()) return;
+  delay(25);  // o contato treme um pouco ao apertar
+  if (!botaoApertado()) return;
 
-  bool apertado = digitalRead(PINO_BOTAO) == LOW;
-  if (apertado && !estavaApertado) {
-    Serial.println("[emissor] botão apertado");
+  const uint32_t apertouEm = millis();
+  if (ultimoToque == 0 || apertouEm - ultimoToque > ANTI_REPIQUE_MS) {
     digitalWrite(PINO_LED, HIGH);
-    bipe(2);
-  } else if (!apertado && estavaApertado) {
+    bipe(1);
+    tocarCampainha();
     digitalWrite(PINO_LED, LOW);
+    ultimoToque = millis();
   }
-  estavaApertado = apertado;
-
-  if (millis() - ultimaLeitura > 2000) {
-    ultimaLeitura = millis();
-    int mv = lerBateriaMv();
-    Serial.printf("[emissor] bateria: %d mV%s\n", mv, mv < BATERIA_ALERTA_MV ? "  (abaixo do alerta)" : "");
-  }
-  delay(20);
+  // O toque já foi. Se continuarem segurando até completar 10 s, tenta parear.
+  while (botaoApertado() && millis() - apertouEm < SEGURAR_PAREAR_MS) delay(10);
+  if (botaoApertado()) parear();
+  while (botaoApertado()) delay(10);
+  delay(50);
 }

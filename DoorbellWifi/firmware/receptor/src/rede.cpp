@@ -4,10 +4,9 @@
 #include <Preferences.h>
 #include <WiFi.h>
 #include <esp_mac.h>
+#include "campainha_config.h"
 
 namespace {
-
-constexpr char NOME_NA_REDE[] = "campainha";  // endereço http://campainha.local
 
 constexpr uint32_t TEMPO_TENTATIVA_MS   = 20 * 1000;       // cada tentativa de conexão
 constexpr uint32_t ENTRE_TENTATIVAS_MS  = 5 * 1000;
@@ -233,6 +232,7 @@ EstadoRede redeEstado() {
 
 bool redePropriaAberta() { return propriaAberta; }
 String redeNome() { return salva.nome; }
+const String &redeSenhaDaCasa() { return salva.senha; }
 String redeIp() { return temIp ? WiFi.localIP().toString() : String(); }
 const String &redeSenhaPropria() { return senhaPropria; }
 

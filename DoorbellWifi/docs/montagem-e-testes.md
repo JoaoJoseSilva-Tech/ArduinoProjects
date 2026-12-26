@@ -30,7 +30,7 @@ O que deve acontecer:
 - A cada 2 s aparece `bateria: ~3300 mV` (pelo USB ele lê o 3,3 V da placa).
 - Apertando o botão: LED acende e 2 bipes rápidos.
 
-Se o buzzer apitar sem parar ou ao contrário, troque `BUZZER_LIGA` para `LOW` em `firmware/emissor/src/main.cpp`.
+O buzzer comprado (MH-FMD) apita em LOW e o código já está assim. Se usar outro módulo e ele apitar sem parar, troque `BUZZER_LIGA` para `HIGH` em `firmware/emissor/src/main.cpp`.
 Se a gravação falhar, segure o botão **BOOT** da placa, aperte e solte **RESET**, solte o BOOT e grave de novo.
 
 ## Receptor (ESP32 DevKit)

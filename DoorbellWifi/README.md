@@ -71,7 +71,7 @@ perto do fim, então o alerta de 3,05 V chega meio em cima da hora.
 | Carregador interno | Módulo TP5000 USB-C **no modo LiFePO4 (3,6 V)** | Saída na bateria |
 | Entrada de carga | Conector USB-C de painel com tampa de borracha | Entrada do TP5000 |
 | Botão | Pulsador NA | GPIO 4 ↔ GND |
-| Buzzer | Módulo buzzer ativo 3,3–5 V | Sinal no GPIO 5 (pode ser ativo em LOW) |
+| Buzzer | Módulo buzzer ativo MH-FMD 3,3–5 V | Sinal no GPIO 5 (apita em LOW) |
 | LED | LED 5 mm + 330 Ω | GPIO 3 |
 | Leitura da bateria | Divisor 100 kΩ / 100 kΩ | Meio do divisor no GPIO 1 |
 | Capacitor | 2 × 470 µF em paralelo (940 µF) | Entre 3V3 e GND, segura o pico do Wi-Fi |

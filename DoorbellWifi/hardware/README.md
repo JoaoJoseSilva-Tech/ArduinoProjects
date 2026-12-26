@@ -47,7 +47,7 @@ Ligações conferidas pela lista de nós do Cirkit em 18/12/2026.
 | GND | − da bateria, botão, buzzer, LED | — |
 | GPIO 4 | Botão (outro lado no GND) | Pull-up interno; acorda do deep sleep |
 | GPIO 3 | LED via 330 Ω | — |
-| GPIO 5 | Sinal do buzzer ativo | Muitos módulos apitam em LOW: ajustar `BUZZER_LIGA` |
+| GPIO 5 | Sinal do buzzer ativo | Módulo MH-FMD: apita em LOW, repouso em HIGH (`BUZZER_LIGA = LOW`). VCC em 3,3 V, nunca 5 V: com 5 V o HIGH de 3,3 V pode não silenciar |
 | GPIO 1 | Meio do divisor 100k/100k | Lê metade da tensão da bateria |
 | 5V | — | Livre (só usado pela USB na gravação) |
 

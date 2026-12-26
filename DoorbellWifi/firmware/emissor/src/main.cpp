@@ -14,8 +14,9 @@ constexpr int PINO_LED     = 3;  // LED + 330 Ω (saiu do GPIO8, que é pino de 
 constexpr int PINO_BUZZER  = 5;  // sinal do módulo buzzer ativo
 constexpr int PINO_BATERIA = 1;  // meio do divisor 100k/100k (ADC1)
 
-// Muitos módulos de buzzer apitam com o pino em LOW. Se o seu apitar invertido, troque para LOW.
-constexpr int BUZZER_LIGA = HIGH;
+// O módulo comprado (MH-FMD, "低电平触发" na placa) apita com o pino em LOW e fica quieto em HIGH.
+// Se trocar por um módulo que apita em HIGH, mude aqui.
+constexpr int BUZZER_LIGA = LOW;
 
 void buzzer(bool ligado) { digitalWrite(PINO_BUZZER, ligado ? BUZZER_LIGA : !BUZZER_LIGA); }
 
@@ -36,11 +37,16 @@ int lerBateriaMv() {
 }
 
 void setup() {
+  // Primeiro de tudo, deixa o buzzer em repouso: o pull-up segura o pino em HIGH e o nível é
+  // definido antes de virar saída, para não sair um bipe falso ao ligar.
+  pinMode(PINO_BUZZER, INPUT_PULLUP);
+  buzzer(false);
+  pinMode(PINO_BUZZER, OUTPUT);
+  buzzer(false);
+
   Serial.begin(115200);
   pinMode(PINO_BOTAO, INPUT_PULLUP);
   pinMode(PINO_LED, OUTPUT);
-  pinMode(PINO_BUZZER, OUTPUT);
-  buzzer(false);
   analogSetAttenuation(ADC_11db);
 
   delay(1500);  // tempo para o monitor serial conectar pela USB nativa

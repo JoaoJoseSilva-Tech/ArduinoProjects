@@ -24,7 +24,7 @@ juntos com toque, voz e luz. Usuários finais são idosos: confiabilidade e volu
 |---|---|---|---|
 | Botão (wake, pull-up) | GPIO 4 ↔ GND | I2S LRC / BCLK / DIN | GPIO 25 / 26 / 22 |
 | LED + 330 Ω | GPIO 3 | Anel WS2812 (12 LEDs, via 330 Ω) | GPIO 27 |
-| Buzzer ativo (pode ser ativo em LOW) | GPIO 5 | Potenciômetro (cursor) | GPIO 34 |
+| Buzzer MH-FMD (apita em LOW; repouso em HIGH) | GPIO 5 | Potenciômetro (cursor) | GPIO 34 |
 | Bateria (divisor 100k/100k) | GPIO 1 | MAX98357A VIN e anel | 5 V (VIN) |
 
 Ao mudar um pino: atualizar o `main.cpp`, este arquivo, o `README.md` e o `hardware/README.md` no mesmo commit.
@@ -58,5 +58,5 @@ py -m platformio run -d firmware/receptor               # idem para o receptor
 ## Próximos passos
 1. Peças chegarem → rodar os sketches de teste (`docs/montagem-e-testes.md`).
 2. Firmware do receptor: Wi-Fi, broker PicoMQTT, toque + voz na flash (partição `huge_app.csv`), anel, volume, LWT.
-3. Firmware do emissor: deep sleep com wake no GPIO 4, Wi-Fi rápido (IP fixo + canal + BSSID, meta < 600 ms), 1 bipe ao apertar e 2 após entrega, MQTT local com reserva na nuvem, bateria no payload, anti-repique.
+3. Firmware do emissor: deep sleep com wake no GPIO 4, Wi-Fi rápido (IP fixo + canal + BSSID, meta < 600 ms), 1 bipe ao apertar e 2 após entrega, MQTT local com reserva na nuvem, bateria no payload, anti-repique. Buzzer apita em LOW: segurar o GPIO 5 em HIGH também no deep sleep (`gpio_hold_en`).
 4. Medir latência e consumo; caixa do emissor (pronta ou impressa na Bambu A1).

@@ -41,8 +41,23 @@ void iniciarI2S() {
   }
 }
 
-float lerVolume() {  // 0.0 a 1.0
-  return analogRead(PINO_VOLUME) / 4095.0f;
+// Devolve o volume de 0.0 a 1.0, com o botão girando no sentido certo.
+// Como está ligado, o pot lê ao contrário e fora de proporção: 100% num extremo, 19% no meio e 0% no outro.
+// O expoente desfaz a curva (0,5^2,4 = 0,19) e devolve a posição do botão, já invertida.
+// O ADC do ESP32 não enxerga abaixo de uns 4%, que cairia no lado alto: esse ponto já vale volume cheio.
+float lerVolume() {
+  constexpr int AMOSTRAS = 16;
+  constexpr float EXPOENTE = 1.0f / 2.4f;
+  constexpr float LEITURA_CHEIO = 0.04f;
+
+  uint32_t soma = 0;
+  for (int i = 0; i < AMOSTRAS; i++) soma += analogRead(PINO_VOLUME);
+  float leitura = soma / (4095.0f * AMOSTRAS);
+
+  float posicao = (1.0f - powf(leitura, EXPOENTE)) / (1.0f - powf(LEITURA_CHEIO, EXPOENTE));
+  posicao = constrain(posicao, 0.0f, 1.0f);
+  if (posicao < 0.02f) return 0.0f;  // garante o mudo no fim do curso
+  return posicao * posicao;          // o ouvido percebe melhor o volume subindo ao quadrado
 }
 
 void tocarNota(float freqHz, int duracaoMs, float volume) {

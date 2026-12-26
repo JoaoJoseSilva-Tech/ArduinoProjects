@@ -3,6 +3,7 @@
 #include <ESPmDNS.h>
 #include <Preferences.h>
 #include <WiFi.h>
+#include <esp_mac.h>
 
 namespace {
 
@@ -71,7 +72,7 @@ const char *explicarQueda(uint8_t motivo) {
 
 String nomeProprio() {
   uint8_t mac[6];
-  WiFi.softAPmacAddress(mac);
+  esp_read_mac(mac, ESP_MAC_WIFI_SOFTAP);  // direto do chip: o Wi-Fi só informa esse número depois que a rede já abriu
   char nome[20];
   snprintf(nome, sizeof(nome), "Campainha-%02X%02X", mac[4], mac[5]);
   return nome;

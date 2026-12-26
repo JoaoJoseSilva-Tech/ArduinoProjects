@@ -83,7 +83,11 @@ Para criar outro toque, basta acrescentar uma linha em `toques.h`: ele aparece s
 ## Se o Wi-Fi da casa mudar ou cair
 
 O receptor tenta de novo a cada 5 segundos. Depois de **3 minutos** fora, reabre a rede própria e segue tentando a antiga a cada
-minuto. Com um celular na rede própria, espera até 10 minutos entre tentativas, para não derrubar a página.
+30 segundos. Com um celular na rede própria, espera até 10 minutos entre tentativas, para não derrubar a página. **Ele nunca desiste.**
+
+**Faltou luz:** vale o mesmo quando a placa liga antes do roteador. Assim que o roteador voltar, ela conecta sozinha, sem mexer em nada.
+Enquanto a rede não volta, a campainha não toca e o emissor dá o bipe longo. Se o roteador der outro endereço ao receptor, o emissor o
+acha pelo nome no próximo toque, que pode levar alguns segundos a mais; os seguintes voltam ao normal. Nesse caso, o endereço da página também muda.
 
 ## Testar
 

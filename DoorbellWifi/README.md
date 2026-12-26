@@ -5,8 +5,8 @@ Campainha sem fio para uma casa com idosos. Um **botão no portão**, alimentado
 Usa o Wi-Fi que a casa já tem, então atravessa várias paredes (o que um rádio 433 MHz ou o ESP-NOW
 ponto a ponto não garantem).
 
-> **Situação (17/12/2026):** protótipo de bancada. Peças de 1 emissor + 1 receptor compradas
-> (chegam de 18 a 27/12). Circuitos desenhados no Cirkit e em protoboard. Firmware ainda é só o
+> **Situação (26/12/2026):** protótipo de bancada. **Emissor montado e testado** na protoboard pequena, pelo USB
+> (LED, buzzer, botão e divisor da bateria). Falta montar o receptor. Firmware ainda é só o
 > **sketch de teste de bancada** de cada placa; o firmware de verdade vem depois que a montagem for conferida.
 
 ## Como funciona
@@ -125,7 +125,8 @@ DoorbellWifi/
 ## Próximos passos
 
 - [x] Terminar a protoboard do receptor no Cirkit
-- [ ] Peças chegarem e conferir a montagem com os sketches de teste
+- [x] Montar o emissor e conferir com o sketch de teste (26/12/2026)
+- [ ] Montar o receptor e conferir com o sketch de teste
 - [ ] Firmware do receptor: Wi-Fi, broker PicoMQTT, toque + voz da flash, anel, volume
 - [ ] Firmware do emissor: deep sleep, Wi-Fi rápido, MQTT local + reserva na nuvem, bipes, bateria
 - [ ] Medir latência e consumo em deep sleep

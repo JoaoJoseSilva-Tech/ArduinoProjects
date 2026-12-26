@@ -7,8 +7,8 @@ Botão no portão (ESP32-C3 SuperMini a bateria LiFePO4, deep sleep) avisa por W
 receptores em casa (ESP32 DevKit V1 + MAX98357A + alto-falante + anel WS2812 + pot de volume), que tocam
 juntos com toque, voz e luz. Usuários finais são idosos: confiabilidade e volume/luz importam mais que recursos.
 
-## Situação (17/12/2026)
-- Protótipo de bancada: 1 emissor + 1 receptor. Peças compradas em 16/12, chegam de 18 a 27/12.
+## Situação (26/12/2026)
+- Protótipo de bancada: 1 emissor + 1 receptor. **Emissor montado e testado pelo USB** (LED, buzzer, botão, divisor lendo 3,23 V); ainda sem bateria. Receptor por montar.
 - Firmware atual = **sketches de teste de bancada** (não é o firmware final). Os dois compilam.
 - Protoboards do emissor e do receptor desenhadas e conferidas no Cirkit (imagens em `hardware/img/`).
 
@@ -56,7 +56,7 @@ py -m platformio run -d firmware/receptor               # idem para o receptor
 - Antes de commitar mudança de firmware, compilar **as duas** placas.
 
 ## Próximos passos
-1. Peças chegarem → rodar os sketches de teste (`docs/montagem-e-testes.md`).
+1. Montar o receptor → rodar o sketch de teste (`docs/montagem-e-testes.md`).
 2. Firmware do receptor: Wi-Fi, broker PicoMQTT, toque + voz na flash (partição `huge_app.csv`), anel, volume, LWT.
 3. Firmware do emissor: deep sleep com wake no GPIO 4, Wi-Fi rápido (IP fixo + canal + BSSID, meta < 600 ms), 1 bipe ao apertar e 2 após entrega, MQTT local com reserva na nuvem, bateria no payload, anti-repique. Buzzer apita em LOW: segurar o GPIO 5 em HIGH também no deep sleep (`gpio_hold_en`).
 4. Medir latência e consumo; caixa do emissor (pronta ou impressa na Bambu A1).

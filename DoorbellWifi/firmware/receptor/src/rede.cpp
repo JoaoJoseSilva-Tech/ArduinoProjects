@@ -61,8 +61,8 @@ const char *explicarQueda(uint8_t motivo) {
   }
 }
 
-// Sorteia a senha da rede própria uma única vez. Sem letras e números que se confundem (l, 1, o, 0, i).
-String sortearSenha() {
+// Sorteia a senha da rede própria, uma única vez. Sem letras e números que se confundem (l, 1, o, 0, i).
+[[maybe_unused]] String sortearSenha() {
   static const char LETRAS[] = "abcdefghjkmnpqrstuvwxyz23456789";
   String s;
   for (int i = 0; i < 10; i++) s += LETRAS[esp_random() % (sizeof(LETRAS) - 1)];
@@ -151,11 +151,16 @@ void redeIniciar() {
   flash.begin("rede", false);
   salva.nome = flash.getString("nome", "");
   salva.senha = flash.getString("senha", "");
+#ifdef SENHA_PROPRIA_TESTE
+  senhaPropria = SENHA_PROPRIA_TESTE;  // só na bancada; não vai para a flash, então sai junto com a opção do platformio.ini
+  Serial.println("[rede] ATENÇÃO: usando a senha de teste. Não instalar assim.");
+#else
   senhaPropria = flash.getString("propria", "");
   if (senhaPropria.length() < 8) {
     senhaPropria = sortearSenha();
     flash.putString("propria", senhaPropria);
   }
+#endif
 
   semRedeDesde = millis();
   if (salva.nome.isEmpty()) abrirPropria();

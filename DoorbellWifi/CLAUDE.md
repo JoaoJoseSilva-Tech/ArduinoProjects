@@ -58,6 +58,7 @@ py -m platformio run -d firmware/receptor               # idem para o receptor
 - Antes de commitar mudança de firmware, compilar **as duas** placas.
 
 ## Próximos passos
+- **Antes de instalar em casa:** apagar `SENHA_PROPRIA_TESTE` do `firmware/receptor/platformio.ini` (senha fixa só para a bancada).
 1. Testar a página de Wi-Fi do receptor na placa; aumentar o volume (`docs/receptor-montagem.md`, item 6).
 2. Pareamento do emissor (`docs/configuracao-e-pareamento.md`).
 3. Firmware do receptor: broker PicoMQTT, toque + voz na flash (partição `huge_app.csv`), anel, volume, LWT.

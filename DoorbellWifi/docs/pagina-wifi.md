@@ -66,7 +66,9 @@ Para criar outro toque, basta acrescentar uma linha em `toques.h`: ele aparece s
 
 ## Senhas
 
-- **Senha da rede própria:** sorteada na primeira vez e guardada na placa. Aparece no Monitor Serial (115200) ao abrir a rede.
+- **Durante os testes, a senha da rede própria é `testeconfig`** (pedido do João, 26/12/2026). **Antes de instalar, apagar a linha
+  `SENHA_PROPRIA_TESTE` do `platformio.ini`**: como é igual em todas as placas, quem souber dela e estiver perto pode mudar a configuração.
+- **Senha da rede própria, na versão final:** sorteada na primeira vez e guardada na placa. Aparece no Monitor Serial (115200) ao abrir a rede.
   Depois vai para uma etiqueta na caixa. Não anotar no Git nem no chat.
 - **Pela rede da casa**, a página pede usuário `campainha` e essa mesma senha.
 - **Senha do Wi-Fi da casa:** fica só na flash da placa. A página nunca a mostra de volta e ela não aparece no Monitor Serial.

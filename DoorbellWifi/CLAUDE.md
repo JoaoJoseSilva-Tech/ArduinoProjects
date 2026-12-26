@@ -34,7 +34,8 @@ Ao mudar um pino: atualizar o `main.cpp`, este arquivo, o `README.md` e o `hardw
 - `firmware/comum/include/campainha_config.h` — tópicos MQTT, portas, tempos, limiar de bateria (3050 mV). Tudo que emissor e receptor precisam combinar fica aqui.
 - `firmware/comum/include/secrets.example.h` — modelo dos segredos (Wi-Fi, canal/BSSID, IPs fixos, broker local, HiveMQ). Segredo novo entra aqui com valor de exemplo.
 - `firmware/comum/include/secrets.h` — **nunca versionar** (está no `.gitignore`). Só para testes de desenvolvimento: os sketches de teste não usam e o firmware final guarda os dados na flash (página + pareamento).
-- `firmware/emissor/` e `firmware/receptor/` — um projeto PlatformIO por placa; pinos no topo de cada `src/main.cpp`.
+- `firmware/emissor/` e `firmware/receptor/` — um projeto PlatformIO por placa. Pinos do emissor no topo do `src/main.cpp`; pinos e leitura do volume do receptor em `include/placa_receptor.h`.
+- `firmware/receptor/testes/` — testes separados, gravados com `-e teste_anel` ou `-e teste_toques`; `-e teste_volume` é o programa principal no volume máximo. Som alto só com a fonte de 5 V/2 A.
 - `hardware/` — links do Cirkit, `img/` (esquemas e protoboard exportados do Cirkit; reexportar quando o desenho mudar), `protoboard-campainha.html` (montagem furo a furo), orçamento (a planilha viva é a do Google Drive).
 - `docs/ambiente.md` (remontar o ambiente), `docs/montagem-e-testes.md` (roteiro de bancada), `docs/configuracao-e-pareamento.md` (fluxo de Wi-Fi e pareamento), `docs/emissor-montagem.md` (emissor montado: solda, fios, erros, resultados), `docs/receptor-montagem.md` (receptor, em andamento), `docs/projeto-original.pdf`.
 

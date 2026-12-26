@@ -6,10 +6,9 @@
 
 #include <Arduino.h>
 #include <Adafruit_NeoPixel.h>
+#include "placa_receptor.h"
 
-constexpr int PINO_ANEL = 27;  // DI do anel, via 330 Ω
-constexpr int LEDS_ANEL = 12;
-constexpr int BRILHO    = 40;  // de 0 a 255
+constexpr int BRILHO = 40;  // de 0 a 255
 
 Adafruit_NeoPixel anel(LEDS_ANEL, PINO_ANEL, NEO_GRB + NEO_KHZ800);
 

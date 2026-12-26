@@ -114,13 +114,15 @@ DoorbellWifi/
 └── docs/
     ├── ambiente.md            como remontar o ambiente do zero
     ├── montagem-e-testes.md   roteiro de bancada
+    ├── emissor-montagem.md    emissor passo a passo: solda, fios, testes e o porquê das peças
     └── projeto-original.pdf   documento inicial do projeto
 ```
 
 ## Começar
 
 1. Montar o ambiente: [`docs/ambiente.md`](docs/ambiente.md).
-2. Montar a protoboard e rodar os sketches de teste: [`docs/montagem-e-testes.md`](docs/montagem-e-testes.md).
+2. Montar a protoboard e rodar os sketches de teste: [`docs/montagem-e-testes.md`](docs/montagem-e-testes.md)
+   (emissor em detalhe: [`docs/emissor-montagem.md`](docs/emissor-montagem.md)).
 
 ## Próximos passos
 

@@ -35,7 +35,7 @@ Ao mudar um pino: atualizar o `main.cpp`, este arquivo, o `README.md` e o `hardw
 - `firmware/comum/include/secrets.h` — **nunca versionar** (está no `.gitignore`). Os sketches de teste não usam; o firmware final vai exigir.
 - `firmware/emissor/` e `firmware/receptor/` — um projeto PlatformIO por placa; pinos no topo de cada `src/main.cpp`.
 - `hardware/` — links do Cirkit, `img/` (esquemas e protoboard exportados do Cirkit; reexportar quando o desenho mudar), `protoboard-campainha.html` (montagem furo a furo), orçamento (a planilha viva é a do Google Drive).
-- `docs/ambiente.md` (remontar o ambiente), `docs/montagem-e-testes.md` (roteiro de bancada), `docs/projeto-original.pdf`.
+- `docs/ambiente.md` (remontar o ambiente), `docs/montagem-e-testes.md` (roteiro de bancada), `docs/emissor-montagem.md` (emissor montado: solda, fios, erros, resultados), `docs/projeto-original.pdf`.
 
 ## Tópicos MQTT
 - `campainha/toque` — emissor publica `{"id":"portao","seq":N,"bat_mv":3280}`; receptores tocam.

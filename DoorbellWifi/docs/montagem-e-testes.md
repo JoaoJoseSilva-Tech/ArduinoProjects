@@ -13,6 +13,9 @@ Roteiro para quando as peças chegarem. A montagem furo a furo está em
 
 ## Emissor (ESP32-C3), ainda pelo USB do PC
 
+> Montado e aprovado em 26/12/2026. Passo a passo completo, com solda, tabela de fios, erros e resultados:
+> [`emissor-montagem.md`](emissor-montagem.md).
+
 <img src="../hardware/img/emissor-protoboard.png" alt="Protoboard do emissor" width="360">
 
 A imagem é a versão na protoboard de 830. Na pequena (400 pontos), siga o guia furo a furo.

@@ -60,6 +60,30 @@ py -m platformio run -d firmware/emissor -t upload       # gravar
 py -m platformio device monitor -b 115200                # monitor serial
 ```
 
+### PlatformIO ou Arduino IDE?
+
+O projeto usa **PlatformIO** e não abre direto no Arduino IDE, que espera um arquivo `.ino`. A linguagem é a mesma
+(C++ com `setup()` e `loop()`) e o programa gravado não fica melhor nem pior; muda a organização:
+
+| | Arduino IDE | PlatformIO |
+|---|---|---|
+| Arquivo principal | `.ino` | `src/main.cpp`, começando com `#include <Arduino.h>` |
+| Placa e opções | escolhidas nos menus | escritas no `platformio.ini` |
+| Bibliotecas | instaladas uma a uma no PC | baixadas sozinhas, na versão definida no projeto |
+| Várias placas | um projeto separado para cada | emissor e receptor compartilham `firmware/comum/include` |
+
+Aqui ficou o PlatformIO porque são duas placas que precisam combinar entre si. O Arduino IDE continua ótimo para
+experimentos pequenos. Se ele estiver aberto, feche o Monitor Serial antes de gravar pelo PlatformIO.
+
+### Onde fica cada coisa
+
+| Arquivo | O que tem | Editar? |
+|---|---|---|
+| `firmware/emissor/src/main.cpp` | Programa do botão do portão | Lógica e pinos do emissor |
+| `firmware/receptor/src/main.cpp` | Programa do receptor | Lógica e pinos do receptor |
+| `firmware/comum/include/campainha_config.h` | Tópicos MQTT, portas e tempos | Só para mudar o comportamento |
+| `firmware/comum/include/secrets.h` | Wi-Fi, IPs e senhas da casa | Sim, em cada PC; nunca vai para o Git |
+
 ## 5. Drivers USB
 
 - **ESP32-C3 SuperMini:** USB nativo, o Windows reconhece sem driver.

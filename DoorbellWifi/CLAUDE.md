@@ -8,8 +8,8 @@ receptores em casa (ESP32 DevKit V1 + MAX98357A + alto-falante + anel WS2812 + p
 juntos com toque, voz e luz. Usuários finais são idosos: confiabilidade e volume/luz importam mais que recursos.
 
 ## Situação (26/12/2026)
-- Protótipo de bancada: 1 emissor + 1 receptor. **Emissor montado e testado pelo USB** (LED, buzzer, botão, divisor lendo 3,23 V); ainda sem bateria. Receptor montado e gravado, **som e anel funcionando**; pendência: volume máximo baixo para idoso (`docs/receptor-montagem.md`).
-- Firmware: emissor ainda é o sketch de teste; receptor já é o programa principal em construção (Wi-Fi e página).
+- Protótipo de bancada: 1 emissor + 1 receptor. **Emissor montado e testado pelo USB** (LED, buzzer, botão, divisor lendo 3,23 V); ainda sem bateria. Receptor montado e gravado, **som e anel funcionando**; volume melhorou com os 4 toques novos, falta testar com caixa (`docs/receptor-montagem.md`).
+- Firmware: emissor ainda é o sketch de teste; receptor já é o programa principal em construção (Wi-Fi, página e escolha entre 4 toques, padrão `telefone`).
 - Protoboards do emissor e do receptor desenhadas e conferidas no Cirkit (imagens em `hardware/img/`).
 
 ## Decisões que não devem ser revertidas sem falar com o João

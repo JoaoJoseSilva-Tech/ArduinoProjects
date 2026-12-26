@@ -1,5 +1,6 @@
 // Receptor (casa) — firmware principal, em construção.
-// Já faz: página de Wi-Fi (rede.cpp e pagina.cpp), botão de volume, anel mostrando a situação e toque de teste.
+// Já faz: página de configuração (Wi-Fi e escolha do toque), botão de volume e anel mostrando a situação.
+// Som alto só com a fonte de 5 V/2 A. Na USB do PC, deixe o botão no mudo.
 // Falta: pareamento do emissor, broker local (PicoMQTT), aviso falado, alerta de bateria.
 //
 // Como ler: o setup() roda uma vez ao ligar; o loop() repete sem parar e só chama cada parte.
@@ -10,9 +11,9 @@
 #include "placa_receptor.h"  // pinos e botão de volume
 #include "rede.h"
 #include "som.h"
+#include "toque_escolhido.h"
 
 constexpr int BRILHO_ANEL = 40;       // de 0 a 255
-constexpr float LIMITE_USB = 0.46f;   // segura o volume enquanto a placa é usada na USB do PC; 1.0 com a fonte de 5 V/2 A
 constexpr uint32_t MOSTRAR_CONECTADO_MS = 5000;
 
 Adafruit_NeoPixel anel(LEDS_ANEL, PINO_ANEL, NEO_GRB + NEO_KHZ800);
@@ -44,6 +45,14 @@ void atualizarAnel() {
   anel.show();
 }
 
+// Toca com o anel aceso na cor do toque. O resto do programa espera o toque acabar (2 a 3 segundos).
+void tocarComLuz(const Toque &toque) {
+  Serial.printf("[receptor] tocando \"%s\", volume %d%%\n", toque.nome, (int)(lerVolume() * 100));
+  anel.fill(anel.Color(toque.r, toque.g, toque.b));
+  anel.show();
+  tocar(toque);
+}
+
 void setup() {
   Serial.begin(115200);
   Serial.println("\n[receptor] iniciando");
@@ -52,6 +61,7 @@ void setup() {
   anel.setBrightness(BRILHO_ANEL);
   anel.show();
   if (!iniciarSom()) Serial.println("[receptor] ERRO ao iniciar o som");
+  toqueCarregar();
   redeIniciar();
   paginaIniciar();
 }
@@ -60,9 +70,6 @@ void loop() {
   redeAtualizar();
   paginaAtualizar();
   atualizarAnel();
-  if (paginaPediuToque()) {
-    Serial.printf("[receptor] toque de teste, volume %d%%\n", (int)(lerVolume() * 100));
-    tocar(TOQUES[0], LIMITE_USB);
-  }
+  if (const Toque *toque = paginaPediuToque()) tocarComLuz(*toque);
   delay(2);
 }

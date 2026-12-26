@@ -3,7 +3,7 @@
 Registro da montagem de bancada iniciada em 26/12/2026. O desenho furo a furo está em
 [`../hardware/protoboard-campainha.html`](../hardware/protoboard-campainha.html) (abrir no navegador).
 
-> **Situação em 26/12/2026:** montado e gravado. **Som, anel e volume funcionando.** Pendência: o volume máximo ficou **baixo para um idoso** (item 6).
+> **Situação em 26/12/2026:** montado e gravado. **Som, anel e volume funcionando.** O volume melhorou com os toques novos; falta testar com o falante numa caixa (item 6).
 
 <img src="../hardware/img/receptor-montado-foto.jpg" alt="Receptor montado na protoboard de 830 pontos" width="420">
 
@@ -115,7 +115,7 @@ máximo do alto-falante.
 **Anel apagado?** Há um teste só dele, com os 12 LEDs em vermelho, verde e azul: troque `-e teste_bancada` por `-e teste_anel` no comando de gravar.
 Compila, mas ainda não foi usado na placa. Sem o `-e`, grava o programa principal, com a página de Wi-Fi ([`pagina-wifi.md`](pagina-wifi.md)).
 
-## 6. Pendência: volume baixo
+## 6. Volume: o que foi testado e o que falta
 
 Teste de 26/12/2026 na fonte de 5 V/2 A, com o "dim-dom" em 79% da amplitude (cerca de 2 W de pico no falante): não rachou e a placa
 não reiniciou, mas o Joao achou **baixo para um idoso ouvir**.
@@ -132,6 +132,9 @@ O que tentar, nesta ordem:
 | Caixa fechada atrás do falante; solto na mesa, a parte de trás cancela a da frente | a medir |
 | Segundo MAX98357A com outro falante igual, na mesma fonte | 3 a 6 dB |
 | Conversor PCM5102A + amplificador TPA3118 + fonte de 12 V + falante de 8 Ω e 10 W ou mais | uns 5 dB, mais o que o falante render |
+
+**Resultado em 26/12/2026:** o Joao gostou dos 4 toques na fonte e pediu para manter todos, com a escolha na página
+([`pagina-wifi.md`](pagina-wifi.md)). O padrão é o telefone, o mais forte. Ainda falta testar com o falante numa caixa.
 
 **Teste dos toques** (`-e teste_toques`): 4 toques em sequência, azul (dim-dom cheio), verde (bipes), amarelo (dois tons) e roxo
 (telefone). Usar com a fonte de 5 V/2 A. Ele liga travado em silêncio, com um ponto branco girando, até o botão passar pelo mudo.

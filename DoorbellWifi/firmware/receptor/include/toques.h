@@ -1,4 +1,4 @@
-// Os toques candidatos da campainha. Cada toque é uma lista de notas tocadas em sequência.
+// Os toques da campainha, que podem ser escolhidos na página. Cada toque é uma lista de notas tocadas em sequência.
 // Fundamentais entre 500 e 1000 Hz: idosos costumam ouvir mal os agudos, então a força fica abaixo de uns 3 kHz.
 #pragma once
 #include "timbre.h"
@@ -10,7 +10,8 @@ struct Nota {
 };
 
 struct Toque {
-  const char *nome;
+  const char *id;    // guardado na flash: não mudar depois de usado
+  const char *nome;  // aparece na página
   const float *harmonicos;
   int quantosHarmonicos;
   const Nota *notas;
@@ -31,10 +32,10 @@ constexpr Nota NOTAS_TRINADO[] = {{800, 25, 1}, {1000, 25, 1}};
 
 #define QTD(v) ((int)(sizeof(v) / sizeof((v)[0])))
 constexpr Toque TOQUES[] = {
-  {"1 azul: dim-dom cheio",      HARM_SINO,     QTD(HARM_SINO),     NOTAS_DIMDOM,  QTD(NOTAS_DIMDOM),  2,  0,   0,   255},
-  {"2 verde: bipes",             HARM_QUADRADA, QTD(HARM_QUADRADA), NOTAS_BIPES,   QTD(NOTAS_BIPES),   2,  0,   255, 0},
-  {"3 amarelo: dois tons",       HARM_QUADRADA, QTD(HARM_QUADRADA), NOTAS_BITONAL, QTD(NOTAS_BITONAL), 6,  255, 160, 0},
-  {"4 roxo: telefone (trinado)", HARM_QUADRADA, QTD(HARM_QUADRADA), NOTAS_TRINADO, QTD(NOTAS_TRINADO), 50, 180, 0,   255},
+  {"dimdom",   "Dim-dom",   HARM_SINO,     QTD(HARM_SINO),     NOTAS_DIMDOM,  QTD(NOTAS_DIMDOM),  2,  0,   0,   255},
+  {"bipes",    "Bipes",     HARM_QUADRADA, QTD(HARM_QUADRADA), NOTAS_BIPES,   QTD(NOTAS_BIPES),   2,  0,   255, 0},
+  {"dois-tons","Dois tons", HARM_QUADRADA, QTD(HARM_QUADRADA), NOTAS_BITONAL, QTD(NOTAS_BITONAL), 6,  255, 160, 0},
+  {"telefone", "Telefone antigo (o mais forte)", HARM_QUADRADA, QTD(HARM_QUADRADA), NOTAS_TRINADO, QTD(NOTAS_TRINADO), 50, 180, 0,   255},
 };
 
 // Gera o som amostra por amostra. A fase continua entre as notas e a força muda aos poucos, para não estalar.

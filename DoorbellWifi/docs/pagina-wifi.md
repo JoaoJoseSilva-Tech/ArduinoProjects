@@ -1,4 +1,4 @@
-# Página de Wi-Fi do receptor: como funciona o código
+# Página do receptor (Wi-Fi e toque): como funciona o código
 
 > **Situação (26/12/2026):** programa escrito e página testada num navegador com um receptor simulado. **Ainda não testado na placa.**
 > O fluxo completo, com o pareamento, está em [`configuracao-e-pareamento.md`](configuracao-e-pareamento.md).
@@ -20,7 +20,9 @@
 | `src/rede.cpp` | Wi-Fi: guarda a rede, conecta, reconecta e abre a rede própria |
 | `src/pagina.cpp` | O "garçom": recebe os pedidos do celular e responde |
 | `include/pagina_html.h` | A página em si: textos, aparência e botões |
-| `include/som.h`, `toques.h`, `timbre.h` | Som e lista de toques |
+| `include/toques.h` | A lista de toques: notas, duração e cor do anel |
+| `src/toque_escolhido.cpp` | Guarda na flash qual toque a campainha usa |
+| `include/som.h`, `timbre.h` | Geram o som e limitam a potência no falante |
 | `include/placa_receptor.h` | Pinos e leitura do botão de volume |
 
 ## Os blocos principais
@@ -40,7 +42,17 @@
 | `/api/estado` | `enviarEstado` | Situação da conexão; a página pergunta a cada 2 s |
 | `/api/redes` | `enviarRedes` | Lista de redes por perto |
 | `/api/rede` | `receberRede` | Recebe a rede e a senha digitadas |
-| `/api/toque` | `receberToque` | Toca a campainha para testar |
+| `/api/toques` | `enviarToques` | Lista de toques e qual está em uso |
+| `/api/ouvir` | `receberOuvir` | Toca um deles, sem mudar a escolha |
+| `/api/toque` | `receberToque` | Salva o toque escolhido |
+
+## Escolha do toque
+
+Os 4 toques ficam na página: **Dim-dom, Bipes, Dois tons e Telefone antigo**. "Ouvir" toca na hora, com o volume do botão da placa;
+"Usar este" salva na flash. Vale na primeira configuração e depois, pela rede da casa. Sem escolha salva, a campainha usa o
+**Telefone antigo**, o mais forte.
+
+Para criar outro toque, basta acrescentar uma linha em `toques.h`: ele aparece sozinho na página.
 
 ## O que o anel mostra
 
@@ -49,6 +61,7 @@
 | Amarelo respirando | Rede própria aberta, esperando configurar |
 | Ponto branco girando | Conectando |
 | Verde por 5 segundos | Conectou |
+| Azul, verde, amarelo ou roxo durante o som | Tocando; cada toque tem a sua cor |
 | Apagado | Tudo certo |
 
 ## Senhas
@@ -73,4 +86,7 @@ minuto. Com um celular na rede própria, espera até 10 minutos entre tentativas
 | Digitar a senha errada | Mensagem de senha errada; continua na rede própria |
 | Digitar a senha certa | Anel verde e "Pronto! Rede salva" |
 | Desligar e ligar | Conecta sozinho, sem abrir a rede própria |
-| Tocar para testar | "Dim-dom"; volume limitado enquanto o teste for pela USB do PC (`LIMITE_USB` no `main.cpp`) |
+| Escolher um toque e tocar em **Ouvir** | Toca com a cor dele |
+| Tocar em **Usar este**, desligar e ligar | A escolha continua salva |
+
+**Som alto só com a fonte de 5 V/2 A.** Na USB do PC, deixe o botão no mudo.

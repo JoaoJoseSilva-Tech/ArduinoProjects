@@ -26,6 +26,8 @@ button.leve{background:none;color:var(--cor);border:1px solid var(--cor)}
 button:disabled{opacity:.55;cursor:default}
 :focus-visible{outline:3px solid var(--cor);outline-offset:2px}
 p{margin:0 0 8px}.fraco{color:var(--fraco);font-size:16px}.ok{color:var(--ok)}.erro{color:var(--erro)}
+.opcao{display:flex;align-items:center;gap:12px;min-height:48px;margin:0;font-weight:400}.opcao input{width:24px;height:24px}
+.dupla{display:flex;gap:12px}.dupla button{flex:1}
 .marcar{display:flex;align-items:center;gap:10px;font-weight:400}.marcar input{width:24px;height:24px}
 [hidden]{display:none!important}
 </style>
@@ -37,7 +39,16 @@ p{margin:0 0 8px}.fraco{color:var(--fraco);font-size:16px}.ok{color:var(--ok)}.e
 <h2>Situação</h2>
 <p id="situacao" role="status">Carregando…</p>
 <p id="endereco" class="fraco" hidden></p>
-<button id="tocar" class="leve" type="button">Tocar para testar</button>
+</section>
+<section>
+<h2>Toque</h2>
+<div id="toques" role="radiogroup" aria-label="Toque"><p class="fraco">Carregando…</p></div>
+<div class="dupla">
+<button id="ouvir" class="leve" type="button" disabled>Ouvir</button>
+<button id="usar" type="button" disabled>Usar este</button>
+</div>
+<p id="avisoToque" role="status" style="margin-top:14px" hidden></p>
+<p class="fraco" style="margin-top:14px">O volume é no botão da campainha.</p>
 </section>
 <section>
 <h2>Wi-Fi da casa</h2>
@@ -144,10 +155,47 @@ async function procurar() {
 $('lista').onchange = escolheu;
 $('procurar').onclick = procurar;
 $('ver').onchange = () => { $('senha').type = $('ver').checked ? 'text' : 'password'; };
-$('tocar').onclick = async () => {
-  $('tocar').disabled = true;
-  try { await mandar('/api/toque', {}); } catch (erro) { /* a situação mostra se perdeu contato */ }
-  setTimeout(() => { $('tocar').disabled = false; }, 4000);
+
+// Lista de toques: quem diz quais existem e qual está em uso é o receptor.
+let emUso = '';
+const marcado = () => document.querySelector('#toques input:checked')?.value || '';
+function avisarToque(texto, tipo) {
+  $('avisoToque').hidden = !texto;
+  $('avisoToque').textContent = texto || '';
+  $('avisoToque').className = tipo || '';
+}
+function mudouToque() {
+  $('usar').disabled = !marcado() || marcado() === emUso;
+  $('usar').textContent = marcado() && marcado() === emUso ? 'Em uso' : 'Usar este';
+}
+async function carregarToques() {
+  try {
+    const d = await (await fetch('/api/toques', {signal: prazo()})).json();
+    emUso = d.escolhido;
+    $('toques').replaceChildren(...d.toques.map(t => {
+      const linha = document.createElement('label'), op = document.createElement('input');
+      linha.className = 'opcao';
+      op.type = 'radio'; op.name = 'toque'; op.value = t.id; op.checked = t.id === emUso;
+      op.onchange = () => { avisarToque(''); mudouToque(); };
+      linha.append(op, t.nome);
+      return linha;
+    }));
+    $('ouvir').disabled = false;
+    mudouToque();
+  } catch (erro) { setTimeout(carregarToques, 3000); }
+}
+$('ouvir').onclick = async () => {
+  $('ouvir').disabled = true;
+  avisarToque('');
+  try { await mandar('/api/ouvir', {id: marcado()}); }
+  catch (erro) { avisarToque('Sem contato com a campainha. Tente de novo.', 'erro'); }
+  setTimeout(() => { $('ouvir').disabled = false; }, 3500);  // espera o toque acabar
+};
+$('usar').onclick = async () => {
+  const id = marcado();
+  try { await mandar('/api/toque', {id}); emUso = id; avisarToque('Toque salvo.', 'ok'); }
+  catch (erro) { avisarToque('Não consegui salvar. Tente de novo.', 'erro'); }
+  mudouToque();
 };
 $('form').onsubmit = async ev => {
   ev.preventDefault();
@@ -161,6 +209,7 @@ $('form').onsubmit = async ev => {
   catch (erro) { travar(false); avisar(erro.message || 'Sem contato com a campainha.', 'erro'); }
 };
 atualizar();
+carregarToques();
 procurar();
 </script>
 </body>

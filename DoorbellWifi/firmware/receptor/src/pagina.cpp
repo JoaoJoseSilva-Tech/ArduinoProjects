@@ -3,13 +3,14 @@
 #include <WiFi.h>
 #include "pagina_html.h"
 #include "rede.h"
+#include "toque_escolhido.h"
 
 namespace {
 
 constexpr char USUARIO[] = "campainha";
 
 WebServer servidor(80);
-bool pediuToque = false;
+const Toque *pedido = nullptr;  // toque que alguém quer ouvir
 bool pediuRede = false;
 uint32_t pediuRedeEm = 0;
 String nomePedido, senhaPedida;
@@ -117,9 +118,36 @@ void receberRede() {
   responderJson("{}");
 }
 
+void enviarToques() {
+  if (!autorizado()) return;
+  String s = "{\"escolhido\":" + json(toqueEscolhido().id) + ",\"toques\":[";
+  for (const Toque &toque : TOQUES) {
+    if (&toque != TOQUES) s += ',';
+    s += "{\"id\":" + json(toque.id) + ",\"nome\":" + json(toque.nome) + "}";
+  }
+  responderJson(s + "]}");
+}
+
+// Lê qual toque veio no pedido. Se não existir, responde com erro e devolve nullptr.
+const Toque *toqueDoPedido() {
+  if (!comandoValido()) return nullptr;
+  const Toque *toque = toqueProcurar(servidor.arg("id").c_str());
+  if (!toque) servidor.send(400, "text/plain; charset=utf-8", "Escolha um toque.");
+  return toque;
+}
+
+// Só toca, sem mudar a escolha. Quem toca é o main.cpp, depois que a resposta já saiu.
+void receberOuvir() {
+  const Toque *toque = toqueDoPedido();
+  if (!toque) return;
+  pedido = toque;
+  responderJson("{}");
+}
+
 void receberToque() {
-  if (!comandoValido()) return;
-  pediuToque = true;
+  const Toque *toque = toqueDoPedido();
+  if (!toque) return;
+  toqueSalvar(*toque);
   responderJson("{}");
 }
 
@@ -142,6 +170,8 @@ void paginaIniciar() {
   servidor.on("/api/estado", HTTP_GET, enviarEstado);
   servidor.on("/api/redes", HTTP_GET, enviarRedes);
   servidor.on("/api/rede", HTTP_POST, receberRede);
+  servidor.on("/api/toques", HTTP_GET, enviarToques);
+  servidor.on("/api/ouvir", HTTP_POST, receberOuvir);
   servidor.on("/api/toque", HTTP_POST, receberToque);
   servidor.onNotFound(outroEndereco);
   servidor.begin();
@@ -156,8 +186,8 @@ void paginaAtualizar() {
   }
 }
 
-bool paginaPediuToque() {
-  const bool pediu = pediuToque;
-  pediuToque = false;
-  return pediu;
+const Toque *paginaPediuToque() {
+  const Toque *toque = pedido;
+  pedido = nullptr;
+  return toque;
 }

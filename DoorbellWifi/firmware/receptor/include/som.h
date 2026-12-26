@@ -31,12 +31,11 @@ inline void tocarNota(const Timbre &timbre, const Nota &nota, float volume) {
 }
 
 // Toca do começo ao fim e só então volta. O botão de volume vale durante o toque.
-// limite (0 a 1) abaixa o máximo, por exemplo para não exigir demais da USB do PC.
-inline void tocar(const Toque &toque, float limite = 1.0f) {
+inline void tocar(const Toque &toque) {
   static Timbre timbre;
   timbre.montar(toque.harmonicos, toque.quantosHarmonicos);
   for (int rep = 0; rep < toque.repeticoes; rep++) {
-    for (int i = 0; i < toque.quantasNotas; i++) tocarNota(timbre, toque.notas[i], lerVolume() * limite);
+    for (int i = 0; i < toque.quantasNotas; i++) tocarNota(timbre, toque.notas[i], lerVolume());
   }
   tocarNota(timbre, {0, 200, 1}, 0);  // termina em silêncio
 }

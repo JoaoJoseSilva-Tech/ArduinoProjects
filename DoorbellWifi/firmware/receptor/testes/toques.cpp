@@ -1,6 +1,6 @@
 // Receptor (casa) — ESCOLHA DO TOQUE
 // Toca 4 toques em sequência, cada um com uma cor do anel, para escolher o que se ouve melhor.
-//   1 azul: dim-dom cheio | 2 verde: bipes | 3 amarelo: dois tons | 4 roxo: telefone
+//   azul: dim-dom | verde: bipes | amarelo: dois tons | roxo: telefone
 //
 // Usar com a fonte de 5 V/2 A. Pela USB do PC, só com o botão no mudo.
 // TRAVA: ao ligar, fica em silêncio com um ponto branco girando, até o botão passar pelo mudo.

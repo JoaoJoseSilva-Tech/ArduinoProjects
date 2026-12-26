@@ -3,11 +3,11 @@
 Registro da montagem de bancada iniciada em 26/12/2026. O desenho furo a furo está em
 [`../hardware/protoboard-campainha.html`](../hardware/protoboard-campainha.html) (abrir no navegador).
 
-> **Situação:** peças soldadas e encaixadas, conferidas por foto. Faltam os 11 fios, a conferência deles e o teste pelo USB.
+> **Situação:** tudo montado, 11 fios conferidos por foto e continuidade testada pelo Joao em 26/12/2026. Falta gravar e testar pelo USB.
 
-<img src="../hardware/img/receptor-pecas-foto.jpg" alt="Peças do receptor encaixadas na protoboard de 830 pontos" width="420">
+<img src="../hardware/img/receptor-montado-foto.jpg" alt="Receptor montado na protoboard de 830 pontos" width="420">
 
-*Só as peças encaixadas, ainda sem os 11 fios de ligação.*
+*Montagem completa. Os dois fios brancos são os do potenciômetro (D32 e D34).*
 
 ## O que usar
 
@@ -43,7 +43,7 @@ Os números impressos ficam um pouco desalinhados dos furos: conte as linhas a p
 | ESP32 | colunas **a** e **i**, linhas 1–15, USB-C para cima; **VIN em i1** |
 | MAX98357A | coluna f, linhas 20–26: VIN, GND, SD, GAIN, DIN, BCLK, LRC |
 | Alto-falante | no borne: + do lado do VIN, − do lado do LRC |
-| 330 Ω (medido: 328 Ω) | h30 a h34 |
+| 330 Ω (medido: 328 Ω) | h31 a h34 |
 | Anel | DI em j34, 5V no trilho +, GND no trilho − |
 | 470 µF | entre os trilhos + e − da direita, perto da linha 36; **faixa clara no −** |
 | Potenciômetro | pernas em **f41, f43 e f45** |
@@ -63,7 +63,7 @@ Só os trilhos da **direita** são usados: + é o de dentro (vermelho), − é o
 | 5 | j9 (D33) | j24 | DIN (som) |
 | 6 | j7 (D26) | j25 | BCLK (som) |
 | 7 | j8 (D25) | j26 | LRC (som) |
-| 8 | j6 (D27) | j30 | dados do anel, pelo resistor |
+| 8 | j6 (D27) | j31 | dados do anel, pelo resistor |
 | 9 | j10 (D32) | j41 | 3,3 V do potenciômetro |
 | 10 | j12 (D34) | j43 | leitura do volume (perna do meio) |
 | 11 | trilho − | j45 | GND do potenciômetro |

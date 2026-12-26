@@ -85,7 +85,7 @@ th{font-weight:600}
 <li><b>Alimentação:</b> j1 (VIN) → trilho + direito; j2 (GND) → trilho − direito. Se a faixa colorida do trilho tiver uma falha no meio da placa, faça uma ponte no + e outra no −, porque o anel e o potenciômetro ficam na metade de baixo.</li>
 <li><b>MAX98357A</b> com os 7 pinos na coluna f, linhas 20–26, nomes para cima e a plaquinha sobre o lado esquerdo. De cima para baixo: VIN, GND, SD, GAIN, DIN, BCLK, LRC. <b>Confira os nomes na sua placa</b>; se a ordem for outra, siga o nome.</li>
 <li><b>Fios do amplificador:</b> trilho + → j20 (VIN); trilho − → j21 (GND); j9 (D33) → j24 (DIN); j7 (D26) → j25 (BCLK); j8 (D25) → j26 (LRC). SD e GAIN ficam soltos. Alto-falante no borne do módulo: terminal + no + do borne (lado do VIN), terminal − no − (lado do LRC).</li>
-<li><b>Anel WS2812:</b> j6 (D27) → j30; resistor 330 Ω de h30 a h34; fio de entrada de dados do anel (contato DI, nunca DO) em j34; fio 5V no trilho +; fio GND no trilho −. No verso deste anel (WCMCU-2812B-12) os contatos vêm nesta ordem: DO, GND, 5V, DI; o DO fica sem fio.</li>
+<li><b>Anel WS2812:</b> j6 (D27) → j31; resistor 330 Ω de h31 a h34; fio de entrada de dados do anel (contato DI, nunca DO) em j34; fio 5V no trilho +; fio GND no trilho −. No verso deste anel (WCMCU-2812B-12) os contatos vêm nesta ordem: DO, GND, 5V, DI; o DO fica sem fio.</li>
 <li><b>Capacitor 470 µF</b> entre os trilhos + e − da direita, perto da linha 36: perna longa no +, faixa clara no −.</li>
 <li><b>Potenciômetro 10k</b> com as pernas em f41, f43 e f45. Fios: j10 (D32) → j41; j12 (D34) → j43 (perna do meio); trilho − → j45. O D32 fica sempre em 3,3 V pelo programa e alimenta o potenciômetro. Se o volume girar ao contrário, troque os fios de j41 e j45.</li>
 </ol>
@@ -177,8 +177,8 @@ board("b2",46,[
  {t:"ext",x:2,r:23,w:84,label:"alto-falante",fill:"#333"},
  {t:"w",a:["R+",20],b:["j",20],k:"pwr"},{t:"w",a:["R-",21],b:["j",21],k:"gnd"},
  {t:"w",a:["j",9],b:["j",24],k:"dat",bend:-22},{t:"w",a:["j",7],b:["j",25],k:"dat",bend:-44},{t:"w",a:["j",8],b:["j",26],k:"dat",bend:-66},
- {t:"w",a:["j",6],b:["j",30],k:"sig",bend:26},
- {t:"r",a:["h",30],b:["h",34],label:"330Ω",lx:"f"},
+ {t:"w",a:["j",6],b:["j",31],k:"sig",bend:26},
+ {t:"r",a:["h",31],b:["h",34],label:"330Ω",lx:"f"},
  {t:"ext",x:x("R-")+44,r:34,w:86,h:28,label:"anel WS2812",fill:"#2a2a2a",wires:[["j",34,"sig",1],["R+",33,"pwr",1],["R-",35,"gnd",1]]},
  {t:"cap",a:["R+",36],b:["R-",36],label:"470µF"},
  {t:"mod",c1:"f",c2:"f",r1:41,r2:45,label:"",fill:"#3d6b8f",pins:[["f",41,""],["f",43,""],["f",45,""]]},

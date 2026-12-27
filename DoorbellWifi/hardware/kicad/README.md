@@ -1,13 +1,15 @@
 # Placas impressas da campainha (KiCad)
 
-Rascunho 0.1, de 27/12/2026: só os **esquemas**. Ainda não há desenho de placa nem Gerber. **Não encomendar.**
+Rascunho 0.1, de 27/12/2026: **esquemas** e **estudo de posicionamento** das peças. Ainda não há trilhas nem Gerber. **Não encomendar.**
 
 | Placa | Abrir no KiCad | Ver sem o KiCad |
 |---|---|---|
 | Emissor (portão) | `emissor/emissor.kicad_pro` | [`emissor.pdf`](emissor/emissor.pdf) |
 | Receptor (casa) | `receptor/receptor.kicad_pro` | [`receptor.pdf`](receptor/receptor.pdf) |
 
-`campainha.kicad_sym` traz os símbolos dos módulos e conectores, usados pelos dois projetos.
+[`posicionamento.pdf`](posicionamento.pdf): página 1, onde cada peça fica; página 2, molde em tamanho real para imprimir em 100%.
+
+`campainha.pretty` traz os encaixes (footprints) dos módulos e `campainha.kicad_sym` traz os símbolos dos módulos e conectores, usados pelos dois projetos.
 
 ## O que é provisório
 
@@ -22,16 +24,40 @@ O resto repete as ligações da protoboard testada em 26/12/2026.
 - **Botão, LED e buzzer do emissor ficam na caixa** (João, 27/12/2026), ligados à placa por fios nos conectores J1, J2 e J3.
   A posição da placa dentro da caixa fica livre.
 
+## Posicionamento
+
+| Placa | Tamanho | Observação |
+|---|---|---|
+| Emissor | 62 x 27 mm | Sem furos de parafuso: ficaria em trilhos na caixa. Bateria fora da placa |
+| Receptor | 51,6 x 49 mm | O ESP32 passa 6,4 mm da borda, com a antena para fora. 4 furos M2,5 |
+
+- O que economiza espaço: os ESP32 vão em soquetes e os resistores ficam deitados embaixo deles.
+- Os capacitores ficam perto da alimentação e as antenas ficam sem cobre embaixo.
+- Os conectores são só furos de 2,54 mm: aceitam barra de pinos ou fio soldado.
+
+**Medidas usadas**
+
+| Peça | Medida | De onde veio |
+|---|---|---|
+| ESP32 DevKit | 30 x 55 mm, 2 x 15 pinos, fileiras a 25,4 mm | João mediu (5,5 x 3 cm e 2,5 cm); 25,4 confirmado na protoboard |
+| ESP32-C3 SuperMini | 18 x 22,52 mm, fileiras a 15,24 mm | Contorno publicado; fileiras confirmadas na protoboard |
+| MAX98357A | 19,4 x 17,8 mm | Estimada por foto |
+| Capacitor 470 µF | 12,5 mm de diâmetro, pernas a 5 mm | Estimada por foto |
+| TP5000 | 28 x 17 mm | **Reserva, sem medida.** A posição dos furos também é provisória |
+
+A distância do primeiro pino até a ponta de cada módulo também é estimada: conferir com o molde.
+
 ## Conferência
 
 - A lista de ligações exportada dos dois esquemas foi comparada com `docs/emissor-montagem.md`, `docs/receptor-montagem.md`
   e os `placa_*.h`: igual em todas as ligações testadas.
 - Feito com o KiCad 7. Versões mais novas abrem e pedem para converter ao salvar.
+- Na placa, a verificação de regras (DRC) não achou peças sobrepostas. Acusa as ligações ainda sem trilha e textos por cima de contornos.
 - **Falta:** rodar a verificação elétrica (ERC) do KiCad: Inspecionar > Verificador de regras elétricas.
 
 ## Próximos passos
 
 1. Testar bateria, TP5000 e deep sleep; decidir amplificador e alto-falante.
-2. Medir os módulos e conectores e escolher o encaixe (footprint) de cada peça.
-3. Desenhar as placas, imprimir em papel no tamanho real e encaixar as peças.
+2. Imprimir o molde em tamanho real, apoiar as peças e corrigir as medidas.
+3. Desenhar as trilhas.
 4. Exportar Gerber + furação em .zip e pedir preço.

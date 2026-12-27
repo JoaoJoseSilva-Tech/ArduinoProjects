@@ -1,0 +1,17 @@
+{
+  "meta": {
+    "filename": "receptor.kicad_pro",
+    "version": 1
+  },
+  "schematic": {
+    "legacy_lib_dir": "",
+    "legacy_lib_list": []
+  },
+  "sheets": [
+    [
+      "82833787-abaa-5893-b1c5-7d969450c12d",
+      ""
+    ]
+  ],
+  "text_variables": {}
+}

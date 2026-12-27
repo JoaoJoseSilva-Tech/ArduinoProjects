@@ -1,0 +1,17 @@
+{
+  "meta": {
+    "filename": "emissor.kicad_pro",
+    "version": 1
+  },
+  "schematic": {
+    "legacy_lib_dir": "",
+    "legacy_lib_list": []
+  },
+  "sheets": [
+    [
+      "587f8f8d-74cd-5e4d-afbc-07a499b687e3",
+      ""
+    ]
+  ],
+  "text_variables": {}
+}

@@ -107,6 +107,24 @@ religando. Depois disso, o emissor passou a repetir em 0,5 s quando o receptor n
 
 A tentativa de baixar a potência do rádio do emissor (8,5 dBm) não mudou nada, então ficou na máxima.
 
+## Falha de 26/12 à noite, sem causa confirmada
+
+Entre umas 19:45 e 20:15, o receptor ficou ligado, no Wi-Fi e respondendo a ping, mas **não recebia conexões**: nem a página no PC, nem o toque do emissor.
+Na manhã de 27/12, com as duas placas religadas, tudo voltou a funcionar, com os 3 toques.
+
+**O que foi visto**
+- O programa não travou: o `loop()` seguiu normal, com memória livre e poucas conexões abertas.
+- As conexões novas nem chegavam à placa. Depois de cada RESET, a primeira passava, e segundos depois paravam.
+- A versão anterior (9255bfb) falhou igual, então os 3 toques não foram a causa.
+- Reiniciar só o receptor não resolveu. Isso aponta mais para o roteador do que para o programa, mas **não há prova**: não se sabe se o
+  roteador reiniciou durante a noite, e o receptor estava na USB do PC, não no carregador.
+
+**O receptor se recupera sozinho?** Neste caso, não. Ele reconecta quando o Wi-Fi cai, e a vigia (`src/vigia.cpp`) reinicia a placa se o
+programa travar. Aqui nenhuma das duas coisas aconteceu.
+
+**Se acontecer de novo:** antes de religar tudo, desligar **só o roteador** por 10 segundos e testar. Depois, só o receptor. Assim se descobre qual dos dois resolve.
+Para ver as conexões da placa, gravar com `-e diagnostico` e abrir o Monitor Serial.
+
 ## O que ainda falta
 
 - **Dormir entre os toques** (deep sleep), junto com a montagem da bateria. Renovar o endereço deixa o rádio ligado mais uns 3 s por toque:

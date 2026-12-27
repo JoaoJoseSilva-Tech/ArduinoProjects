@@ -24,6 +24,7 @@
 | `include/pagina_html.h` | A página em si: textos, aparência e botões |
 | `include/toques.h` | A lista de toques: notas, duração e cor do anel |
 | `src/toque_escolhido.cpp` | Guarda na flash qual toque a campainha usa |
+| `src/vigia.cpp` | Se o programa travar por 20 s, mostra onde parou e reinicia a placa |
 | `src/tocador.cpp` | Repete o toque 3 vezes, numa tarefa separada |
 | `include/som.h`, `timbre.h` | Geram o som e limitam a potência no falante |
 | `include/placa_receptor.h` | Pinos e leitura do botão de volume |

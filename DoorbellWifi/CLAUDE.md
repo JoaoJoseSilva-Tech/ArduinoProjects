@@ -61,6 +61,9 @@ py -m platformio run -d firmware/receptor               # idem para o receptor
 - **Sempre `esp_wifi_set_bandwidth(WIFI_IF_STA, WIFI_BW20)` antes do `WiFi.begin()`**: no padrão (40 MHz), ping de uns 300 ms; em 20 MHz, uns 8 ms (`-e teste_rede` no receptor).
 - **DHCP leva mais de 3 s** neste core: o emissor reaproveita o último IP e renova depois do toque (`-e teste_wifi` no emissor).
 
+- **Falha sem causa confirmada (26/12, à noite):** receptor no Wi-Fi e com ping, mas sem receber conexões TCP; voltou no dia seguinte, com tudo religado. Ler
+  `docs/pareamento-e-toque.md` antes de investigar. Ambiente `-e diagnostico` lista as conexões na serial.
+
 ## Próximos passos
 - **Antes de instalar em casa:** apagar `SENHA_PROPRIA_TESTE` do `firmware/receptor/platformio.ini` (senha fixa só para a bancada).
 1. Testar o falante numa caixa, para aumentar o volume (`docs/receptor-montagem.md`, item 6).

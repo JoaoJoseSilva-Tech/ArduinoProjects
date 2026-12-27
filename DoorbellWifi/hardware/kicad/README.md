@@ -9,6 +9,9 @@ Rascunho 0.1, de 27/12/2026: **esquemas** e **estudo de posicionamento** das pe�
 
 [`posicionamento.pdf`](posicionamento.pdf): página 1, onde cada peça fica; página 2, molde em tamanho real para imprimir em 100%.
 
+[`conjunto.pdf`](conjunto.pdf): caixa inteira, com bateria e peças de fora, em proporção. Espaço interno estimado: emissor com a
+bateria ao lado 99 x 57 x 30 mm, com a bateria embaixo 99 x 33 x 52 mm; receptor 138 x 83 x 36 mm.
+
 `campainha.pretty` traz os encaixes (footprints) dos módulos e `campainha.kicad_sym` traz os símbolos dos módulos e conectores, usados pelos dois projetos.
 
 ## O que é provisório

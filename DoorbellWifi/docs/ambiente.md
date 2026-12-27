@@ -24,7 +24,7 @@ cd "$HOME\Documents\Claude"
 git clone https://github.com/JoaoJoseSilva-Tech/ArduinoProjects.git
 ```
 
-O repositório é privado: na primeira vez o Git abre o login do GitHub (conta JoaoJoseSilva-Tech) pelo
+O repositório é público: clonar não pede login. No primeiro `git push`, o Git abre o login do GitHub (conta JoaoJoseSilva-Tech) pelo
 Git Credential Manager.
 
 ## 3. Dados do Wi-Fi
@@ -86,7 +86,7 @@ experimentos pequenos. Se ele estiver aberto, feche o Monitor Serial antes de gr
 
 | Serviço | Para quê | Onde fica |
 |---|---|---|
-| GitHub | Código | `JoaoJoseSilva-Tech/ArduinoProjects` (privado) |
+| GitHub | Código | `JoaoJoseSilva-Tech/ArduinoProjects` (público) |
 | Cirkit Designer | Esquemas e protoboard | Conta do João; links em [`../hardware/README.md`](../hardware/README.md) |
 | Google Drive | Orçamento | Planilha linkada em [`../hardware/README.md`](../hardware/README.md) |
 | HiveMQ Cloud | Broker MQTT de reserva (plano grátis) | Criar o cluster quando o firmware do emissor estiver pronto; credenciais nunca no Git |

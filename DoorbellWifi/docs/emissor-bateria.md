@@ -21,7 +21,11 @@ A primeira medida deu 0 V na saída porque não chegava energia (0,056 V na entr
 
 - A etiqueta precisa dizer **LiFePO4** ou **IFR**, e **3,2 V**. Se disser 3,6 V, 3,7 V, ICR, INR ou NCR, **parar**: é outro tipo de bateria.
 - Capa plástica inteira, sem amassado, ferrugem ou vazamento.
-- Medir a bateria sozinha, com a ponta vermelha no polo **+** (o do ressalto) e a preta no **-**:
+- Medir a bateria sozinha, com a ponta vermelha no polo **+** e a preta no **-**.
+  **Os dois lados são planos e se confundem.** O **+** fica no lado do sulco (o anel afundado em volta do metal). Confirme pelo multímetro: com o
+  vermelho no +, o número sai sem o sinal de menos. Marque o + na capa com caneta.
+
+Tensão medida:
 
 | Tensão | O que fazer |
 |---|---|
@@ -37,7 +41,7 @@ A primeira medida deu 0 V na saída porque não chegava energia (0,056 V na entr
 Com a fonte **fora da tomada** e o suporte **sem bateria**:
 
 1. Pôr a bateria no suporte, com os fios soltos e afastados, e medir nos fios. Com a ponta vermelha no fio vermelho, o valor deve ser **positivo**.
-   Se aparecer o sinal de menos, a bateria está ao contrário ou os fios estão trocados. Resolver antes de seguir.
+   Conferir também se a mola encosta firme nos dois polos planos. Se aparecer o sinal de menos, a bateria está ao contrário ou os fios estão trocados. Resolver antes de seguir.
 2. **Tirar a bateria.** Soldar o fio **+** no **B+** e o fio **-** no **B-**.
 3. Conferir com o multímetro em continuidade: B+ e B- não podem apitar sem parar entre si. Um apito curto pode ser só o capacitor.
 4. Mandar foto da ligação e **esperar a conferência**.

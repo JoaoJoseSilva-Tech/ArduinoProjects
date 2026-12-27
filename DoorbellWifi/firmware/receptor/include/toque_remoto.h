@@ -7,6 +7,7 @@ void toqueRemotoAtualizar();  // chamar sempre no loop()
 bool toqueRemotoChegou();     // tocaram? Responde "sim" uma vez por toque
 
 bool emissorPareado();
+uint32_t toquesPelaReserva(); // quantos toques não vieram pelo broker, desde a primeira vez: sinal de falha na rede
 int emissorBateriaMv();       // do último toque; 0 se ainda não tocaram desde que a placa ligou
 long emissorSegundos();       // há quantos segundos foi o último toque; -1 se nenhum
 

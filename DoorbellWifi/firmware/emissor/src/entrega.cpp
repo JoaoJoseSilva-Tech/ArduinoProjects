@@ -1,5 +1,6 @@
 #include "entrega.h"
 #include <ESPmDNS.h>
+#include <NetworkUdp.h>
 #include <PubSubClient.h>
 #include <WiFi.h>
 #include <esp_wifi.h>
@@ -13,6 +14,8 @@ constexpr uint32_t ATALHO_RECEPTOR_MS = 5000;  // conectou pelo atalho, mas o re
 constexpr uint32_t NOVA_TENTATIVA_MS = 9000;   // só o DHCP leva de 3 a 5 s
 constexpr uint32_t ESPERAR_RESPOSTA_MS = 1200;
 constexpr uint32_t ABRIR_CONEXAO_MS = 500;     // o normal é uns 20 ms; se um pacote se perder, é mais rápido começar outra
+constexpr uint32_t ESPERAR_RESERVA_MS = 300;   // tempo de cada rodada pelo caminho reserva
+constexpr uint32_t REPETIR_RESERVA_MS = 100;
 constexpr int TENTATIVAS_ANTES_DO_NOME = 3;    // procurar o receptor pelo nome leva até 1 s: só se o IP falhar várias vezes
 
 NetworkClient conexao;
@@ -113,12 +116,43 @@ bool mandarToque(const char *mensagem) {
   return confirmado;
 }
 
+// Caminho reserva: a mesma mensagem assinada em pacotes avulsos (UDP), que não dependem de abrir uma conexão.
+// Vai para o endereço do receptor e também para todos da rede: se um dos jeitos não passar, o outro pode passar.
+bool tentarReserva(IPAddress &ip, const char *mensagem) {
+  NetworkUDP udp;
+  if (!udp.begin(PORTA_RESERVA)) return false;
+  const uint32_t desde = millis();
+  uint32_t enviadoEm = desde - REPETIR_RESERVA_MS;
+  while (!confirmado && millis() - desde < ESPERAR_RESERVA_MS) {
+    if (millis() - enviadoEm >= REPETIR_RESERVA_MS) {
+      enviadoEm = millis();
+      for (const IPAddress &destino : {ip, WiFi.broadcastIP()}) {
+        if (!udp.beginPacket(destino, PORTA_RESERVA)) continue;
+        udp.print(mensagem);
+        udp.endPacket();
+      }
+    }
+    if (udp.parsePacket() > 0) {
+      uint8_t resposta[TAM_TEXTO];
+      const IPAddress quem = udp.remoteIP();
+      const int tamanho = udp.read(resposta, sizeof(resposta));
+      udp.clear();
+      if (tamanho > 0) aoReceber(nullptr, resposta, tamanho);
+      if (confirmado) ip = quem;  // o receptor pode ter mudado de endereço
+    }
+    delay(2);
+  }
+  udp.stop();
+  if (confirmado) Serial.printf("[entrega] %lu ms: passou pelo caminho reserva\n", (unsigned long)gasto());
+  return confirmado;
+}
+
 // Insiste com o receptor até ele confirmar ou o tempo acabar. Se confirmar, guarda o endereço dele.
 bool falarAteConfirmar(DadosPar &par, const char *mensagem, uint32_t tempo) {
   const uint32_t desde = millis(), tempoWifi = gasto();
   IPAddress ip = lerIp(par.ip);
   for (int tentativa = 1; millis() - desde < tempo && !acabouTempo(); tentativa++) {
-    if (falarCom(ip) && mandarToque(mensagem)) {
+    if ((falarCom(ip) && mandarToque(mensagem)) || tentarReserva(ip, mensagem)) {
       guardarIp(par.ip, ip);
       Serial.printf("[entrega] entregue: Wi-Fi em %lu ms, total %lu ms\n", (unsigned long)tempoWifi, (unsigned long)gasto());
       return true;

@@ -145,7 +145,8 @@ function haQuantoTempo(s) {
 function mostrarBotao(e) {
   $('botao').textContent = !e.pareado ? 'Nenhum botão pareado ainda.'
     : 'Pareado. ' + (e.tocou_ha < 0 ? 'Nenhum toque desde que a campainha ligou.'
-      : 'Último toque ' + haQuantoTempo(e.tocou_ha) + ', bateria em ' + (e.bateria / 1000).toFixed(2).replace('.', ',') + ' V.');
+      : 'Último toque ' + haQuantoTempo(e.tocou_ha) + ', bateria em ' + (e.bateria / 1000).toFixed(2).replace('.', ',') + ' V.')
+      + (e.reservas ? ' Toques que precisaram do caminho reserva até hoje: ' + e.reservas + '.' : '');
   const aberto = ['procurando', 'achado', 'enviando'].includes(e.parear);
   if (aberto) pareandoAqui = true;
   const frases = {

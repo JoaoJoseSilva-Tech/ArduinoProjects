@@ -77,6 +77,7 @@ void enviarEstado() {
   static const char *PAREAMENTO[] = {"fechado", "procurando", "achado", "enviando", "deu_certo", "falhou"};
   s += ",\"pareado\":" + String(emissorPareado() ? "true" : "false");
   s += ",\"bateria\":" + String(emissorBateriaMv()) + ",\"tocou_ha\":" + String(emissorSegundos());
+  s += ",\"reservas\":" + String(toquesPelaReserva());
   s += ",\"parear\":\"" + String(PAREAMENTO[(int)pareamentoEstado()]) + "\",\"restante\":" + String(pareamentoRestante());
   s += ",\"parear_motivo\":" + json(pareamentoMotivo()) + "}";
   responderJson(s);  // a senha salva nunca sai daqui

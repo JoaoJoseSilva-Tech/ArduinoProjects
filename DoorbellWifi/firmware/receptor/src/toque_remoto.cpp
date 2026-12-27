@@ -1,6 +1,8 @@
 #include "toque_remoto.h"
+#include <NetworkUdp.h>
 #include <PicoMQTT.h>
 #include <Preferences.h>
+#include <WiFi.h>
 #include "campainha_config.h"
 #include "mensagens.h"
 
@@ -8,6 +10,8 @@ namespace {
 
 Preferences flash;
 PicoMQTT::Server broker(MQTT_PORTA_LOCAL);
+NetworkUDP reserva;      // o mesmo toque em pacotes avulsos, quando o emissor não consegue falar com o broker
+uint32_t reservas = 0;   // quantos toques só chegaram por ela; fica na flash
 
 uint8_t chaveAtual[TAM_CHAVE], chaveNova[TAM_CHAVE];
 bool temAtual = false, temNova = false, novaFuncionou = false;
@@ -21,7 +25,8 @@ bool jaTocou = false;
 bool responder = false;
 uint32_t responderSeq = 0;
 
-void aoReceber(char *, char *mensagem) {
+// Confere o toque, venha de onde vier, e marca a confirmação a mandar.
+void conferir(const char *mensagem, bool pelaReserva) {
   Recebido r;
   if (!lerToque(mensagem, r)) return;
 
@@ -52,7 +57,35 @@ void aoReceber(char *, char *mensagem) {
   chegouEm = millis();
   jaTocou = true;
   chegou = true;
-  Serial.printf("[toque] recebido: número %lu, bateria %d mV\n", (unsigned long)r.seq, r.bateriaMv);
+  if (pelaReserva) flash.putUInt("reservas", ++reservas);
+  Serial.printf("[toque] recebido%s: número %lu, bateria %d mV\n", pelaReserva ? " pelo CAMINHO RESERVA" : "", (unsigned long)r.seq,
+                r.bateriaMv);
+}
+
+void aoReceber(char *, char *mensagem) { conferir(mensagem, false); }
+
+void mandarReserva(IPAddress destino, uint16_t porta, const char *texto) {
+  if (!reserva.beginPacket(destino, porta)) return;
+  reserva.print(texto);
+  reserva.endPacket();
+}
+
+void lerReserva() {
+  if (reserva.parsePacket() <= 0) return;
+  char mensagem[TAM_TEXTO + 1];
+  const IPAddress quem = reserva.remoteIP();
+  const uint16_t porta = reserva.remotePort();
+  const int tamanho = reserva.read(mensagem, sizeof(mensagem) - 1);
+  reserva.clear();
+  if (tamanho <= 0) return;
+  mensagem[tamanho] = '\0';
+  conferir(mensagem, true);
+  if (!responder) return;  // não é um toque do nosso emissor: fica sem resposta
+  responder = false;
+  char texto[TAM_TEXTO];
+  if (!escreverEntregue(chaveAtual, responderSeq, texto)) return;
+  mandarReserva(quem, porta, texto);
+  mandarReserva(WiFi.broadcastIP(), porta, texto);
 }
 
 }  // namespace
@@ -61,17 +94,27 @@ void toqueRemotoIniciar() {
   flash.begin("par", false);
   temAtual = flash.getBytes("chave", chaveAtual, TAM_CHAVE) == TAM_CHAVE;
   ultimoSeq = flash.getUInt("seq", 0);
+  reservas = flash.getUInt("reservas", 0);
+  if (!reserva.begin(PORTA_RESERVA)) Serial.println("[toque] ERRO ao abrir o caminho reserva");
+#ifdef SIMULAR_FALHA
+  Serial.println("[toque] TESTE: broker desligado de propósito; o toque só chega pela reserva");
+#else
   broker.subscribe(TOPICO_TOQUE, aoReceber);
   broker.begin();
-  Serial.printf("[toque] broker ligado; emissor %s\n", temAtual ? "pareado" : "ainda não pareado");
+#endif
+  Serial.printf("[toque] pronto; emissor %s\n", temAtual ? "pareado" : "ainda não pareado");
 }
 
 void toqueRemotoAtualizar() {
+#ifndef SIMULAR_FALHA
   broker.loop();
-  if (!responder) return;
-  responder = false;
-  char texto[TAM_TEXTO];
-  if (escreverEntregue(chaveAtual, responderSeq, texto)) broker.publish(TOPICO_ENTREGUE, (const char *)texto);
+  if (responder) {
+    responder = false;
+    char texto[TAM_TEXTO];
+    if (escreverEntregue(chaveAtual, responderSeq, texto)) broker.publish(TOPICO_ENTREGUE, (const char *)texto);
+  }
+#endif
+  lerReserva();
 }
 
 bool toqueRemotoChegou() {
@@ -81,6 +124,7 @@ bool toqueRemotoChegou() {
 }
 
 bool emissorPareado() { return temAtual; }
+uint32_t toquesPelaReserva() { return reservas; }
 int emissorBateriaMv() { return bateriaMv; }
 long emissorSegundos() { return jaTocou ? (long)((millis() - chegouEm) / 1000) : -1; }
 

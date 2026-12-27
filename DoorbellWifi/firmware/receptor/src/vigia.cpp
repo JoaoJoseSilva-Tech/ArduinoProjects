@@ -31,7 +31,7 @@ esp_err_t listarConexoes(void *) {
 void tarefa(void *) {
   for (;;) {
     delay(1000);
-    // Nesta ordem: se o loop() avisar entre as duas leituras, a conta dá zero, e não um número negativo (que vira gigante e reiniciaria a placa).
+    // Nesta ordem: se o loop() avisar entre as duas leituras, a conta dá um tempo pequeno, e não um número negativo (que vira gigante e reiniciaria a placa).
     const uint32_t desde = mudouEm;
     const uint32_t parado = millis() - desde;
 #ifdef VIGIA_DETALHADO

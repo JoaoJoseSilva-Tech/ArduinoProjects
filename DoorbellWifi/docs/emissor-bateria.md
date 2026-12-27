@@ -1,7 +1,7 @@
 # Bateria do emissor: conferir e dar a primeira carga
 
-> **Situação (27/12/2026):** carregador TP5000 conferido sem bateria. **Primeira carga ainda não feita.** Faltam conferir a etiqueta da bateria, o
-> suporte e o conector USB-C de painel. O emissor **não** entra nesta etapa: aqui são só o carregador, o suporte e a bateria.
+> **Situação (27/12/2026):** carregador TP5000 conferido sem bateria. bateria e suporte também conferidos. **Primeira carga ainda não feita.** O conector
+> USB-C de painel fica para depois: a primeira carga usa o USB-C do próprio módulo. O emissor **não** entra nesta etapa: aqui são só o carregador, o suporte e a bateria.
 
 ## O carregador, conferido em 27/12/2026
 
@@ -17,12 +17,22 @@ Módulo TP5000 com USB-C, 30 x 15 mm, "3.6V/4.2V" no verso.
 
 A primeira medida deu 0 V na saída porque não chegava energia (0,056 V na entrada). Com a fonte de 5 V do kit, funcionou. **Usar sempre essa fonte.**
 
+## A bateria e o suporte, conferidos em 27/12/2026
+
+| O que | Resultado |
+|---|---|
+| Etiqueta | BATRI LiFePO4, 3,2 V, 1500 mAh, 4,8 Wh |
+| Polo + | Lado do **anel branco**. O lado todo liso é o - |
+| Bateria sozinha | 3,333 V |
+| Suporte | Fio vermelho no contato redondo (+), fio preto na mola (-), 14 cm cada |
+| Nos fios, com a bateria no suporte | 3,339 V, polaridade certa |
+
 ## Antes de ligar: a bateria
 
 - A etiqueta precisa dizer **LiFePO4** ou **IFR**, e **3,2 V**. Se disser 3,6 V, 3,7 V, ICR, INR ou NCR, **parar**: é outro tipo de bateria.
 - Capa plástica inteira, sem amassado, ferrugem ou vazamento.
 - Medir a bateria sozinha, com a ponta vermelha no polo **+** e a preta no **-**.
-  **Os dois lados são planos e se confundem.** O **+** fica no lado do sulco (o anel afundado em volta do metal). Confirme pelo multímetro: com o
+  **Os dois lados são planos e se confundem.** O **+** fica no lado do anel branco, junto do sulco da capa. Confirme pelo multímetro: com o
   vermelho no +, o número sai sem o sinal de menos. Marque o + na capa com caneta.
 
 Tensão medida:

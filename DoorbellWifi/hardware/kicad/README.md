@@ -54,6 +54,9 @@ O resto repete as ligações da protoboard testada em 26/12/2026.
 | Alto-falante | 75 mm de diâmetro, 25 mm de profundidade | João mediu |
 | USB-C de painel | 12 x 18 mm | Estimada. Redondo, com rosca, fios vermelho e preto e plugue branco de 2 vias (foto do João, 27/12/2026) |
 
+**Medidas a confirmar:** a régua usada na foto da rosca do USB-C (27/12/2026) parece ser um escalímetro, em que nem toda face está em
+milímetros. A rosca fica em 12 mm, provisório. Confirmar TP5000, capacitor e buzzer com régua comum ou com a face 1:100 (1 divisão = 1 mm).
+
 A distância do primeiro pino até a ponta de cada módulo também é estimada: conferir com o molde.
 
 **Plugue do USB-C de painel (pendente):** o J4 tem hoje 2 furos a 2,54 mm. A ideia é trocá-lo pelo encaixe do plugue que já veio

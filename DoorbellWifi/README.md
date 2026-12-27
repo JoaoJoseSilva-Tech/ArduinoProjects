@@ -5,9 +5,9 @@ Campainha sem fio para uma casa com idosos. Um **botão no portão**, alimentado
 Usa o Wi-Fi que a casa já tem, então atravessa várias paredes (o que um rádio 433 MHz ou o ESP-NOW
 ponto a ponto não garantem).
 
-> **Situação (26/12/2026):** protótipo de bancada. **Emissor montado e testado** na protoboard pequena, pelo USB
-> (LED, buzzer, botão e divisor da bateria). Falta montar o receptor. Firmware ainda é só o
-> **sketch de teste de bancada** de cada placa; o firmware de verdade vem depois que a montagem for conferida.
+> **Situação (27/12/2026): protótipo funcionando.** Emissor e receptor montados na protoboard, pareados e testados pelo João: o botão toca a
+> campainha pelo Wi-Fi em uns 0,3 s, com a melodia repetida 3 vezes, luz no anel e página para configurar. O emissor ainda usa USB ou power bank:
+> **falta a bateria**. Uma falha de conexão em 26/12 ficou [sem causa confirmada](docs/pareamento-e-toque.md) e está em observação.
 
 ## Como funciona
 
@@ -107,6 +107,8 @@ DoorbellWifi/
 ├── firmware/
 │   ├── comum/include/         compartilhado entre as placas
 │   │   ├── campainha_config.h tópicos MQTT, portas, tempos
+│   │   ├── mensagens.h        formato das mensagens entre as placas
+│   │   ├── cifra.h            criptografia e assinatura
 │   │   └── secrets.example.h  modelo do secrets.h, só para testes de desenvolvimento — o secrets.h fica fora do Git
 │   ├── emissor/               projeto PlatformIO do ESP32-C3 (portão)
 │   └── receptor/              projeto PlatformIO do ESP32 DevKit (casa)
@@ -118,7 +120,7 @@ DoorbellWifi/
     ├── configuracao-e-pareamento.md  fluxo decidido: Wi-Fi pela página e pareamento
     ├── pareamento-e-toque.md  como as placas conversam, bloco a bloco
     ├── emissor-montagem.md    emissor passo a passo: solda, fios, testes e o porquê das peças
-    ├── receptor-montagem.md   receptor passo a passo: solda, furos, fios e testes (em andamento)
+    ├── receptor-montagem.md   receptor passo a passo: solda, furos, fios e testes
     ├── pagina-wifi.md         página de Wi-Fi do receptor: o código explicado bloco a bloco
     └── projeto-original.pdf   documento inicial do projeto
 ```
@@ -133,10 +135,14 @@ DoorbellWifi/
 
 - [x] Terminar a protoboard do receptor no Cirkit
 - [x] Montar o emissor e conferir com o sketch de teste (26/12/2026)
-- [ ] Montar o receptor e conferir com o sketch de teste
-- [ ] Página de configuração do Wi-Fi no receptor
+- [x] Montar o receptor e conferir com o sketch de teste (26/12/2026)
+- [x] Página de configuração do Wi-Fi no receptor, com escolha entre 4 toques
 - [x] Pareamento do emissor com o receptor e toque pelo Wi-Fi (0,3 s na bancada)
-- [ ] Firmware do receptor: Wi-Fi, broker PicoMQTT, toque + voz da flash, anel, volume
-- [ ] Firmware do emissor: deep sleep, Wi-Fi rápido, MQTT local + reserva na nuvem, bipes, bateria
-- [ ] Medir latência e consumo em deep sleep
+- [x] Melodia repetida 3 vezes a cada aperto
+- [ ] Descobrir ou descartar a falha de conexão de 26/12 (receptor ligado direto em observação)
+- [ ] Testar a volta da energia, com roteador e receptor religando juntos
+- [ ] Emissor na bateria, dormindo entre os toques (programa na branch `emissor-bateria`, sem teste na placa)
+- [ ] Receptor: voz gravada, alerta de bateria e de emissor sumido
+- [ ] Nuvem de reserva
+- [ ] Medir o consumo em deep sleep
 - [ ] Caixa do emissor (pronta ou impressa na Bambu A1) e gabinete do receptor

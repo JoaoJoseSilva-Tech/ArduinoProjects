@@ -1,6 +1,7 @@
 # CLAUDE.md — ArduinoProjects
 
-Repositório privado `JoaoJoseSilva-Tech/ArduinoProjects`, clonado em `Documents\Claude\ArduinoProjects`.
+Repositório **público** (decisão do João, 27/12/2026) `JoaoJoseSilva-Tech/ArduinoProjects`, clonado em `Documents\Claude\ArduinoProjects`.
+Tudo o que entra aqui qualquer pessoa pode ler: nada de senhas, endereço ou dados pessoais.
 Projetos de Arduino/ESP32 do João, um por pasta, cada um com seu próprio `CLAUDE.md`.
 
 ## Projetos

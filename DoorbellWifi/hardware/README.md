@@ -9,6 +9,7 @@
 | Protoboard do emissor (bancada) | [Cirkit Designer](https://app.cirkitdesigner.com/project/72666267-383a-4a75-a889-bee61d96ebec) — pronta e conferida |
 | Protoboard do receptor (bancada) | [Cirkit Designer](https://app.cirkitdesigner.com/project/65147a35-de7c-4e76-9fec-e98f5b24b6bd) — conferida (ESP32 e MAX98357A ficam ao lado da placa) |
 | Montagem furo a furo das duas placas | [`protoboard-campainha.html`](protoboard-campainha.html) (abrir no navegador) |
+| Placas impressas, rascunho dos esquemas e do posicionamento (KiCad) | [`kicad/`](kicad/README.md) |
 
 Os projetos do Cirkit ficam na conta do João. O plano grátis tem limite diário de edição.
 As imagens abaixo são exportações do Cirkit (17 e 18/12/2026), em [`img/`](img/). Quando um desenho mudar no Cirkit, exportar de novo e substituir.

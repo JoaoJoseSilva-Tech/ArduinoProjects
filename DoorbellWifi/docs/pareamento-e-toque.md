@@ -126,6 +126,12 @@ programa travar. Aqui nenhuma das duas coisas aconteceu.
 **Se acontecer de novo:** antes de religar tudo, desligar **só o roteador** por 10 segundos e testar. Depois, só o receptor. Assim se descobre qual dos dois resolve.
 Para ver as conexões da placa, gravar com `-e diagnostico` e abrir o Monitor Serial.
 
+**Observação de 27/12, das 09:26 às 12:29:** 35 de 35 medições com conexão e ping certos; a falha não se repetiu. O receptor reiniciou uma vez, às 09:55,
+junto com o PC em que estava ligado.
+
+**Erro achado na vigia durante a observação:** uma leitura fora de ordem podia dar um "tempo parado" gigante. Na versão de diagnóstico, só apareceu
+no texto; na definitiva, reiniciaria a placa sem motivo. Corrigido em `src/vigia.cpp` antes de a definitiva ser gravada.
+
 ## Caminho reserva do toque (proposta, ainda sem teste nas placas)
 
 Na falha acima, o ping passava e as conexões não. O MQTT depende de abrir uma conexão (TCP); o ping, não. A reserva aproveita isso:

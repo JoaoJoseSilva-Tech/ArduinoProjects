@@ -27,6 +27,13 @@ A primeira medida deu 0 V na saída porque não chegava energia (0,056 V na entr
 | Suporte | Fio vermelho no contato redondo (+), fio preto na mola (-), 14 cm cada |
 | Nos fios, com a bateria no suporte | 3,339 V, polaridade certa |
 
+## A solda no carregador, conferida em 27/12/2026
+
+- Fio vermelho no B+ e preto no B-. Com a bateria no suporte, 3,339 V em B+ e B-, com a polaridade certa.
+- **Erros corrigidos:** o B+ tinha pouca solda e foi reforçado; uma bolinha solta de solda estava encostada nos pinos do chip e foi retirada.
+  Depois de soldar, escovar a placa e olhar uma foto ampliada **antes** de ligar a fonte.
+- Continuidade sem problema. Com a fonte e sem a bateria, a saída deu **3,57 V**: liberado para a primeira carga.
+
 ## Antes de ligar: a bateria
 
 - A etiqueta precisa dizer **LiFePO4** ou **IFR**, e **3,2 V**. Se disser 3,6 V, 3,7 V, ICR, INR ou NCR, **parar**: é outro tipo de bateria.

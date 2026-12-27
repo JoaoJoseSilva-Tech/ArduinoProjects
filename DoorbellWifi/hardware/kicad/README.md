@@ -26,6 +26,8 @@ O resto repete as ligações da protoboard testada em 26/12/2026.
 
 - **Botão, LED e buzzer do emissor ficam na caixa** (João, 27/12/2026), ligados à placa por fios nos conectores J1, J2 e J3.
   A posição da placa dentro da caixa fica livre.
+- **Bateria do emissor ao lado da placa**, opção A do `conjunto.pdf` (João, 27/12/2026): sobra espaço para os fios, a bateria fica
+  longe da antena e do calor do carregador. Suporte medido por ele: 75 x 20 mm, 20 mm de altura com a bateria.
 
 ## Posicionamento
 

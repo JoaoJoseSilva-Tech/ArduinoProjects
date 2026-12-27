@@ -62,7 +62,7 @@ void conferir(const char *mensagem, bool pelaReserva) {
                 r.bateriaMv);
 }
 
-void aoReceber(char *, char *mensagem) { conferir(mensagem, false); }
+[[maybe_unused]] void aoReceber(char *, char *mensagem) { conferir(mensagem, false); }
 
 void mandarReserva(IPAddress destino, uint16_t porta, const char *texto) {
   if (!reserva.beginPacket(destino, porta)) return;

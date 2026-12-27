@@ -52,9 +52,12 @@ O resto repete as ligações da protoboard testada em 26/12/2026.
 | TP5000 | 30 x 15 mm | João mediu; **furos estimados por foto**. A USB-C dele passa uns 2 mm da borda |
 | Buzzer | 35 x 15 mm | João mediu |
 | Alto-falante | 75 mm de diâmetro, 25 mm de profundidade | João mediu |
-| USB-C de painel | 12 x 18 mm | Estimada |
+| USB-C de painel | 12 x 18 mm | Estimada. Redondo, com rosca, fios vermelho e preto e plugue branco de 2 vias (foto do João, 27/12/2026) |
 
 A distância do primeiro pino até a ponta de cada módulo também é estimada: conferir com o molde.
+
+**Plugue do USB-C de painel (pendente):** o J4 tem hoje 2 furos a 2,54 mm. A ideia é trocá-lo pelo encaixe do plugue que já veio
+nos fios. Falta medir a distância entre os dois contatos (passo) e conferir a polaridade do plugue antes de definir a posição do + e do GND.
 
 ## Carga da bateria
 

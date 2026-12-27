@@ -89,9 +89,43 @@ Se a bateria estiver muito quente, estufada ou vazando, não pegar com a mão.
 |---|---|---|---|
 | início | | | |
 
+## Primeira tentativa de carga, 27/12/2026
+
+Entrada 5,30 V, B+ e B- em 3,583 V, luz vermelha. Em poucos minutos a luz ficou **verde**, sem nada quente, e B+ e B- foram a 3,50 V.
+Ou a bateria já estava quase cheia (tinha 3,34 V em repouso), ou há mau contato e o carregador parou cedo.
+
+**Teste que separa os dois casos**, com a carga em andamento e a luz vermelha: medir entre o B+ e o metal do + da própria bateria, e depois entre o B- e
+o metal do -. Até uns 0,05 V em cada lado, os contatos estão bons. Com 0,1 V ou mais, há mau contato naquele lado: desligar e conferir solda, fio e mola.
+
+## Primeiro teste do emissor na bateria
+
+**Só começar com:** os contatos aprovados no teste acima, a fonte do TP5000 desligada e a bateria **abaixo de 3,50 V** depois de descansar. O máximo do
+C3 é 3,6 V. O USB-C do TP5000 é só entrada: não alimenta o emissor.
+
+Não precisa regravar: o programa atual já funcionou no power bank. Ele ainda não dorme, então gasta a bateria em poucos dias: tirar a bateria depois do teste.
+
+1. Tirar o **USB do C3** e deixá-lo longe. Tirar a **bateria do suporte**. A bateria será sempre a **última** a entrar e a **primeira** a sair.
+2. Soldar um jumper no **B+** (vermelho) e outro no **B-** (preto), junto dos fios do suporte.
+3. Na protoboard do emissor, ligar o do **B+ no trilho + da esquerda** (é o do 3V3) e o do **B- no trilho - da esquerda** (GND). **Nada no pino 5V.**
+4. Conferir a continuidade entre os trilhos + e -: um bipe rápido é o capacitor; apito contínuo é curto, parar.
+5. Pôr a bateria no suporte, com o + do lado do fio vermelho, e medir logo entre os trilhos: de 3,2 a 3,5 V, **sem sinal de menos**. Com o menos, ou
+   se algo esquentar ou cheirar, tirar a bateria na hora.
+6. Apertar o botão: 1 bipe, a campainha toca e 2 bipes, em menos de 1 s, como antes.
+7. Na página do receptor, comparar a tensão da bateria com a do multímetro: diferença de até uns 0,1 V é normal.
+8. Repetir 5 vezes, com uns 10 s entre os toques. Depois, tirar a bateria.
+
+| Se acontecer | Pode ser |
+|---|---|
+| Nada, nem bipe | Bateria sem contato ou jumper no trilho errado |
+| 1 bipe e depois nada, ou um bipe ao apertar e a placa recomeça | Tensão caindo no pico do Wi-Fi: mau contato no suporte |
+| 1 bipe longo | O emissor não falou com o receptor: ver se ele está ligado |
+
+**Para gravar programa depois:** bateria **fora** do suporte antes de ligar o USB do C3. O próximo passo é o programa que dorme entre os toques
+(branch `emissor-bateria`).
+
 ## Depois da carga
 
-- Ligar no emissor é **outra etapa**: bateria no **3V3** do ESP32-C3, nunca no 5V, e **nunca com o USB do C3 ligado ao mesmo tempo**.
+- Regras que valem sempre: bateria no **3V3** do ESP32-C3, nunca no 5V, e **nunca com o USB do C3 ligado ao mesmo tempo**.
 - **A decidir antes disso:** o C3 aceita até 3,6 V, e o fim da carga fica nesse limite (3,6 V, com erro de 1%). Talvez seja melhor separar o C3 da
   bateria durante a carga, com uma chave ou jumper.
 

@@ -18,3 +18,9 @@ build/
 Thumbs.db
 desktop.ini
 .DS_Store
+
+# KiCad: preferências locais, travas e cópias de segurança
+*.kicad_prl
+*.lck
+*-backups/
+fp-info-cache

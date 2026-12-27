@@ -24,6 +24,8 @@
 | `include/pagina_html.h` | A página em si: textos, aparência e botões |
 | `include/toques.h` | A lista de toques: notas, duração e cor do anel |
 | `src/toque_escolhido.cpp` | Guarda na flash qual toque a campainha usa |
+| `src/vigia.cpp` | Se o programa travar por 20 s, mostra onde parou e reinicia a placa |
+| `src/tocador.cpp` | Repete o toque 3 vezes, numa tarefa separada |
 | `include/som.h`, `timbre.h` | Geram o som e limitam a potência no falante |
 | `include/placa_receptor.h` | Pinos e leitura do botão de volume |
 
@@ -51,9 +53,16 @@
 
 ## Escolha do toque
 
-Os 4 toques ficam na página: **Dim-dom, Bipes, Dois tons e Telefone antigo**. "Ouvir" toca na hora, com o volume do botão da placa;
+Os 4 toques ficam na página: **Dim-dom, Bipes, Dois tons e Telefone antigo**. "Ouvir" toca na hora, igual ao aperto de verdade (3 vezes), com o volume do botão da placa;
 "Usar este" salva na flash. Vale na primeira configuração e depois, pela rede da casa. Sem escolha salva, a campainha usa o
 **Telefone antigo**, o mais forte.
+
+**Cada aperto toca a melodia 3 vezes** (pedido do João, 26/12/2026), começando de novo a cada 3 s, uns 10 s no total. O anel fica aceso na cor
+do toque o tempo todo e depois pisca por 15 s. Apertar de novo durante o som recomeça a contagem, sem acumular. Para mudar, é o
+`VEZES_POR_APERTO`, em `include/tocador.h`.
+
+**Por que uma tarefa separada:** antes, o programa inteiro esperava o som acabar. Agora o som roda "ao lado" do `loop()`, e a placa confirma o
+emissor e responde à página enquanto toca.
 
 Para criar outro toque, basta acrescentar uma linha em `toques.h`: ele aparece sozinho na página.
 

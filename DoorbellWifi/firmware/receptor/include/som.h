@@ -30,13 +30,17 @@ inline void tocarNota(const Timbre &timbre, const Nota &nota, float volume) {
   }
 }
 
+inline void pausar(int ms) { tocarNota(Timbre(), {0, ms, 1}, 0); }
+
 // Toca do começo ao fim e só então volta. O botão de volume vale durante o toque.
 // volumeMinimo (0 a 1): por mais que se baixe o botão, o som não fica abaixo disso.
-inline void tocar(const Toque &toque, float volumeMinimo = 0.0f) {
+// parar: se passada, é consultada a cada nota; quando devolver true, o toque termina ali.
+inline void tocar(const Toque &toque, float volumeMinimo = 0.0f, bool (*parar)() = nullptr) {
   static Timbre timbre;
   timbre.montar(toque.harmonicos, toque.quantosHarmonicos);
-  for (int rep = 0; rep < toque.repeticoes; rep++) {
-    for (int i = 0; i < toque.quantasNotas; i++) tocarNota(timbre, toque.notas[i], fmaxf(lerVolume(), volumeMinimo));
+  const int total = toque.repeticoes * toque.quantasNotas;
+  for (int i = 0; i < total && !(parar && parar()); i++) {
+    tocarNota(timbre, toque.notas[i % toque.quantasNotas], fmaxf(lerVolume(), volumeMinimo));
   }
   tocarNota(timbre, {0, 200, 1}, 0);  // termina em silêncio
 }

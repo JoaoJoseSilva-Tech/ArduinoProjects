@@ -60,7 +60,7 @@ p{margin:0 0 8px}.fraco{color:var(--fraco);font-size:16px}.ok{color:var(--ok)}.e
 <button id="usar" type="button" disabled>Usar este</button>
 </div>
 <p id="avisoToque" role="status" style="margin-top:14px" hidden></p>
-<p class="fraco" style="margin-top:14px">O volume é no botão da campainha.</p>
+<p class="fraco" style="margin-top:14px">“Ouvir” toca como no aperto de verdade: 3 vezes, uns 10 segundos. O volume é no botão da campainha.</p>
 </section>
 <section>
 <h2>Wi-Fi da casa</h2>
@@ -244,7 +244,7 @@ $('ouvir').onclick = async () => {
   avisarToque('');
   try { await mandar('/api/ouvir', {id: marcado()}); }
   catch (erro) { avisarToque('Sem contato com a campainha. Tente de novo.', 'erro'); }
-  setTimeout(() => { $('ouvir').disabled = false; }, 3500);  // espera o toque acabar
+  setTimeout(() => { $('ouvir').disabled = false; }, 1000);  // dá para trocar de toque sem esperar o fim
 };
 $('usar').onclick = async () => {
   const id = marcado();

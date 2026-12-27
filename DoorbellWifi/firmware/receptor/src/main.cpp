@@ -15,8 +15,10 @@
 #include "placa_receptor.h"  // pinos e botão de volume
 #include "rede.h"
 #include "som.h"
+#include "tocador.h"
 #include "toque_escolhido.h"
 #include "toque_remoto.h"
+#include "vigia.h"
 
 constexpr int BRILHO_ANEL = 40;       // de 0 a 255
 constexpr float VOLUME_MINIMO = 0.10f; // campainha nunca fica muda: com o botão no fim, ainda toca baixinho
@@ -29,7 +31,7 @@ uint32_t alertaDesde = 0;
 
 // Anel: branco girando = conectando | amarelo respirando = rede própria aberta, esperando configurar
 //       verde por 5 s = conectou ou pareou | azul piscando = janela de pareamento aberta | apagado = tudo certo
-//       piscando na cor do toque por 15 s = tocaram a campainha
+//       aceso na cor do toque = tocando | piscando nessa cor por 15 s, depois do som = tocaram a campainha
 void atualizarAnel() {
   static uint32_t ultimo = 0, verdeDesde = 0;
   static bool estavaConectado = false, estavaPareado = false;
@@ -44,11 +46,15 @@ void atualizarAnel() {
   if ((conectado && !estavaConectado) || (pareou && !estavaPareado)) verdeDesde = millis();
   estavaConectado = conectado;
   estavaPareado = pareou;
+  const Toque *tocando = tocadorAtual();
+  if (tocando) alertaDesde = millis();  // os 15 s contam a partir do fim do som
   if (alertando && millis() - alertaDesde > DURACAO_ALERTA_LUZ_MS) alertando = false;
   const bool aceso = (passo / 10) % 2 == 0;  // pisca: 0,4 s aceso, 0,4 s apagado
 
   anel.clear();
-  if (alertando) {
+  if (tocando) {
+    anel.fill(anel.Color(tocando->r, tocando->g, tocando->b));
+  } else if (alertando) {
     const Toque &toque = toqueEscolhido();
     if (aceso) anel.fill(anel.Color(toque.r, toque.g, toque.b));
   } else if (pareamentoAberto()) {
@@ -64,14 +70,6 @@ void atualizarAnel() {
   anel.show();
 }
 
-// Toca com o anel aceso na cor do toque. O resto do programa espera o toque acabar (2 a 3 segundos).
-void tocarComLuz(const Toque &toque) {
-  Serial.printf("[receptor] tocando \"%s\", botão de volume em %d%%\n", toque.nome, (int)(lerVolume() * 100));
-  anel.fill(anel.Color(toque.r, toque.g, toque.b));
-  anel.show();
-  tocar(toque, VOLUME_MINIMO);
-}
-
 void setup() {
   Serial.begin(115200);
   Serial.println("\n[receptor] iniciando");
@@ -80,24 +78,34 @@ void setup() {
   anel.setBrightness(BRILHO_ANEL);
   anel.show();
   if (!iniciarSom()) Serial.println("[receptor] ERRO ao iniciar o som");
+  tocadorIniciar(VOLUME_MINIMO);
   if (!cifraIniciar()) Serial.println("[receptor] ERRO ao iniciar a criptografia");
   toqueCarregar();
   redeIniciar();
   toqueRemotoIniciar();
   paginaIniciar();
+  vigiaIniciar();
 }
 
 void loop() {
+  vigiaEtapa("rede");
   redeAtualizar();
+  vigiaEtapa("broker");
   toqueRemotoAtualizar();
+  vigiaEtapa("tocar");
   if (toqueRemotoChegou()) {
-    tocarComLuz(toqueEscolhido());
-    alertando = !pareamentoAberto();  // no toque de teste do pareamento, o anel fica verde em vez de piscar
+    const bool teste = pareamentoAberto();  // toque de teste do pareamento: uma vez só, e depois o anel fica verde
+    tocadorTocar(toqueEscolhido(), teste ? 1 : VEZES_POR_APERTO);
+    alertando = !teste;
     alertaDesde = millis();
   }
+  vigiaEtapa("pareamento");
   pareamentoAtualizar();
+  vigiaEtapa("página");
   paginaAtualizar();
+  vigiaEtapa("anel");
   atualizarAnel();
-  if (const Toque *toque = paginaPediuToque()) tocarComLuz(*toque);
+  if (const Toque *toque = paginaPediuToque()) tocadorTocar(*toque);  // igual ao de verdade, para avaliar
+  vigiaEtapa("pausa");
   delay(2);
 }

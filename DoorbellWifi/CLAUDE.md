@@ -7,15 +7,15 @@ Botão no portão (ESP32-C3 SuperMini a bateria LiFePO4, deep sleep) avisa por W
 receptores em casa (ESP32 DevKit V1 + MAX98357A + alto-falante + anel WS2812 + pot de volume), que tocam
 juntos com toque, voz e luz. Usuários finais são idosos: confiabilidade e volume/luz importam mais que recursos.
 
-## Situação (26/12/2026)
+## Situação (27/12/2026)
 - Protótipo de bancada: 1 emissor + 1 receptor. **Emissor montado e testado pelo USB** (LED, buzzer, botão, divisor lendo 3,23 V); ainda sem bateria. Receptor montado e gravado, **som e anel funcionando**; volume melhorou com os 4 toques novos, falta testar com caixa (`docs/receptor-montagem.md`).
-- Firmware: os dois são o programa principal em construção. Receptor: Wi-Fi, página, 4 toques, broker e pareamento. Emissor: pareia e entrega o toque pelo Wi-Fi, **sem deep sleep ainda**. Pareamento e toque **funcionando na bancada, em uns 0,3 s** (`docs/pareamento-e-toque.md`).
+- Firmware: os dois são o programa principal em construção. Receptor: Wi-Fi, página, 4 toques (melodia 3 vezes por aperto), broker, pareamento e vigia contra travamento. Emissor: pareia e entrega o toque pelo Wi-Fi, **sem deep sleep na main** (está na branch `emissor-bateria`, compilado e sem teste na placa). Pareamento e toque **funcionando na bancada, em uns 0,3 s** (`docs/pareamento-e-toque.md`).
 - Protoboards do emissor e do receptor desenhadas e conferidas no Cirkit (imagens em `hardware/img/`).
 
 ## Decisões que não devem ser revertidas sem falar com o João
 - **Broker MQTT local dentro do receptor principal (PicoMQTT)**, achado por mDNS; **HiveMQ Cloud só como reserva** do emissor.
 - **Wi-Fi configurado só na página do receptor; o emissor recebe tudo por pareamento** (ESP-NOW cifrado, janela de 2 min aberta no receptor + segurar o botão ~10 s). Nada de Wi-Fi fixo no código. Ler `docs/configuracao-e-pareamento.md` antes de programar. Página programada e testada na placa (`docs/pagina-wifi.md`); pareamento programado (`docs/pareamento-e-toque.md`).
-- Áudio por **I2S no MAX98357A** (não DAC interno, não PAM8403). Volume por software lendo o pot no GPIO 34, com mínimo de 10%: a campainha nunca fica muda.
+- Áudio por **I2S no MAX98357A** (não DAC interno, não PAM8403). Volume por software lendo o pot no GPIO 34, com mínimo de 10%: a campainha nunca fica muda. Cada aperto toca a melodia **3 vezes** (`tocador.h`), numa tarefa separada do `loop()`.
 - Bateria **LiFePO4** direto no **3V3** do C3 (nunca 5V). Recarga pelo **TP5000 no modo LiFePO4 (3,6 V)** dentro da caixa, com USB-C de painel.
 - LED do emissor no **GPIO 3** (GPIO 8 é strapping e tem LED da placa).
 - Sinric Pro (Alexa/Google) é ideia para depois, só no receptor, nunca no emissor.
@@ -60,6 +60,9 @@ py -m platformio run -d firmware/receptor               # idem para o receptor
 ## Armadilhas do Wi-Fi já medidas (26/12/2026)
 - **Sempre `esp_wifi_set_bandwidth(WIFI_IF_STA, WIFI_BW20)` antes do `WiFi.begin()`**: no padrão (40 MHz), ping de uns 300 ms; em 20 MHz, uns 8 ms (`-e teste_rede` no receptor).
 - **DHCP leva mais de 3 s** neste core: o emissor reaproveita o último IP e renova depois do toque (`-e teste_wifi` no emissor).
+
+- **Falha sem causa confirmada (26/12, à noite):** receptor no Wi-Fi e com ping, mas sem receber conexões TCP; voltou no dia seguinte, com tudo religado. Ler
+  `docs/pareamento-e-toque.md` antes de investigar. Ambiente `-e diagnostico` lista as conexões na serial.
 
 ## Próximos passos
 - **Antes de instalar em casa:** apagar `SENHA_PROPRIA_TESTE` do `firmware/receptor/platformio.ini` (senha fixa só para a bancada).

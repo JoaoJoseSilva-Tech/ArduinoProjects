@@ -31,7 +31,7 @@ que só o emissor abre. Nada disso fica escrito no código: é sorteado a cada p
 2. O emissor entra no Wi-Fi pelo **atalho**: repete canal, roteador e endereço IP da última vez.
 3. Fala com o último IP do receptor. Se não responder, procura pelo nome `campainha.local`.
 4. Publica em `campainha/toque`: `{"id":"portao","seq":12,"bat_mv":3280,"ass":"..."}`
-5. O receptor confere a assinatura, responde em `campainha/entregue` e **toca**. Depois do som, o anel pisca por 15 s.
+5. O receptor confere a assinatura, responde em `campainha/entregue` e **toca 3 vezes**, sem o emissor precisar esperar. Depois do som, o anel pisca por 15 s.
 6. O emissor recebe a confirmação e dá **2 bipes**. Se em 20 s não conseguir, dá **1 bipe longo**.
 
 - **Por que o atalho guarda o IP:** pedir um endereço ao roteador levou mais de 3 s em 24 de 24 medições (26/12/2026); entrar no Wi-Fi,
@@ -106,6 +106,24 @@ Um 6º toque, 3 minutos depois, levou 2,95 s, quase tudo esperando o receptor. C
 religando. Depois disso, o emissor passou a repetir em 0,5 s quando o receptor não atende e a registrar em que etapa falhou.
 
 A tentativa de baixar a potência do rádio do emissor (8,5 dBm) não mudou nada, então ficou na máxima.
+
+## Falha de 26/12 à noite, sem causa confirmada
+
+Entre umas 19:45 e 20:15, o receptor ficou ligado, no Wi-Fi e respondendo a ping, mas **não recebia conexões**: nem a página no PC, nem o toque do emissor.
+Na manhã de 27/12, com as duas placas religadas, tudo voltou a funcionar, com os 3 toques.
+
+**O que foi visto**
+- O programa não travou: o `loop()` seguiu normal, com memória livre e poucas conexões abertas.
+- As conexões novas nem chegavam à placa. Depois de cada RESET, a primeira passava, e segundos depois paravam.
+- A versão anterior (9255bfb) falhou igual, então os 3 toques não foram a causa.
+- Reiniciar só o receptor não resolveu. Isso aponta mais para o roteador do que para o programa, mas **não há prova**: não se sabe se o
+  roteador reiniciou durante a noite, e o receptor estava na USB do PC, não no carregador.
+
+**O receptor se recupera sozinho?** Neste caso, não. Ele reconecta quando o Wi-Fi cai, e a vigia (`src/vigia.cpp`) reinicia a placa se o
+programa travar. Aqui nenhuma das duas coisas aconteceu.
+
+**Se acontecer de novo:** antes de religar tudo, desligar **só o roteador** por 10 segundos e testar. Depois, só o receptor. Assim se descobre qual dos dois resolve.
+Para ver as conexões da placa, gravar com `-e diagnostico` e abrir o Monitor Serial.
 
 ## O que ainda falta
 

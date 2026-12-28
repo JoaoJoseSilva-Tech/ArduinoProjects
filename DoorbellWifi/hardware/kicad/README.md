@@ -52,14 +52,19 @@ O resto repete as ligações da protoboard testada em 26/12/2026.
 | TP5000 | 30 x 15 mm | João mediu; **furos estimados por foto**. A USB-C dele passa uns 2 mm da borda |
 | Buzzer | 35 x 15 mm | João mediu |
 | Alto-falante | 75 mm de diâmetro, 25 mm de profundidade | João mediu |
-| USB-C de painel | 12 x 18 mm | Estimada |
+| USB-C de painel | rosca de 10 mm de diâmetro | João mediu com régua; confirmar com uma peça de teste impressa. O `conjunto.pdf` ainda usa 12 x 18 mm (estimativa). Redondo, com porca e tampa de borracha, fios vermelho e preto e plugue branco de 2 vias (foto do João, 27/12/2026) |
 
 A distância do primeiro pino até a ponta de cada módulo também é estimada: conferir com o molde.
 
-## Antes de ligar a bateria
+**Plugue do USB-C de painel (pendente):** o J4 tem hoje 2 furos a 2,54 mm. A ideia é trocá-lo pelo encaixe do plugue que já veio
+nos fios. Falta medir a distância entre os dois contatos (passo) e conferir a polaridade do plugue antes de definir a posição do + e do GND.
 
-O TP5000 comprado serve para 3,6 V e 4,2 V. Na foto, os dois contatos do jumper "A" estão **abertos**. Pela ficha do chip, a seleção
-solta dá 3,6 V (LiFePO4), mas a placa pode ser diferente: **confirmar a tensão antes de ligar a bateria**. 4,2 V estraga a LiFePO4.
+## Carga da bateria
+
+- TP5000 medido pelo João em 27/12/2026, sem bateria: 5,3 V na entrada e **3,54 V na saída**. Está no modo de 3,6 V (LiFePO4)
+  com o jumper "A" aberto. **Manter o "A" sem solda.**
+- **Em aberto:** o fim da carga (3,6 V, com erro de 1%) fica no limite do 3V3 do ESP32-C3. Falta decidir se o C3 deve ser separado
+  da bateria durante a carga, o que pode mudar o JP1 e as trilhas. Ver [`emissor-bateria.md`](../../docs/emissor-bateria.md).
 
 ## Conferência
 

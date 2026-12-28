@@ -120,6 +120,7 @@ DoorbellWifi/
     ├── configuracao-e-pareamento.md  fluxo decidido: Wi-Fi pela página e pareamento
     ├── pareamento-e-toque.md  como as placas conversam, bloco a bloco
     ├── emissor-montagem.md    emissor passo a passo: solda, fios, testes e o porquê das peças
+    ├── emissor-bateria.md     carregador, bateria e primeira carga
     ├── receptor-montagem.md   receptor passo a passo: solda, furos, fios e testes
     ├── pagina-wifi.md         página de Wi-Fi do receptor: o código explicado bloco a bloco
     └── projeto-original.pdf   documento inicial do projeto

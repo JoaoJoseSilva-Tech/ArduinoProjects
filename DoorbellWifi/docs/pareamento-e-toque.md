@@ -125,8 +125,9 @@ programa travar. Aqui nenhuma das duas coisas aconteceu.
 **Se acontecer de novo:** antes de religar tudo, desligar **só o roteador** por 10 segundos e testar. Depois, só o receptor. Assim se descobre qual dos dois resolve.
 Para ver as conexões da placa, gravar com `-e diagnostico` e abrir o Monitor Serial.
 
-**Observação de 27/12, das 09:26 às 12:29:** 35 de 35 medições com conexão e ping certos; a falha não se repetiu. O receptor reiniciou uma vez, às 09:55,
-junto com o PC em que estava ligado.
+**Observação de 27/12, das 09:26 às 17:26:** todas as medições com conexão e ping certos; a falha não se repetiu. Houve lacunas quando o PC reiniciou
+(09:52 a 10:06, e o receptor reiniciou junto) e quando ele dormiu (15:56 a 17:26, quase toda). Os toques nº 29 a 37 chegaram todos.
+A causa da falha continua desconhecida.
 
 **Erro achado na vigia durante a observação:** uma leitura fora de ordem podia dar um "tempo parado" gigante. Na versão de diagnóstico, só apareceu
 no texto; na definitiva, reiniciaria a placa sem motivo. Corrigido em `src/vigia.cpp` antes de a definitiva ser gravada.

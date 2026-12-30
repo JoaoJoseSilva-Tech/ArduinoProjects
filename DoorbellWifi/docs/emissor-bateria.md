@@ -97,6 +97,8 @@ Ou a bateria já estava quase cheia (tinha 3,34 V em repouso), ou há mau contat
 **Teste que separa os dois casos**, com a carga em andamento e a luz vermelha: medir entre o B+ e o metal do + da própria bateria, e depois entre o B- e
 o metal do -. Até uns 0,05 V em cada lado, os contatos estão bons. Com 0,1 V ou mais, há mau contato naquele lado: desligar e conferir solda, fio e mola.
 
+**Medido em 30/12/2026:** 0,055 V no lado + e 0,006 V no lado -. São contatos bons, se a luz estava vermelha na hora (a confirmar).
+
 ## Primeiro teste do emissor na bateria
 
 **Só começar com:** os contatos aprovados no teste acima, a fonte do TP5000 desligada e a bateria **abaixo de 3,50 V** depois de descansar. O máximo do

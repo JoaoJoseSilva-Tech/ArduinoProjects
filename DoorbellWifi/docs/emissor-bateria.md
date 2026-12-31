@@ -1,7 +1,7 @@
 # Bateria do emissor: conferir e dar a primeira carga
 
-> **Situação (27/12/2026):** carregador TP5000 conferido sem bateria. bateria e suporte também conferidos. **Primeira carga ainda não feita.** O conector
-> USB-C de painel fica para depois: a primeira carga usa o USB-C do próprio módulo. O emissor **não** entra nesta etapa: aqui são só o carregador, o suporte e a bateria.
+> **Situação (31/12/2026): emissor funcionando na bateria**, na protoboard: 5 de 5 toques entregues, com 3,4 V nos trilhos. Falta o programa que dorme
+> entre os toques; sem ele, a bateria dura poucos dias. O conector USB-C de painel fica para depois.
 
 ## O carregador, conferido em 27/12/2026
 
@@ -97,6 +97,8 @@ Ou a bateria já estava quase cheia (tinha 3,34 V em repouso), ou há mau contat
 **Teste que separa os dois casos**, com a carga em andamento e a luz vermelha: medir entre o B+ e o metal do + da própria bateria, e depois entre o B- e
 o metal do -. Até uns 0,05 V em cada lado, os contatos estão bons. Com 0,1 V ou mais, há mau contato naquele lado: desligar e conferir solda, fio e mola.
 
+**Medido em 30/12/2026:** 0,055 V no lado + e 0,006 V no lado -. São contatos bons, se a luz estava vermelha na hora (a confirmar).
+
 ## Primeiro teste do emissor na bateria
 
 **Só começar com:** os contatos aprovados no teste acima, a fonte do TP5000 desligada e a bateria **abaixo de 3,50 V** depois de descansar. O máximo do
@@ -119,6 +121,8 @@ Não precisa regravar: o programa atual já funcionou no power bank. Ele ainda n
 | Nada, nem bipe | Bateria sem contato ou jumper no trilho errado |
 | 1 bipe e depois nada, ou um bipe ao apertar e a placa recomeça | Tensão caindo no pico do Wi-Fi: mau contato no suporte |
 | 1 bipe longo | O emissor não falou com o receptor: ver se ele está ligado |
+
+**Resultado em 31/12/2026:** bateria com 3,48 V em repouso na véspera; 3,4 V nos trilhos com o emissor ligado; **5 de 5 toques chegaram ao receptor**.
 
 **Para gravar programa depois:** bateria **fora** do suporte antes de ligar o USB do C3. O próximo passo é o programa que dorme entre os toques
 (branch `emissor-bateria`).

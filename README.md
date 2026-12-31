@@ -5,7 +5,7 @@ Cada projeto fica numa pasta própria, com firmware, hardware e documentação j
 
 | Pasta | Projeto | Situação |
 |---|---|---|
-| [`DoorbellWifi`](DoorbellWifi/) | Campainha inteligente Wi-Fi + MQTT para idosos (botão no portão a bateria + receptores com voz e luz pela casa) | Protótipo funcionando na bancada (27/12/2026): botão pareado, toque pelo Wi-Fi em uns 0,3 s e página de configuração. Falta a bateria do botão |
+| [`DoorbellWifi`](DoorbellWifi/) | Campainha inteligente Wi-Fi + MQTT para idosos (botão no portão a bateria + receptores com voz e luz pela casa) | Protótipo funcionando na bancada (27/12/2026): botão pareado, toque pelo Wi-Fi em uns 0,3 s e página de configuração. O botão já funciona na bateria; falta dormir entre os toques, para ela durar |
 
 ## Convenções
 

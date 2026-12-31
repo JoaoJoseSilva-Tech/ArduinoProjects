@@ -1,15 +1,16 @@
 # Voltar para a versão que funciona
 
-Ponto de retorno marcado em **31/12/2026**, antes de gravar o programa que dorme entre os toques. É o conjunto que João testou na bancada, com o
+Ponto de retorno registrado em **31/12/2026**, antes de gravar o programa que dorme entre os toques. É o conjunto que João testou na bancada, com o
 emissor na bateria: 5 de 5 toques.
 
 ## O que estava em cada placa
 
-| Placa | Commit | Ambiente | Marca no git |
-|---|---|---|---|
-| Emissor (ESP32-C3) | `87aeebb` | `emissor` | `emissor-bancada-2026-12-31` |
-| Receptor (ESP32 DevKit) | `54d2f6d` | `diagnostico` | `receptor-bancada-2026-12-31` |
+| Placa | Commit | Ambiente |
+|---|---|---|
+| Emissor (ESP32-C3) | `87aeebb` | `emissor` |
+| Receptor (ESP32 DevKit) | `54d2f6d` | `diagnostico` |
 
+- Os dois commits fazem parte da história da `main`, então não se perdem mesmo que alguma branch seja apagada.
 - A pasta do emissor na `main` é idêntica à do `87aeebb`.
 - **No receptor, para o uso normal, prefira a `main` no ambiente padrão.** O `diagnostico` serve para achar travamentos e não reinicia sozinho. Não
   gravar o ambiente padrão do `54d2f6d`: nele a vigia tinha um erro que podia reiniciar a placa sem motivo (corrigido na `main`).
@@ -20,14 +21,14 @@ Uma placa por vez, com o Monitor Serial fechado. No emissor, **tirar a bateria d
 Os comandos criam uma pasta separada, então nada do trabalho atual é apagado. No PowerShell, dentro da pasta `ArduinoProjects`:
 
 ```powershell
-git fetch --tags
+git fetch
 
 # Emissor
-git worktree add ..\volta-emissor emissor-bancada-2026-12-31
+git worktree add ..\volta-emissor 87aeebb
 py -m platformio run -d ..\volta-emissor\DoorbellWifi\firmware\emissor -e emissor -t upload
 
 # Receptor
-git worktree add ..\volta-receptor receptor-bancada-2026-12-31
+git worktree add ..\volta-receptor 54d2f6d
 py -m platformio run -d ..\volta-receptor\DoorbellWifi\firmware\receptor -e diagnostico -t upload
 ```
 

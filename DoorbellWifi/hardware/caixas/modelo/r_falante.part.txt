@@ -1,0 +1,11 @@
+partdown 3
+part "Alto-falante de 3 polegadas" {
+  use c = part("r_caixa.part")
+  mass 190 g
+  color "#3a3d42"
+  bought
+  // rough: 75 x 25 medidos com régua; ímã estimado pela foto
+  sketch perfil on xz { meio = polygon([[0, 3 mm], [c.falante_d / 2 - 6 mm, 3 mm], [c.falante_d / 2 - 6 mm, 0], [c.falante_d / 2, 0], [c.falante_d / 2, c.falante_borda], [c.falante_d / 2 - 4 mm, c.falante_borda], [26 mm, 14 mm], [26 mm, 25 mm], [0, 25 mm]]) }
+  corpo = revolve(perfil, axis: y)
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

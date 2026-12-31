@@ -1,0 +1,31 @@
+partdown 3
+part "Receptor: difusor da luz" {
+  use c = part("r_caixa.part")
+  material "PLA"
+  color "#ffffff"
+  made by print(walls: 3, infill: 100)
+  or made by print(walls: 3, infill: 100), material "PETG"
+
+  // Anel de 12 LEDs medido pelo João: 50 mm por fora e 35 mm por dentro
+  param anel_d = 50 mm in 36..52 mm "Diâmetro de fora do anel de LEDs"
+  param pele = 1.2 mm in 0.8..2 mm "Espessura do branco na frente dos LEDs"
+  // rough: rosca M7 comum em potenciômetro de 16 mm; conferir
+  param pot_furo = 7.4 mm in 6..10 mm "Furo da rosca do potenciômetro"
+
+  let r = c.abertura / 2 - 0.25 mm
+  // Perfil girado: miolo do volume, faixa fina iluminada e parede com degrau para o anel
+  sketch perfil on xz {
+    meio = polygon([[0, 0], [r, 0], [r, c.frente - 1.8 mm], [r + 1.8 mm, c.frente], [r + 1.8 mm, c.frente + 1.6 mm], [r, c.frente + 3.4 mm], [r, 9.4 mm], [anel_d / 2 + 0.5 mm, 9.4 mm], [anel_d / 2 + 0.5 mm, 8 mm], [anel_d / 2 - 0.8 mm, 8 mm], [anel_d / 2 - 0.8 mm, pele], [16 mm, pele], [15 mm, c.frente], [0, c.frente]])
+  }
+  corpo = revolve(perfil, axis: y)
+  furo_pot = hole(corpo.bottom, at: [0, 0], d: pot_furo)
+  // Encaixe da linguinha que impede o potenciômetro de girar
+  sketch lingua_plano on xy(c.frente) { outline = rect(1.6 mm, 3.2 mm, center: [7.8 mm, 0]) }
+  lingua = cut(lingua_plano, depth: 1.6 mm)
+  // Saída dos fios do anel
+  sketch fios_plano on xy(9.4 mm) { outline = rect(10 mm, 12 mm, center: [0, -anel_d / 2]) }
+  fios = cut(fios_plano, depth: 3 mm)
+
+  frame eixo = place(origin: [0, 0, 0], z: [0, 0, 1])
+  frame print_bed = place(corpo.bottom, at: [0, 0])
+}

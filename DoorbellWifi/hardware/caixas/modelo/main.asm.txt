@@ -1,0 +1,12 @@
+partdown 3
+assembly "Campainha" {
+  use emissor = assembly("emissor.asm")
+  use receptor = assembly("receptor.asm")
+  use teste = part("teste_usb.part")
+  frame lugar_emissor = place(origin: [0, 0, 0], z: [0, 0, 1])
+  frame lugar_receptor = place(origin: [150 mm, 0, 0], z: [0, 0, 1])
+  frame lugar_teste = place(origin: [-95 mm, -24 mm, 0], z: [0, 0, 1])
+  joint a = fixed(lugar_emissor, emissor.caixa.base, same_way: true)
+  joint b = fixed(lugar_receptor, receptor.zero, same_way: true)
+  joint e = fixed(lugar_teste, teste.base, same_way: true)
+}

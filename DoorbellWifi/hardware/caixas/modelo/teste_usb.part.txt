@@ -1,0 +1,39 @@
+partdown 3
+part "Teste do furo do USB-C" {
+  material "PETG"
+  color "#e8a03a"
+  made by print(walls: 4, infill: 25)
+  or made by print(walls: 4, infill: 25), material "PLA"
+
+  // Mesma espessura da parede de baixo do emissor
+  param grossura = 3.4 mm in 2..5 mm "Espessura, igual à parede da caixa"
+  let passo = 19 mm
+  sketch plano on xy { outline = rect(4 * passo + 1 mm, 48 mm, corner: 4 mm) }
+  chapa = extrude(plano, grossura)
+  // Sete furos, de 10 a 13 mm, de meio em meio
+  sketch furos_plano on xy(grossura) {
+    a = circle(d: 10 mm, center: [-1.5 * passo, 14 mm])
+    b = circle(d: 10.5 mm, center: [-0.5 * passo, 14 mm])
+    e = circle(d: 11 mm, center: [0.5 * passo, 14 mm])
+    f = circle(d: 11.5 mm, center: [1.5 * passo, 14 mm])
+    g = circle(d: 12 mm, center: [-passo, -9 mm])
+    k = circle(d: 12.5 mm, center: [0, -9 mm])
+    m = circle(d: 13 mm, center: [passo, -9 mm])
+    outline = a + b + e + f + g + k + m
+  }
+  furos = cut(furos_plano, depth: grossura)
+  // Medida gravada embaixo de cada furo
+  sketch numeros_plano on xy(grossura) {
+    na = text("10", height: 4.5 mm, font: bold, at: [-1.5 * passo, 1.8 mm], align: center)
+    nb = text("10,5", height: 4.5 mm, font: bold, at: [-0.5 * passo, 1.8 mm], align: center)
+    ne = text("11", height: 4.5 mm, font: bold, at: [0.5 * passo, 1.8 mm], align: center)
+    nf = text("11,5", height: 4.5 mm, font: bold, at: [1.5 * passo, 1.8 mm], align: center)
+    ng = text("12", height: 4.5 mm, font: bold, at: [-passo, -21.5 mm], align: center)
+    nk = text("12,5", height: 4.5 mm, font: bold, at: [0, -21.5 mm], align: center)
+    nm = text("13", height: 4.5 mm, font: bold, at: [passo, -21.5 mm], align: center)
+    outline = na + nb + ne + nf + ng + nk + nm
+  }
+  numeros = extrude(numeros_plano, 0.6 mm)
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1])
+  frame print_bed = place(chapa.bottom, at: [0, 0])
+}

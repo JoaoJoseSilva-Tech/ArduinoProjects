@@ -1,0 +1,20 @@
+partdown 3
+part "Receptor: trava do anel" {
+  use c = part("r_caixa.part")
+  material "PLA"
+  color "#cfcdc6"
+  made by print(walls: 4, infill: 40)
+  or made by print(walls: 4, infill: 40), material "PETG"
+
+  // Aperta o anel de LEDs contra o difusor, e o difusor contra a caixa
+  sketch plano on xy {
+    aro = circle(d: 55 mm)
+    bracos = slot(from: [-23.4 mm, -23.4 mm], to: [23.4 mm, 23.4 mm], width: 8.4 mm) + slot(from: [-23.4 mm, 23.4 mm], to: [23.4 mm, -23.4 mm], width: 8.4 mm)
+    furos = repeat(circle(d: 3.4 mm), at: [[23.4 mm, 23.4 mm], [-23.4 mm, 23.4 mm], [23.4 mm, -23.4 mm], [-23.4 mm, -23.4 mm]])
+    fios = rect(12 mm, 20 mm, center: [0, -26 mm])
+    outline = aro + bracos - circle(d: 39 mm) - furos - fios
+  }
+  trava = extrude(plano, 2.6 mm)
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1])
+  frame print_bed = place(trava.bottom, at: [0, 0])
+}

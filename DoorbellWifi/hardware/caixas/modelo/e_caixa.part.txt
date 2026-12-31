@@ -1,0 +1,89 @@
+partdown 3
+part "Emissor: caixa" {
+  material "PETG"
+  color "#eceae4"
+  made by print(walls: 4, infill: 25, supports: true)
+  or made by print(process: "SLS"), material "PA12"
+
+  param w = 66 mm in 62..80 mm "Largura"
+  param h = 144 mm in 140..170 mm "Altura"
+  param d = 38 mm in 38..50 mm "Profundidade total, da parede à frente"
+  param canto = 18 mm in 12..24 mm "Raio dos cantos"
+  param parede = 3.4 mm in 3..5 mm "Parede"
+  param frente = 2.6 mm in 2..4 mm "Espessura da frente"
+  param botao_z = 37 mm in 36..45 mm "Altura do centro do botão"
+  param botao_d = 34 mm in 28..36 mm "Diâmetro do botão"
+  // rough: medida com régua (1 cm); confirmar com a peça de teste antes de imprimir
+  param usb_furo = 10.4 mm in 9.5..13.5 mm "Furo do USB-C de painel"
+  param furo_m3 = 2.6 mm in 2.4..4.2 mm "Furo para parafuso M3 no plástico"
+
+  // Distâncias a partir da parede
+  let vao_suporte = 5.4 mm
+  let tampa_t = 3 mm
+  let fundo = vao_suporte + tampa_t
+  let miolo = parede - 1.8 mm
+  let bx = w / 2 - canto + (canto - parede - 2.8 mm) * 0.7071
+  let bz = canto - (canto - parede - 2.8 mm) * 0.7071
+  let piso = 7 mm
+  let piso_t = 2.4 mm
+
+  // Bloco de fora, com a frente chanfrada para imprimir com ela na mesa
+  sketch contorno on xz { outline = rect(w, h, center: [0, h / 2], corner: canto) }
+  corpo = extrude(contorno, d)
+  borda = chamfer(edges(corpo.front, corpo.sides), 2.4 mm)
+
+  // Espaço das peças
+  sketch miolo_plano on xz(d - frente) { outline = rect(w - 2 * parede, h - 2 * parede, center: [0, h / 2], corner: canto - parede) }
+  interior = cut(miolo_plano, depth: d - frente)
+
+  // Rebaixo onde entram a tampa e o suporte de parede; o degrau recebe a vedação
+  sketch rebaixo_plano on xz(fundo) { outline = rect(w - 2 * miolo, h - 2 * miolo, center: [0, h / 2], corner: canto - miolo) }
+  rebaixo = cut(rebaixo_plano, depth: fundo)
+
+  // Colunas dos 4 parafusos da tampa
+  sketch colunas_plano on xz(fundo) { outline = repeat(circle(d: 7.4 mm), at: [[bx, bz], [-bx, bz], [bx, h - bz], [-bx, h - bz]]) }
+  colunas = extrude(colunas_plano, d - fundo - 1.5 mm)
+  sketch furos_tampa_plano on xz(fundo + 12 mm) { outline = repeat(circle(d: furo_m3), at: [[bx, bz], [-bx, bz], [bx, h - bz], [-bx, h - bz]]) }
+  furos_tampa = cut(furos_tampa_plano, depth: 12 mm)
+
+  // Copo fechado do botão: a chuva que entra escorre de volta pela frente
+  sketch copo_plano on xz(d - piso - piso_t) { outline = circle(d: botao_d + 5 mm, center: [0, botao_z]) }
+  copo = extrude(copo_plano, piso + piso_t - 1 mm)
+  sketch vao_plano on xz(d) { outline = circle(d: botao_d + 1 mm, center: [0, botao_z]) }
+  vao = cut(vao_plano, depth: piso)
+  // Gola que desvia a água do furo da haste e serve de batente do botão
+  sketch gola_plano on xz(d - piso - 0.5 mm) { outline = circle(d: 13 mm, center: [0, botao_z]) }
+  gola = extrude(gola_plano, 2.1 mm)
+  sketch haste_plano on xz(d - 2 mm) { outline = circle(d: 8.6 mm, center: [0, botao_z]) }
+  passagem_haste = cut(haste_plano, depth: 9 mm)
+
+  // Pés que seguram a peça da chavinha
+  sketch pes_plano on xz(d - 17.4 mm) { outline = repeat(circle(d: 8 mm), at: [[-15.5 mm, botao_z], [15.5 mm, botao_z]]) }
+  pes = extrude(pes_plano, 8.5 mm)
+  sketch furos_pes_plano on xz(d - 8.6 mm) { outline = repeat(circle(d: furo_m3), at: [[-15.5 mm, botao_z], [15.5 mm, botao_z]]) }
+  furos_pes = cut(furos_pes_plano, depth: 8.8 mm)
+
+  // Janela da luz
+  sketch janela_plano on xz(d) { outline = slot(from: [-4.5 mm, 10 mm], to: [4.5 mm, 10 mm], width: 5 mm) }
+  janela = cut(janela_plano, depth: frente + 1 mm)
+
+  // USB-C de carga, virado para baixo
+  sketch usb_plano on xy(parede + 1 mm) { outline = circle(d: usb_furo, center: [-7 mm, -18 mm]) }
+  usb = cut(usb_plano, depth: parede + 1 mm)
+
+  // Saída de som do buzzer, também para baixo
+  sketch som_plano on xy(parede + 3 mm) { outline = repeat(slot(from: [0, -13 mm], to: [0, -24 mm], width: 1.8 mm), at: row(from: [6.5 mm, 0], to: [16.5 mm, 0], count: 4)) }
+  som = cut(som_plano, depth: parede + 3 mm)
+
+  // Parafuso que prende a caixa no suporte de parede
+  sketch trava_plano on xy(3 mm) { outline = circle(d: 3.4 mm, center: [0, -2.7 mm]) }
+  trava = cut(trava_plano, depth: 3 mm)
+
+  // Batentes que encostam na bateria quando a tampa fecha
+  sketch batente_plano on xz(fundo + 20.8 mm) { outline = repeat(rect(12 mm, 2 mm), at: [[-18.5 mm, 78 mm], [-18.5 mm, 112 mm]]) }
+  batentes = extrude(batente_plano, d - fundo - 20.8 mm - 1 mm)
+
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1])
+  frame curso = place(origin: [0, -d, botao_z], z: [0, 1, 0], x: [1, 0, 0])
+  frame print_bed = place(origin: [0, -d, h / 2], z: [0, -1, 0], x: [1, 0, 0])
+}

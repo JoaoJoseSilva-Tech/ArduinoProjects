@@ -1,0 +1,32 @@
+partdown 3
+part "Receptor: botão de volume" {
+  material "PLA"
+  color "#e8a03a"
+  made by print(walls: 4, infill: 40)
+  or made by print(walls: 4, infill: 40), material "PETG"
+
+  param diam = 33 mm in 26..34 mm "Diâmetro"
+  param altura = 18 mm in 14..22 mm "Altura"
+  // rough: eixo estriado comum de 6 mm; conferir. Se não servir, use o botão que veio com a peça
+  param eixo = 6.1 mm in 5.8..6.6 mm "Furo do eixo"
+
+  // Disco grande, fácil de girar
+  sketch disco_plano on xy { outline = circle(d: diam) - spin(circle(d: 4 mm, center: [diam / 2 + 1.1 mm, 0]), count: 18) }
+  disco = extrude(disco_plano, altura)
+  borda = chamfer(edges(disco.top, disco.sides), 1.2 mm)
+  // Vão para a porca do potenciômetro
+  sketch vao_plano on disco.bottom { outline = circle(d: diam - 7 mm) - circle(d: 12 mm) }
+  vao = cut(vao_plano, depth: altura - 3 mm)
+  sketch porca_plano on disco.bottom { outline = circle(d: 13 mm) }
+  porca = cut(porca_plano, depth: 5.5 mm)
+  furo = hole(disco.bottom, at: [0, 0], d: eixo, depth: altura - 2 mm)
+  // Fendas que deixam o miolo abrir e agarrar o eixo
+  sketch fendas_plano on disco.bottom { outline = rect(13 mm, 1.2 mm) + rect(1.2 mm, 13 mm) }
+  fendas = cut(fendas_plano, depth: altura - 5 mm)
+  // Marca de posição
+  sketch marca_plano on disco.top { outline = slot(from: [0, 7 mm], to: [0, 13 mm], width: 2 mm) }
+  marca = cut(marca_plano, depth: 0.8 mm)
+
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1])
+  frame print_bed = place(disco.top, at: [0, 0])
+}

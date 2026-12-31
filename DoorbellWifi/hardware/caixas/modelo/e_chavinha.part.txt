@@ -1,0 +1,28 @@
+partdown 3
+part "Emissor: base da chavinha" {
+  use c = part("e_caixa.part")
+  material "PETG"
+  color "#cfcdc6"
+  made by print(walls: 4, infill: 100)
+  or made by print(process: "SLS"), material "PA12"
+
+  // rough: chavinha do kit de 6 x 6 mm, corpo de 3,5 mm e 5 mm com o pino; conferir a peça real
+  param chave = 6.3 mm in 6..12.6 mm "Lado da chavinha, com folga"
+  param base_t = 3 mm in 2.4..4 mm "Espessura da base"
+  let s = c.d - 17.4 mm
+  let z0 = c.botao_z
+
+  // Ponte que cede um pouco se alguém apertar com força
+  sketch ponte_plano on xz(s - base_t) { outline = slot(from: [-15.5 mm, z0], to: [15.5 mm, z0], width: 11 mm) }
+  ponte = extrude(ponte_plano, base_t)
+  // Moldura que centraliza a chavinha
+  sketch moldura_plano on xz(s - 0.5 mm) { outline = rect(chave + 4 mm, chave + 4 mm, center: [0, z0], corner: 1 mm) - rect(chave, chave, center: [0, z0]) }
+  moldura = extrude(moldura_plano, 2 mm)
+  // Passagem das 4 pernas
+  sketch pernas_plano on xz(s) { outline = repeat(rect(2.2 mm, 7 mm), at: [[-3 mm, z0], [3 mm, z0]]) }
+  pernas = cut(pernas_plano, depth: base_t)
+  parafusos = hole(ponte.back, at: [[-15.5 mm, z0], [15.5 mm, z0]], d: 3.4 mm, countersink_d: 6.4 mm)
+
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1])
+  frame print_bed = place(origin: [0, -(s - base_t), z0], z: [0, 1, 0], x: [1, 0, 0])
+}

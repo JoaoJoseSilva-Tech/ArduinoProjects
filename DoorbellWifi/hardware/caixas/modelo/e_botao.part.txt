@@ -1,0 +1,37 @@
+partdown 3
+part "Emissor: botão" {
+  use c = part("e_caixa.part")
+  material "PETG"
+  color "#e8a03a"
+  made by print(walls: 4, infill: 40)
+  or made by print(process: "SLS"), material "PA12"
+
+  let z0 = c.botao_z
+  let f = c.d
+
+  // Disco grande, fácil de achar e apertar
+  sketch disco_plano on xz(f - 3.6 mm) { outline = circle(d: c.botao_d, center: [0, z0]) }
+  disco = extrude(disco_plano, 4.8 mm)
+  borda = chamfer(edges(disco.end, disco.sides), 1.2 mm)
+  // Encosto que bate na gola e limita o curso
+  sketch encosto_plano on xz(f - 4.5 mm) { outline = circle(d: 15 mm, center: [0, z0]) }
+  encosto = extrude(encosto_plano, 2 mm)
+  // Haste que atravessa a caixa
+  sketch haste_plano on xz(f - 9.7 mm) { outline = circle(d: 8 mm, center: [0, z0]) }
+  haste = extrude(haste_plano, 6 mm)
+  sketch furo_plano on xz(f - 1.4 mm) { outline = circle(d: c.furo_m3, center: [0, z0]) }
+  furo = cut(furo_plano, depth: 8.3 mm)
+
+  // Desenho do sino, em baixo relevo
+  sketch sino_plano on xz(f + 1.2 mm) {
+    corpo = path([-6.5 mm, z0 - 4 mm], line([6.5 mm, z0 - 4 mm]), line([4.6 mm, z0 - 1 mm]), line([4.6 mm, z0 + 2 mm]), arc([-4.6 mm, z0 + 2 mm], through: [0, z0 + 6.6 mm]), line([-4.6 mm, z0 - 1 mm]))
+    badalo = path([-2.2 mm, z0 - 5.2 mm], arc([2.2 mm, z0 - 5.2 mm], through: [0, z0 - 7.4 mm]))
+    topo = circle(d: 2.4 mm, center: [0, z0 + 7 mm])
+    outline = corpo + badalo + topo
+  }
+  sino = cut(sino_plano, depth: 0.8 mm)
+
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1])
+  frame curso = place(origin: [0, -f, z0], z: [0, 1, 0], x: [1, 0, 0])
+  frame print_bed = place(origin: [0, -(f + 1.2 mm), z0], z: [0, -1, 0], x: [1, 0, 0])
+}

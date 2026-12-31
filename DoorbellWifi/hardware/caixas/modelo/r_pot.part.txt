@@ -1,0 +1,14 @@
+partdown 3
+part "Potenciômetro 10k" {
+  mass 12 g
+  color "#b9a468"
+  bought
+  // rough: tipo comum de 16 mm com eixo de 20; conferir
+  sketch corpo_plano on xy { outline = circle(d: 17 mm) + rect(13 mm, 14 mm, center: [0, -8 mm]) }
+  corpo = extrude(corpo_plano, 9 mm)
+  sketch rosca_plano on xy { outline = circle(d: 7 mm) }
+  rosca = extrude(rosca_plano, 7 mm, down: true)
+  sketch eixo_plano on xy { outline = circle(d: 6 mm) }
+  eixo = extrude(eixo_plano, 19 mm, down: true)
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

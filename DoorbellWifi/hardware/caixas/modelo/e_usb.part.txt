@@ -1,0 +1,18 @@
+partdown 3
+part "USB-C de painel" {
+  use c = part("e_caixa.part")
+  mass 8 g
+  color "#26282b"
+  bought
+  // rough: diâmetro segue o furo da caixa; comprimento e porca estimados pela foto
+  sketch aba_plano on xy(-2.5 mm) { outline = circle(d: 16 mm, center: [-7 mm, -18 mm]) }
+  aba = extrude(aba_plano, 2.5 mm)
+  sketch rosca_plano on xy(-1 mm) { outline = circle(d: c.usb_furo - 0.4 mm, center: [-7 mm, -18 mm]) }
+  rosca = extrude(rosca_plano, 21 mm)
+  sketch porca_plano on xy(c.parede) { outline = move(ngon(6, across: 15 mm), by: [-7 mm, -18 mm]) }
+  porca = extrude(porca_plano, 3 mm)
+  color porca "#b9bdc2"
+  sketch boca_plano on aba.bottom { outline = slot(from: [-10 mm, 18 mm], to: [-4 mm, 18 mm], width: 3 mm) }
+  boca = cut(boca_plano, depth: 6 mm)
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

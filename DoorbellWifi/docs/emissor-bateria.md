@@ -125,7 +125,7 @@ Não precisa regravar: o programa atual já funcionou no power bank. Ele ainda n
 **Resultado em 31/12/2026:** bateria com 3,48 V em repouso na véspera; 3,4 V nos trilhos com o emissor ligado; **5 de 5 toques chegaram ao receptor**.
 
 **Para gravar programa depois:** bateria **fora** do suporte antes de ligar o USB do C3. O próximo passo é o programa que dorme entre os toques
-(branch `emissor-bateria`).
+(branch `emissor-bateria`); para desfazer, ver [Voltar para a versão que funciona](voltar-versao.md).
 
 ## Depois da carga
 

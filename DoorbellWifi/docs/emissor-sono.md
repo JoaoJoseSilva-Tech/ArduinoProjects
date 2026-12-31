@@ -51,7 +51,7 @@ Se um dia a placa não aparecer no PC porque está dormindo: segurar BOOT, ligar
 | Medir a tensão antes e depois da noite | Quase igual |
 
 **Resultados em 31/12/2026:** toques na bateria, todos entregues, segundo João. Demora para tocar, botão preso por 40 s e bipes sozinhos: ainda sem
-registro. Noite na bateria: começou por volta das 18:11.
+registro. Noite na bateria: começou por volta das 18:11, com 3,4 V nos trilhos.
 
 **Limite conhecido:** o LED vermelho de energia da SuperMini fica sempre aceso e gasta cerca de 1 mA (estimado, a medir). Sozinho, ele levaria a
 bateria a uns 2 meses. Para durar mais, será preciso retirá-lo.

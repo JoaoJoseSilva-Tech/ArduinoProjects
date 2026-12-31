@@ -1,0 +1,24 @@
+partdown 3
+part "Emissor: janela da luz" {
+  use c = part("e_caixa.part")
+  material "PETG"
+  color "#ffffff"
+  made by print(walls: 3, infill: 100)
+  or made by print(process: "SLA"), material "Resin" (density: 1180 kg/m3)
+
+  // Aba que cola por dentro da caixa
+  let f = c.d
+  sketch aba_plano on xz(f - c.frente - 1.4 mm) { outline = slot(from: [-4.5 mm, 10 mm], to: [4.5 mm, 10 mm], width: 8.4 mm) }
+  aba = extrude(aba_plano, 1.4 mm)
+  // Parte que aparece na frente
+  sketch lente_plano on xz(f - c.frente - 0.5 mm) { outline = slot(from: [-4.5 mm, 10 mm], to: [4.5 mm, 10 mm], width: 4.6 mm) }
+  lente = extrude(lente_plano, c.frente + 0.5 mm)
+  // Tubo que segura o LED de 5 mm
+  sketch tubo_plano on xz(f - c.frente - 6.5 mm) { outline = circle(d: 7.6 mm, center: [0, 10 mm]) }
+  tubo = extrude(tubo_plano, 6 mm)
+  sketch led_plano on xz(f - 1.4 mm) { outline = circle(d: 5.3 mm, center: [0, 10 mm]) }
+  led = cut(led_plano, depth: c.frente + 5.1 mm)
+
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1])
+  frame print_bed = place(origin: [0, -f, 10 mm], z: [0, -1, 0], x: [1, 0, 0])
+}

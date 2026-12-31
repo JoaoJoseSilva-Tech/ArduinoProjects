@@ -1,0 +1,26 @@
+partdown 3
+part "Placa do receptor (0.2)" {
+  use t = part("r_tampa.part")
+  use c = part("r_caixa.part")
+  material "FR4" (density: 1850 kg/m3)
+  color "#1f6b4a"
+  bought
+  // rough: volumes simples; altura dos soquetes estimada
+  let s = c.tampa_t + t.apoio
+  sketch chapa_plano on xz(s) { outline = rect(t.placa_l, 49 mm, center: [t.px - t.placa_l / 2, t.pz + 24.5 mm]) - repeat(circle(d: 2.7 mm), at: t.furos_placa) }
+  chapa = extrude(chapa_plano, 1.6 mm)
+  sketch esp_plano on xz(s + 1 mm) { outline = rect(30 mm, 55 mm, center: [t.px - 15.5 mm, t.pz + 27.8 mm]) }
+  esp = extrude(esp_plano, 14.5 mm)
+  color esp "#22262b"
+  sketch amp_plano on xz(s + 1 mm) { outline = rect(19 mm, 17 mm, center: [t.px - 41.2 mm, t.pz + 39.5 mm]) }
+  amp = extrude(amp_plano, 12 mm)
+  color amp "#5b3b8c"
+  sketch cap_plano on xz(s + 1 mm) { outline = rect(10 mm, 25 mm, center: [t.px - 36.4 mm, t.pz + 16.5 mm]) }
+  cap = extrude(cap_plano, 11 mm)
+  color cap "#3b4048"
+  // Plugue do cabo da fonte, por dentro da caixa
+  sketch plugue_plano on xz(s + 7.5 mm) { outline = rect(12 mm, 25 mm, center: [t.px - 15.5 mm, t.pz - 11.5 mm]) }
+  plugue = extrude(plugue_plano, 7 mm)
+  color plugue "#dcdcdc"
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

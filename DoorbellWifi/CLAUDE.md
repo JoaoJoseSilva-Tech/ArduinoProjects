@@ -37,8 +37,8 @@ Ao mudar um pino: atualizar o `placa_*.h`, este arquivo, o `README.md` e o `hard
 - `firmware/comum/include/secrets.h` — **nunca versionar** (está no `.gitignore`). Só para testes de desenvolvimento: os sketches de teste não usam e o firmware final guarda os dados na flash (página + pareamento).
 - `firmware/emissor/` e `firmware/receptor/` — um projeto PlatformIO por placa. Pinos do emissor em `emissor/include/placa_emissor.h`; pinos e leitura do volume do receptor em `include/placa_receptor.h`.
 - `firmware/receptor/testes/` — testes separados, gravados com `-e teste_bancada`, `-e teste_anel` ou `-e teste_toques`; `-e teste_volume` é o teste de bancada no volume máximo. Som alto só com a fonte de 5 V/2 A.
-- `hardware/` — links do Cirkit, `img/` (esquemas e protoboard exportados do Cirkit; reexportar quando o desenho mudar), `protoboard-campainha.html` (montagem furo a furo), orçamento (a planilha viva é a do Google Drive).
-- `docs/ambiente.md` (remontar o ambiente), `docs/montagem-e-testes.md` (roteiro de bancada), `docs/configuracao-e-pareamento.md` (fluxo de Wi-Fi e pareamento), `docs/emissor-montagem.md` (emissor montado: solda, fios, erros, resultados), `docs/emissor-bateria.md` (carregador, bateria e primeira carga), `docs/receptor-montagem.md` (receptor), `docs/pagina-wifi.md` (código da página, bloco a bloco), `docs/pareamento-e-toque.md` (conversa entre as placas, bloco a bloco), `docs/projeto-original.pdf`.
+- `hardware/` — links do Cirkit, `img/` (esquemas e protoboard exportados do Cirkit; reexportar quando o desenho mudar), `protoboard-campainha.html` (montagem furo a furo), `caixas/` (cópia do modelo 3D e peça de teste; atualizar junto com o modelo), orçamento (a planilha viva é a do Google Drive).
+- `docs/ambiente.md` (remontar o ambiente), `docs/montagem-e-testes.md` (roteiro de bancada), `docs/configuracao-e-pareamento.md` (fluxo de Wi-Fi e pareamento), `docs/emissor-montagem.md` (emissor montado: solda, fios, erros, resultados), `docs/emissor-bateria.md` (carregador, bateria e primeira carga), `docs/receptor-montagem.md` (receptor), `docs/pagina-wifi.md` (código da página, bloco a bloco), `docs/pareamento-e-toque.md` (conversa entre as placas, bloco a bloco), `docs/voltar-versao.md` (o que está em cada placa e como regravar a versão que funciona), `docs/projeto-original.pdf`.
 
 ## Tópicos MQTT
 - `campainha/toque` — emissor publica `{"id":"portao","seq":N,"bat_mv":3280,"ass":"..."}`, assinado com a chave do par; receptor confere e toca.
@@ -52,7 +52,7 @@ py -m platformio run -d firmware/emissor -t upload      # gravar (C3: se falhar,
 py -m platformio device monitor -b 115200               # monitor serial
 py -m platformio run -d firmware/receptor               # idem para o receptor
 ```
-- Plataforma fixada em `espressif32 @ ~9.0.0` (core Arduino-ESP32 4.x). Nesse core o I2S é `ESP_I2S.h` (`I2SClass`); `driver/i2s.h` não existe.
+- Plataforma fixada em `espressif32 @ 9.0.0` (core Arduino-ESP32 4.x). Nesse core o I2S é `ESP_I2S.h` (`I2SClass`); `driver/i2s.h` não existe.
 - C3 usa `-D ARDUINO_USB_MODE=1 -D ARDUINO_USB_CDC_ON_BOOT=1` (Serial pela USB nativa).
 - Primeira compilação baixa ~1 GB de toolchain em `%USERPROFILE%\.platformio` e leva uns 10 min.
 - Antes de commitar mudança de firmware, compilar **as duas** placas.

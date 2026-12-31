@@ -1,0 +1,41 @@
+partdown 3
+part "Receptor: tampa traseira" {
+  use c = part("r_caixa.part")
+  material "PLA"
+  color "#cfcdc6"
+  made by print(walls: 4, infill: 25)
+  or made by print(walls: 4, infill: 25), material "PETG"
+
+  param folga = 0.3 mm in 0.2..0.5 mm "Folga em volta da tampa"
+  param placa_l = 51.6 mm in 48..60 mm "Placa: largura"
+  param apoio = 5 mm in 4..8 mm "Altura dos apoios da placa"
+  // Canto direito e borda de baixo da placa, vistos de frente
+  let px = 61 mm
+  let pz = 36 mm
+  let furos_placa = [[px - 8 mm, pz + 44 mm], [px - 7 mm, pz + 5 mm], [px - 47.8 mm, pz + 3.4 mm], [px - 47.8 mm, pz + 27.4 mm]]
+
+  // Chapa que fecha a caixa
+  sketch chapa_plano on xz { outline = rect(c.w - 2 * c.miolo - 2 * folga, c.h - 2 * c.miolo - 2 * folga, center: [0, c.h / 2], corner: c.canto - c.miolo - folga) }
+  chapa = extrude(chapa_plano, c.tampa_t)
+  parafusos = hole(chapa.back, at: [[-c.bx, c.bz], [c.bx, c.bz], [-c.bx, c.h - c.bz], [c.bx, c.h - c.bz]], d: 3.4 mm, countersink_d: 6 mm)
+
+  // Apoios da placa, com furo para M2,5
+  sketch apoios_plano on xz(c.tampa_t - 0.5 mm) { outline = repeat(circle(d: 6 mm), at: furos_placa) }
+  apoios = extrude(apoios_plano, apoio + 0.5 mm)
+  sketch apoios_furos on xz(c.tampa_t + apoio) { outline = repeat(circle(d: 2.1 mm), at: furos_placa) }
+  furos_apoios = cut(apoios_furos, depth: apoio + 1.5 mm)
+
+  // Dois furos de chave para pendurar na parede
+  sketch chaves_plano on xz(c.tampa_t) { outline = repeat(circle(d: 9 mm, center: [0, 46 mm]) + slot(from: [0, 46 mm], to: [0, 55 mm], width: 4.4 mm), at: [[-66 mm, 0], [67 mm, 0]]) }
+  chaves = cut(chaves_plano)
+
+  // Passagem do cabo da fonte e furos para uma abraçadeira de náilon
+  sketch cabo_plano on xz(c.tampa_t) { outline = slot(from: [45.5 mm, 0], to: [45.5 mm, 8 mm], width: 5.4 mm) + repeat(rect(2 mm, 4.5 mm), at: [[40 mm, 14 mm], [51 mm, 14 mm]]) }
+  cabo = cut(cabo_plano)
+  // Respiro no alto, atrás da placa
+  sketch respiro_plano on xz(c.tampa_t) { outline = repeat(slot(from: [0, 70 mm], to: [0, 82 mm], width: 2 mm), at: row(from: [20 mm, 0], to: [44 mm, 0], count: 7)) }
+  respiro = cut(respiro_plano)
+
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1])
+  frame print_bed = place(origin: [0, 0, c.h / 2], z: [0, 1, 0], x: [1, 0, 0])
+}

@@ -1,0 +1,66 @@
+partdown 3
+part "Emissor: tampa traseira" {
+  use c = part("e_caixa.part")
+  material "PETG"
+  color "#cfcdc6"
+  made by print(walls: 4, infill: 30)
+  or made by print(process: "SLS"), material "PA12"
+
+  param folga = 0.3 mm in 0.2..0.5 mm "Folga em volta da tampa"
+  param placa_l = 31 mm in 28..36 mm "Placa: largura"
+  param placa_c = 61.4 mm in 55..70 mm "Placa: comprimento"
+  param bat_l = 20.6 mm in 19..23 mm "Suporte da bateria: largura"
+  param bat_c = 75.6 mm in 72..80 mm "Suporte da bateria: comprimento"
+  let px = -6 mm
+  let pz = 56 mm
+  let bz0 = 54 mm
+  let bxd = -7.9 mm
+  let s1 = c.fundo
+
+  // Chapa que fecha a caixa
+  sketch chapa_plano on xz(c.vao_suporte) { outline = rect(c.w - 2 * c.miolo - 2 * folga, c.h - 2 * c.miolo - 2 * folga, center: [0, c.h / 2], corner: c.canto - c.miolo - folga) }
+  chapa = extrude(chapa_plano, c.tampa_t)
+
+  // Bolso cego do gancho: não abre passagem para dentro
+  sketch bolso_fora on xz(s1 - 0.5 mm) { outline = rect(16 mm, 15 mm, center: [0, 125.5 mm]) }
+  bolso = extrude(bolso_fora, 5 mm)
+  sketch bolso_entrada on xz(c.vao_suporte + 5.8 mm) { outline = rect(13.6 mm, 7.1 mm, center: [0, 122.95 mm]) }
+  entrada = cut(bolso_entrada, depth: 5.8 mm)
+  sketch bolso_alto on xz(c.vao_suporte + 5.8 mm) { outline = rect(13.6 mm, 11.8 mm, center: [0, 125.3 mm]) }
+  vao_gancho = cut(bolso_alto, depth: 3.9 mm)
+
+  // Parafusos M3 de cabeça escareada
+  parafusos = hole(chapa.back, at: [[-c.bx, c.bz], [c.bx, c.bz], [-c.bx, c.h - c.bz], [c.bx, c.h - c.bz]], d: 3.4 mm, countersink_d: 6.4 mm)
+
+  // Berço da bateria: do outro lado quem segura é a parede da caixa
+  sketch berco_plano on xz(s1 - 0.5 mm) {
+    fora = rect(bat_l + 2 mm, bat_c + 3 mm, center: [bxd - bat_l / 2, bz0 + bat_c / 2])
+    dentro = rect(bat_l, bat_c, center: [bxd - bat_l / 2, bz0 + bat_c / 2])
+    lado_aberto = rect(30 mm, bat_c - 24 mm, center: [bxd - bat_l / 2, bz0 + bat_c / 2])
+    esquerda = rect(20 mm, 110 mm, center: [bxd - 6.5 mm - 10 mm, bz0 + bat_c / 2])
+    outline = (fora - dentro - lado_aberto - esquerda)
+  }
+  berco = extrude(berco_plano, 9 mm)
+
+  // Apoios da placa, só nos cantos
+  sketch apoios_plano on xz(s1 - 0.5 mm) { outline = repeat(rect(3 mm, 5 mm), at: [[px + 1.5 mm, pz + 2.5 mm], [px + placa_l - 1.5 mm, pz + 2.5 mm], [px + 1.5 mm, pz + placa_c - 2.5 mm], [px + placa_l - 1.5 mm, pz + placa_c - 2.5 mm]]) }
+  apoios = extrude(apoios_plano, 4.5 mm)
+  // Guias dos lados da placa
+  sketch guias_plano on xz(s1 - 0.5 mm) { outline = repeat(rect(1.6 mm, 8 mm), at: [[px + placa_l + 1.1 mm, pz + 12 mm], [px + placa_l + 1.1 mm, pz + placa_c - 12 mm]]) }
+  guias = extrude(guias_plano, 6.5 mm)
+  // Garra de baixo: a placa entra inclinada aqui
+  sketch garra_plano on yz(px + 1 mm) { outline = polygon([[-(s1 - 0.5 mm), pz - 0.3 mm], [-(s1 + 5.9 mm), pz - 0.3 mm], [-(s1 + 6.6 mm), pz + 0.8 mm], [-(s1 + 7.6 mm), pz + 0.8 mm], [-(s1 + 7.6 mm), pz - 2.3 mm], [-(s1 - 0.5 mm), pz - 2.3 mm]]) }
+  garra = extrude(garra_plano, 7 mm)
+  // Coluna do parafuso que prende a placa em cima
+  sketch pino_plano on xz(s1 - 0.5 mm) { outline = circle(d: 7 mm, center: [15 mm, pz + placa_c + 3.9 mm]) }
+  pino = extrude(pino_plano, 6 mm)
+  pino_furo = hole(pino.end, at: [15 mm, pz + placa_c + 3.9 mm], d: c.furo_m3, depth: 7 mm)
+
+  // Coluna do módulo do buzzer
+  sketch buzzer_plano on xz(s1 - 0.5 mm) { outline = circle(d: 6.5 mm, center: [12 mm, 24.5 mm]) + rect(12 mm, 3 mm, center: [12 mm, 37 mm]) }
+  buzzer = extrude(buzzer_plano, 2.5 mm)
+  buzzer_furo = hole(buzzer.end, at: [12 mm, 24.5 mm], d: c.furo_m3, depth: 4 mm)
+
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1])
+  frame print_bed = place(origin: [0, -c.vao_suporte, c.h / 2], z: [0, 1, 0], x: [1, 0, 0])
+}

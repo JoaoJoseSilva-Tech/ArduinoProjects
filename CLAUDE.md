@@ -15,7 +15,7 @@ Projeto novo: criar a pasta com `README.md`, `CLAUDE.md`, `firmware/`, `hardware
 - Ler o `CLAUDE.md` e o `README.md` do projeto antes de mexer.
 - Firmware em **PlatformIO**: cada placa é um projeto em `<projeto>/firmware/<placa>/`; configuração compartilhada entre placas do mesmo projeto em `<projeto>/firmware/comum/include/`.
 - PlatformIO Core instalado por usuário (`py -m pip install --user platformio`, registrado no `_setup`). Usar `py -m platformio ...` (o `pio` pode não estar no PATH). Compilar: `py -m platformio run -d <pasta-da-placa>`.
-- Fixar a versão da plataforma no `platformio.ini` (ex.: `espressif32 @ ~9.0.0`) e compilar todas as placas do projeto antes de commitar.
+- Fixar a versão da plataforma no `platformio.ini` (ex.: `espressif32 @ 9.0.0`) e compilar todas as placas do projeto antes de commitar.
 - `secrets.h` **nunca** vai para o Git (está no `.gitignore`); manter o `secrets.example.h` em dia quando surgir um segredo novo. Nunca escrever senhas reais em `.md`, código ou commit.
 - Mudou pino, componente ou decisão de projeto: atualizar `README.md`, `hardware/README.md` e o `CLAUDE.md` do projeto no mesmo commit.
 - Documentação e comentários em pt-BR.

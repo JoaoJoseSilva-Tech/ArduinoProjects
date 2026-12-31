@@ -96,7 +96,8 @@ perto do fim, então o alerta de 3,05 V chega meio em cima da hora.
 |---|---|
 | ![Esquema do emissor](hardware/img/emissor-esquema.png) | ![Esquema do receptor](hardware/img/receptor-esquema.png) |
 
-Pinagem detalhada, links do Cirkit, protoboard de bancada (com imagem) e orçamento: [`hardware/`](hardware/).
+Pinagem detalhada, links do Cirkit, protoboard de bancada (com imagem) e orçamento: [`hardware/`](hardware/). Caixas 3D: [`hardware/caixas/`](hardware/caixas/).
+Deu problema depois de gravar? [Voltar para a versão que funciona](docs/voltar-versao.md).
 
 ## Estrutura da pasta
 

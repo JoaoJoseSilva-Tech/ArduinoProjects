@@ -103,6 +103,6 @@ As duas compilações devem terminar com `SUCCESS`.
 
 ## Versões
 
-A plataforma está fixada em `espressif32 @ ~9.0.0` (core Arduino-ESP32 4.x) no `platformio.ini` de cada placa,
+A plataforma está fixada em `espressif32 @ 9.0.0` (core Arduino-ESP32 4.x) no `platformio.ini` de cada placa,
 para uma atualização não quebrar a compilação. Nesse core o I2S é a biblioteca `ESP_I2S` (o antigo
 `driver/i2s.h` não existe mais). Para subir de versão, troque nos dois `platformio.ini` e compile os dois.

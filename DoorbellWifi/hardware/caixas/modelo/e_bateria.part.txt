@@ -1,0 +1,14 @@
+partdown 3
+part "Suporte com bateria 18650" {
+  use t = part("e_tampa.part")
+  use c = part("e_caixa.part")
+  mass 60 g
+  color "#2f7d5b"
+  bought
+  sketch base_plano on xz(c.fundo) { outline = rect(20 mm, 75 mm, center: [t.bxd - t.bat_l / 2, t.bz0 + t.bat_c / 2]) }
+  suporte = extrude(base_plano, 11 mm)
+  color suporte "#25282c"
+  sketch pilha_plano on xy(t.bz0 + 5.3 mm) { outline = circle(d: 18.4 mm, center: [t.bxd - t.bat_l / 2, -(c.fundo + 10.8 mm)]) }
+  pilha = extrude(pilha_plano, 65 mm)
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

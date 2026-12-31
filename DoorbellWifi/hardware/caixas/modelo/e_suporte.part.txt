@@ -1,0 +1,39 @@
+partdown 3
+part "Emissor: suporte de parede" {
+  use c = part("e_caixa.part")
+  material "PETG"
+  color "#cfcdc6"
+  made by print(walls: 4, infill: 40)
+  or made by print(process: "SLS"), material "PA12"
+
+  param folga = 0.5 mm in 0.3..1 mm "Folga em volta"
+  param bucha = 4.5 mm in 3.5..5.5 mm "Furo dos parafusos da parede"
+
+  // Chapa que fica presa na parede, escondida dentro da caixa
+  sketch chapa_plano on xz { outline = rect(c.w - 2 * c.miolo - 2 * folga, c.h - 2 * c.miolo - 2 * folga, center: [0, c.h / 2], corner: c.canto - c.miolo - folga) }
+  chapa = extrude(chapa_plano, 5 mm)
+
+  // Folga embaixo para erguer a caixa 3,4 mm na hora de encaixar
+  corte_baixo = cut(below: xy(c.miolo + 4 mm))
+
+  // Gancho: a caixa encaixa por cima e desce
+  sketch gancho_plano on yz(-6 mm) { outline = polygon([[-4 mm, 123 mm], [-10.6 mm, 123 mm], [-10.6 mm, 129.6 mm], [-7.7 mm, 129.6 mm], [-7.7 mm, 126.3 mm], [-4 mm, 126.3 mm]]) }
+  gancho = extrude(gancho_plano, 12 mm)
+
+  // Parafusos da parede, em rasgos para acertar o prumo
+  sketch rasgos_plano on xz(5 mm) { outline = slot(from: [-3 mm, 104 mm], to: [3 mm, 104 mm], width: bucha) + slot(from: [0, 47 mm], to: [0, 53 mm], width: bucha) }
+  rasgos = cut(rasgos_plano)
+  sketch cabecas_plano on xz(5 mm) { outline = slot(from: [-3 mm, 104 mm], to: [3 mm, 104 mm], width: bucha * 2.2) + slot(from: [0, 47 mm], to: [0, 53 mm], width: bucha * 2.2) }
+  cabecas = cut(cabecas_plano, depth: 3 mm)
+
+  // Janela que economiza plástico
+  sketch janela_plano on xz(5 mm) { outline = rect(34 mm, 28 mm, center: [0, 78 mm], corner: 6 mm) }
+  janela = cut(janela_plano)
+
+  // Furo do parafuso M3 que trava a caixa por baixo
+  sketch trava_plano on xy(14 mm) { outline = circle(d: 2.6 mm, center: [0, -2.7 mm]) }
+  trava = cut(trava_plano, depth: 14 mm)
+
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1])
+  frame print_bed = place(origin: [0, 0, c.h / 2], z: [0, 1, 0], x: [1, 0, 0])
+}

@@ -1,0 +1,13 @@
+partdown 3
+part "Anel de 12 LEDs" {
+  use f = part("r_difusor.part")
+  mass 8 g
+  color "#22262b"
+  bought
+  sketch plano on xy { outline = circle(d: f.anel_d) - circle(d: 35 mm) }
+  anel = extrude(plano, 1.6 mm)
+  sketch leds_plano on xy { leds = spin(rect(5 mm, 5 mm, center: [21.25 mm, 0]), count: 12) }
+  leds = extrude(leds_plano, 1.6 mm, down: true)
+  color leds "#f4f1e6"
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

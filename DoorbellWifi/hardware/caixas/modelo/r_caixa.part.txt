@@ -1,0 +1,84 @@
+partdown 3
+part "Receptor: caixa" {
+  material "PLA"
+  color "#eceae4"
+  made by print(walls: 4, infill: 20)
+  or made by print(walls: 4, infill: 20), material "PETG"
+
+  param w = 156 mm in 150..190 mm "Largura"
+  param h = 96 mm in 94..120 mm "Altura"
+  param d = 46 mm in 44..70 mm "Profundidade"
+  param canto = 22 mm in 14..28 mm "Raio dos cantos"
+  param parede = 2.8 mm in 2.4..4 mm "Parede"
+  param frente = 2.8 mm in 2.4..4 mm "Espessura da frente"
+  // rough: diâmetro medido com régua; espessura da borda estimada
+  param falante_d = 75 mm in 70..80 mm "Diâmetro de fora do alto-falante"
+  param falante_borda = 4 mm in 1..8 mm "Espessura da borda do alto-falante"
+  param anel_z = 48 mm in 44..60 mm "Altura do centro da luz e do volume"
+  param furo_m3 = 2.6 mm in 2.4..4.2 mm "Furo para parafuso M3 no plástico"
+
+  let tampa_t = 3 mm
+  let miolo = 1.4 mm
+  let fx = -31 mm
+  let ax = 44 mm
+  let abertura = 54.6 mm
+  let bx = w / 2 - canto + (canto - parede - 2.8 mm) * 0.7071
+  let bz = canto - (canto - parede - 2.8 mm) * 0.7071
+  let garras = [[fx - 30.6 mm, anel_z - 30.6 mm], [fx + 30.6 mm, anel_z - 30.6 mm], [fx - 30.6 mm, anel_z + 30.6 mm], [fx + 30.6 mm, anel_z + 30.6 mm]]
+  let orelhas = [[ax - 23.4 mm, anel_z - 23.4 mm], [ax + 23.4 mm, anel_z - 23.4 mm], [ax - 23.4 mm, anel_z + 23.4 mm], [ax + 23.4 mm, anel_z + 23.4 mm]]
+
+  // Bloco de fora
+  sketch contorno on xz { outline = rect(w, h, center: [0, h / 2], corner: canto) }
+  corpo = extrude(contorno, d)
+  borda = chamfer(edges(corpo.front, corpo.sides), 2.4 mm)
+
+  // Espaço das peças
+  sketch miolo_plano on xz(d - frente) { outline = rect(w - 2 * parede, h - 2 * parede, center: [0, h / 2], corner: canto - parede) }
+  interior = cut(miolo_plano, depth: d - frente)
+  // Rebaixo da tampa, que fica rente atrás
+  sketch rebaixo_plano on xz(tampa_t) { outline = rect(w - 2 * miolo, h - 2 * miolo, center: [0, h / 2], corner: canto - miolo) }
+  rebaixo = cut(rebaixo_plano, depth: tampa_t)
+
+  // Colunas dos parafusos da tampa
+  sketch colunas_plano on xz(tampa_t) { outline = repeat(circle(d: 7.4 mm), at: [[bx, bz], [-bx, bz], [bx, h - bz], [-bx, h - bz]]) }
+  colunas = extrude(colunas_plano, d - tampa_t - 1.5 mm)
+  sketch furos_tampa_plano on xz(tampa_t + 12 mm) { outline = repeat(circle(d: furo_m3), at: [[bx, bz], [-bx, bz], [bx, h - bz], [-bx, h - bz]]) }
+  furos_tampa = cut(furos_tampa_plano, depth: 12 mm)
+
+  // Grade do alto-falante, bem aberta para o som sair alto
+  let g = (falante_d - 13 mm) / 12
+  sketch grade_plano on xz(d) {
+    furo = circle(d: 3.4 mm, center: [fx, anel_z])
+    outline = furo + repeat(furo, at: ring(center: [0, 0], d: 2 * g, count: 6)) + repeat(furo, at: ring(center: [0, 0], d: 4 * g, count: 12)) + repeat(furo, at: ring(center: [0, 0], d: 6 * g, count: 18)) + repeat(furo, at: ring(center: [0, 0], d: 8 * g, count: 24)) + repeat(furo, at: ring(center: [0, 0], d: 10 * g, count: 30)) + repeat(furo, at: ring(center: [0, 0], d: 12 * g, count: 36))
+  }
+  grade = cut(grade_plano, depth: frente + 1 mm)
+  // Aro que centraliza o alto-falante
+  sketch aro_plano on xz(d - frente - 2.5 mm) { outline = circle(d: falante_d + 4.6 mm, center: [fx, anel_z]) - circle(d: falante_d + 1.6 mm, center: [fx, anel_z]) }
+  aro = extrude(aro_plano, 3 mm)
+  // Colunas da presilha do alto-falante, um pouco mais baixas que a borda para apertar
+  sketch garras_plano on xz(d - frente - falante_borda + 0.4 mm) { outline = repeat(circle(d: 7.4 mm), at: garras) }
+  colunas_falante = extrude(garras_plano, falante_borda - 0.4 mm + 0.5 mm)
+  sketch garras_furos on xz(d - 1.2 mm) { outline = repeat(circle(d: furo_m3), at: garras) }
+  furos_falante = cut(garras_furos, depth: 12 mm)
+
+  // Abertura redonda da luz, com um rebaixo cônico por dentro que segura o difusor
+  sketch luz_plano on xz(d) { outline = circle(d: abertura, center: [ax, anel_z]) }
+  luz = cut(luz_plano, depth: frente + 1 mm)
+  sketch encosto_perfil on yz(ax) { bisel = polygon([[-(d - frente - 0.5 mm), anel_z + abertura / 2 - 2 mm], [-(d - frente - 0.5 mm), anel_z + abertura / 2 + 2.3 mm], [-(d - frente + 1.8 mm), anel_z + abertura / 2], [-(d - frente + 1.8 mm), anel_z + abertura / 2 - 2 mm]]) }
+  encosto_luz = cut(encosto_perfil, axis: x, at: anel_z)
+  // Colunas da trava do anel
+  sketch orelhas_plano on xz(d - 9.4 mm) { outline = repeat(circle(d: 7.4 mm), at: orelhas) }
+  colunas_anel = extrude(orelhas_plano, 9.4 mm - frente + 0.5 mm)
+  sketch orelhas_furos on xz(d - 1.2 mm) { outline = repeat(circle(d: furo_m3), at: orelhas) }
+  furos_anel = cut(orelhas_furos, depth: 9 mm)
+
+  // Respiro por baixo, na região da placa
+  sketch respiro_plano on xy(parede + 1 mm) { outline = repeat(slot(from: [0, -12 mm], to: [0, -30 mm], width: 2 mm), at: row(from: [14 mm, 0], to: [44 mm, 0], count: 7)) }
+  respiro = cut(respiro_plano, depth: parede + 1 mm)
+  // Saída do cabo da fonte, para o fio descer rente à parede
+  sketch cabo_plano on xy(parede + 1 mm) { outline = rect(5.4 mm, 6 mm, center: [45.5 mm, -3 mm]) }
+  cabo = cut(cabo_plano, depth: parede + 1 mm)
+
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1])
+  frame print_bed = place(origin: [0, -d, h / 2], z: [0, -1, 0], x: [1, 0, 0])
+}

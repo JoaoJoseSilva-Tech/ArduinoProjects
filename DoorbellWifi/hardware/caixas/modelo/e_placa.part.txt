@@ -1,0 +1,26 @@
+partdown 3
+part "Placa do emissor (0.2)" {
+  use t = part("e_tampa.part")
+  material "FR4" (density: 1850 kg/m3)
+  color "#1f6b4a"
+  bought
+  // rough: volumes simples; altura dos soquetes e dos módulos estimada
+  let s = t.s1 + 4 mm
+  let x0 = t.px
+  let z0 = t.pz
+  sketch chapa_plano on xz(s) { outline = rect(t.placa_l, t.placa_c, center: [x0 + t.placa_l / 2, z0 + t.placa_c / 2]) }
+  chapa = extrude(chapa_plano, 1.6 mm)
+  // ESP32-C3 sobre soquetes
+  sketch c3_plano on xz(s + 1 mm) { outline = rect(22.5 mm, 18 mm, center: [x0 + 19.3 mm, z0 + 9.5 mm]) }
+  c3 = extrude(c3_plano, 14.5 mm)
+  color c3 "#22262b"
+  // Carregador TP5000
+  sketch tp_plano on xz(s + 1 mm) { outline = rect(30 mm, 15 mm, center: [x0 + 15.5 mm, z0 + 26.7 mm]) }
+  tp = extrude(tp_plano, 6.5 mm)
+  color tp "#22262b"
+  // Dois capacitores deitados
+  sketch cap_plano on xz(s + 1 mm) { outline = repeat(rect(25 mm, 10 mm), at: [[x0 + 17 mm, z0 + 40 mm], [x0 + 17 mm, z0 + 50.3 mm]]) }
+  caps = extrude(cap_plano, 11 mm)
+  color caps "#3b4048"
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

@@ -1,0 +1,19 @@
+{"title": "Try it", "about": "Aperte o botão do portão e veja o receptor chamar", "show": "world", "format": "4.160", "physics": 8, "result": "illustrated",
+ "place": {"like": "hallway", "wall": 0},
+ "design": {"fixed": true, "at": [0, 0, "1200 mm"], "hollow": ["emissor.caixa", "receptor.caixa"]},
+ "joints": {"emissor.j_botao": {"spring": "2 N/mm", "damping": "0.02 Ns/mm"}},
+ "grips": {"emissor.botao": {"kind": "finger", "at": [0, "-39.2 mm", "37 mm"], "from": [0, -1, 0]}},
+ "camera": {"from": ["12 deg", "8 deg"], "at": ["75 mm", 0, "1262 mm"], "span": "460 mm"},
+ "sounds": {"dimdom": [
+   {"wave": "sine", "t": [0, "1.5 s", "3 s"], "for": "0.6 s", "frequency": "988 Hz", "level": [0.35, 0]},
+   {"wave": "sine", "t": ["0.5 s", "2 s", "3.5 s"], "for": "0.8 s", "frequency": "784 Hz", "level": [0.35, 0]}]},
+ "electronics": {
+  "sensors": {"curso": {"joint": "emissor.j_botao"}},
+  "loop": {"aperto": "curso > 0.5 mm", "tocando": "since(aperto) < 4.5 s", "aceso": "tocando * (mod(time, 1.5 s) < 1 s)"},
+  "outputs": [
+   {"change": "receptor.difusor", "when": "aceso", "glow": 1, "color": "#ffb030"},
+   {"change": "emissor.luz", "when": "tocando", "glow": 1, "color": "#ffb030"},
+   {"sound": "dimdom", "when": "aperto"}]},
+ "scenes": [
+  {"title": "Tocar a campainha", "duration": "7 s", "expect": ["design stays upright"], "inputs": ["emissor.caixa.botao_z = 37 mm", "emissor.caixa.d = 38 mm"],
+   "steps": [{"t": 0, "for": "0.1 s", "change": "teste", "opacity": 0}, {"t": "1 s", "for": "0.6 s", "drive": "emissor.j_botao", "to": "0.9 mm", "grip": "emissor.botao", "button": "Tocar"}]}]}

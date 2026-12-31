@@ -1,0 +1,16 @@
+partdown 3
+part "Emissor: trava do botão" {
+  use c = part("e_caixa.part")
+  material "PETG"
+  color "#cfcdc6"
+  made by print(walls: 4, infill: 100)
+  or made by print(process: "SLS"), material "PA12"
+
+  // Arruela presa na ponta da haste: segura o botão e aperta a chavinha
+  sketch disco_plano on xz(c.d - 12.2 mm) { outline = circle(d: 13 mm, center: [0, c.botao_z]) }
+  disco = extrude(disco_plano, 2.5 mm)
+  furo = hole(disco.start, at: [0, c.botao_z], d: 3.3 mm, countersink_d: 6.2 mm)
+
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1])
+  frame print_bed = place(disco.end, at: [0, c.botao_z])
+}

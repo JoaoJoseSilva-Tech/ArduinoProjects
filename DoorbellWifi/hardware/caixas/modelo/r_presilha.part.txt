@@ -1,0 +1,19 @@
+partdown 3
+part "Receptor: presilha do alto-falante" {
+  use c = part("r_caixa.part")
+  material "PLA"
+  color "#cfcdc6"
+  made by print(walls: 4, infill: 40)
+  or made by print(walls: 4, infill: 40), material "PETG"
+
+  // Aro que aperta a borda do alto-falante por trás
+  sketch plano on xy {
+    aro = circle(d: c.falante_d + 1 mm)
+    bracos = slot(from: [-30.6 mm, -30.6 mm], to: [30.6 mm, 30.6 mm], width: 9 mm) + slot(from: [-30.6 mm, 30.6 mm], to: [30.6 mm, -30.6 mm], width: 9 mm)
+    furos = repeat(circle(d: 3.4 mm), at: [[30.6 mm, 30.6 mm], [-30.6 mm, 30.6 mm], [30.6 mm, -30.6 mm], [-30.6 mm, -30.6 mm]])
+    outline = aro + bracos - circle(d: c.falante_d - 6 mm) - furos
+  }
+  presilha = extrude(plano, 3 mm)
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1])
+  frame print_bed = place(presilha.bottom, at: [0, 0])
+}

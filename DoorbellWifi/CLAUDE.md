@@ -52,7 +52,7 @@ py -m platformio run -d firmware/emissor -t upload      # gravar (C3: se falhar,
 py -m platformio device monitor -b 115200               # monitor serial
 py -m platformio run -d firmware/receptor               # idem para o receptor
 ```
-- Plataforma fixada em `espressif32 @ ~9.0.0` (core Arduino-ESP32 4.x). Nesse core o I2S é `ESP_I2S.h` (`I2SClass`); `driver/i2s.h` não existe.
+- Plataforma fixada em `espressif32 @ 9.0.0` (core Arduino-ESP32 4.x). Nesse core o I2S é `ESP_I2S.h` (`I2SClass`); `driver/i2s.h` não existe.
 - C3 usa `-D ARDUINO_USB_MODE=1 -D ARDUINO_USB_CDC_ON_BOOT=1` (Serial pela USB nativa).
 - Primeira compilação baixa ~1 GB de toolchain em `%USERPROFILE%\.platformio` e leva uns 10 min.
 - Antes de commitar mudança de firmware, compilar **as duas** placas.

@@ -11,7 +11,9 @@ emissor na bateria: 5 de 5 toques.
 | Receptor (ESP32 DevKit) | `54d2f6d` | `diagnostico` |
 
 - Os dois commits fazem parte da história da `main`, então não se perdem mesmo que alguma branch seja apagada.
-- A pasta do emissor na `main` é idêntica à do `87aeebb`.
+- Para voltar o emissor, usar o commit `6f3c384`: é o mesmo programa do `87aeebb`, com as versões da plataforma e das bibliotecas fixadas.
+- Conferido em 31/12/2026 no PC do João: o `6f3c384` compila sem erros nem avisos para as duas placas. Ainda não foi regravado.
+- Versões usadas: PlatformIO Core 6.2.0, `espressif32` 9.0.0, PubSubClient 2.8.0, PicoMQTT 1.3.0, Adafruit NeoPixel 1.16.0.
 - **No receptor, para o uso normal, prefira a `main` no ambiente padrão.** O `diagnostico` serve para achar travamentos e não reinicia sozinho. Não
   gravar o ambiente padrão do `54d2f6d`: nele a vigia tinha um erro que podia reiniciar a placa sem motivo (corrigido na `main`).
 
@@ -24,12 +26,12 @@ Os comandos criam uma pasta separada, então nada do trabalho atual é apagado. 
 git fetch
 
 # Emissor
-git worktree add ..\volta-emissor 87aeebb
+git worktree add ..\volta-emissor 6f3c384
 py -m platformio run -d ..\volta-emissor\DoorbellWifi\firmware\emissor -e emissor -t upload
 
-# Receptor
-git worktree add ..\volta-receptor 54d2f6d
-py -m platformio run -d ..\volta-receptor\DoorbellWifi\firmware\receptor -e diagnostico -t upload
+# Receptor (com a correção da vigia)
+git worktree add ..\volta-receptor 6f3c384
+py -m platformio run -d ..\volta-receptor\DoorbellWifi\firmware\receptor -e receptor -t upload
 ```
 
 Se as duas placas estiverem ligadas, acrescentar a porta certa: `--upload-port COM6` (emissor) ou `--upload-port COM7` (receptor). A porta pode mudar

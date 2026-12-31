@@ -1,7 +1,7 @@
 # O emissor dorme entre os toques: o código explicado
 
-> **Situação (28/12/2026):** escrito e em teste de compilação. **Ainda não gravado na placa.** Só gravar depois que o emissor tocar bem na bateria com o
-> programa atual (ver [`emissor-bateria.md`](emissor-bateria.md)).
+> **Situação (31/12/2026):** gravado no emissor às 18:05 (commit `440ddcb`) e aprovado por João na bateria: todos os toques chegaram. Começou o teste
+> de uma noite inteira na bateria. Falta medir o consumo. Para desfazer: [Voltar para a versão que funciona](voltar-versao.md).
 
 Acordado o tempo todo, o emissor esvazia a bateria em poucos dias. No sono profundo (*deep sleep*), a placa desliga quase tudo e só vigia o botão.
 A meta é durar meses; o consumo real ainda precisa ser medido.
@@ -49,6 +49,9 @@ Se um dia a placa não aparecer no PC porque está dormindo: segurar BOOT, ligar
 | Segurar 40 s | Não fica apitando; depois de soltar e esperar 1 minuto, volta a tocar |
 | Deixar uma noite e apertar | Toca, sem parear de novo |
 | Medir a tensão antes e depois da noite | Quase igual |
+
+**Resultados em 31/12/2026:** toques na bateria, todos entregues, segundo João. Demora para tocar, botão preso por 40 s e bipes sozinhos: ainda sem
+registro. Noite na bateria: começou por volta das 18:11.
 
 **Limite conhecido:** o LED vermelho de energia da SuperMini fica sempre aceso e gasta cerca de 1 mA (estimado, a medir). Sozinho, ele levaria a
 bateria a uns 2 meses. Para durar mais, será preciso retirá-lo.

@@ -7,7 +7,7 @@ Projetos de Arduino/ESP32 do João, um por pasta, cada um com seu próprio `CLAU
 ## Projetos
 | Pasta | O quê | Situação |
 |---|---|---|
-| `DoorbellWifi` | Campainha Wi-Fi + MQTT para idosos (botão a bateria no portão + receptores com voz e luz) | Protótipo funcionando na bancada, falta a bateria; ver `DoorbellWifi/CLAUDE.md` |
+| `DoorbellWifi` | Campainha Wi-Fi + MQTT para idosos (botão a bateria no portão + receptores com voz e luz) | Protótipo funcionando na bancada, com o emissor na bateria; falta o deep sleep; ver `DoorbellWifi/CLAUDE.md` |
 
 Projeto novo: criar a pasta com `README.md`, `CLAUDE.md`, `firmware/`, `hardware/`, `docs/` (modelo: `DoorbellWifi`) e registrar na tabela acima e no `README.md` da raiz.
 

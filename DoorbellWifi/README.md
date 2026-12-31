@@ -5,9 +5,9 @@ Campainha sem fio para uma casa com idosos. Um **botão no portão**, alimentado
 Usa o Wi-Fi que a casa já tem, então atravessa várias paredes (o que um rádio 433 MHz ou o ESP-NOW
 ponto a ponto não garantem).
 
-> **Situação (27/12/2026): protótipo funcionando.** Emissor e receptor montados na protoboard, pareados e testados pelo João: o botão toca a
-> campainha pelo Wi-Fi em uns 0,3 s, com a melodia repetida 3 vezes, luz no anel e página para configurar. O emissor ainda usa USB ou power bank:
-> **falta a bateria**. Uma falha de conexão em 26/12 ficou [sem causa confirmada](docs/pareamento-e-toque.md) e está em observação.
+> **Situação (31/12/2026): protótipo funcionando, com o emissor na bateria.** Emissor e receptor montados na protoboard, pareados e testados pelo João: o botão toca a
+> campainha pelo Wi-Fi em uns 0,3 s, com a melodia repetida 3 vezes, luz no anel e página para configurar. Na bateria, foram 5 de 5 toques;
+> **falta o programa que dorme entre os toques**, para ela durar meses. Uma falha de conexão em 26/12 ficou [sem causa confirmada](docs/pareamento-e-toque.md) e está em observação.
 
 ## Como funciona
 

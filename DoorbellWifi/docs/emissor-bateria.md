@@ -1,7 +1,7 @@
 # Bateria do emissor: conferir e dar a primeira carga
 
-> **Situação (27/12/2026):** carregador TP5000 conferido sem bateria. bateria e suporte também conferidos. **Primeira carga ainda não feita.** O conector
-> USB-C de painel fica para depois: a primeira carga usa o USB-C do próprio módulo. O emissor **não** entra nesta etapa: aqui são só o carregador, o suporte e a bateria.
+> **Situação (31/12/2026): emissor funcionando na bateria**, na protoboard: 5 de 5 toques entregues, com 3,4 V nos trilhos. Falta o programa que dorme
+> entre os toques; sem ele, a bateria dura poucos dias. O conector USB-C de painel fica para depois.
 
 ## O carregador, conferido em 27/12/2026
 
@@ -121,6 +121,8 @@ Não precisa regravar: o programa atual já funcionou no power bank. Ele ainda n
 | Nada, nem bipe | Bateria sem contato ou jumper no trilho errado |
 | 1 bipe e depois nada, ou um bipe ao apertar e a placa recomeça | Tensão caindo no pico do Wi-Fi: mau contato no suporte |
 | 1 bipe longo | O emissor não falou com o receptor: ver se ele está ligado |
+
+**Resultado em 31/12/2026:** bateria com 3,48 V em repouso na véspera; 3,4 V nos trilhos com o emissor ligado; **5 de 5 toques chegaram ao receptor**.
 
 **Para gravar programa depois:** bateria **fora** do suporte antes de ligar o USB do C3. O próximo passo é o programa que dorme entre os toques
 (branch `emissor-bateria`).

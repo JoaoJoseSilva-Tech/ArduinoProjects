@@ -53,5 +53,22 @@ Se um dia a placa não aparecer no PC porque está dormindo: segurar BOOT, ligar
 **Resultados em 31/12/2026:** toques na bateria, todos entregues, segundo João. Demora para tocar, botão preso por 40 s e bipes sozinhos: ainda sem
 registro. Noite na bateria: começou por volta das 18:11, com 3,4 V nos trilhos.
 
+## Buzzer: conferir em 01/01/2027
+
+João acha que não ouviu o buzzer em 31/12, com a placa na bateria. Pela leitura do código, ele deve apitar ao acordar. Pode ser que a campainha, tocando
+ao mesmo tempo, tenha coberto os bipes. O teste não precisa gravar nada:
+
+1. Primeiro, com o receptor ligado, apertar uma vez: é o teste da noite.
+2. **Tirar o receptor da tomada**, esperar uns 10 s e apertar o botão, com o ouvido perto do emissor.
+3. Esperado: **1 bipe curto** logo ao apertar e, uns 20 s depois, **1 bipe longo** (não achou o receptor).
+4. Ligar o receptor de novo.
+
+| Resultado | Próximo passo |
+|---|---|
+| Os dois bipes | Buzzer bom; a campainha cobria o som |
+| Nenhum bipe na bateria | Tirar a bateria, ligar o USB e apertar de novo |
+| Bipe só no USB | Rever o destravamento do pino em `sono.cpp` e a tensão no VCC do buzzer |
+| Mudo também no USB | Fios do buzzer: VCC em f20, sinal em f21 (GPIO 5) e GND em f22; se estiverem firmes, gravar `teste_bancada` |
+
 **Limite conhecido:** o LED vermelho de energia da SuperMini fica sempre aceso e gasta cerca de 1 mA (estimado, a medir). Sozinho, ele levaria a
 bateria a uns 2 meses. Para durar mais, será preciso retirá-lo.

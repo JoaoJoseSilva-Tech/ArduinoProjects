@@ -13,8 +13,8 @@ part "Emissor: caixa" {
   param frente = 2.6 mm in 2..4 mm "Espessura da frente"
   param botao_z = 37 mm in 36..45 mm "Altura do centro do botão"
   param botao_d = 34 mm in 28..36 mm "Diâmetro do botão"
-  // rough: medida com régua (1 cm); confirmar com a peça de teste antes de imprimir
-  param usb_furo = 10.4 mm in 9.5..13.5 mm "Furo do USB-C de painel"
+  // Confirmado pelo João na peça de teste impressa em 31/12/2026: 11 mm
+  param usb_furo = 11 mm in 9.5..13.5 mm "Furo do USB-C de painel"
   param furo_m3 = 2.6 mm in 2.4..4.2 mm "Furo para parafuso M3 no plástico"
 
   // Distâncias a partir da parede
@@ -68,7 +68,7 @@ part "Emissor: caixa" {
   janela = cut(janela_plano, depth: frente + 1 mm)
 
   // USB-C de carga, virado para baixo
-  sketch usb_plano on xy(parede + 1 mm) { outline = circle(d: usb_furo, center: [-7 mm, -18 mm]) }
+  sketch usb_plano on xy(parede + 1 mm) { outline = circle(d: usb_furo, center: [-6 mm, -18 mm]) }
   usb = cut(usb_plano, depth: parede + 1 mm)
 
   // Saída de som do buzzer, também para baixo

@@ -4,15 +4,17 @@ part "USB-C de painel" {
   mass 8 g
   color "#26282b"
   bought
-  // rough: diâmetro segue o furo da caixa; comprimento e porca estimados pela foto
-  sketch aba_plano on xy(-2.5 mm) { outline = circle(d: 16 mm, center: [-7 mm, -18 mm]) }
+  // rough: medidas tiradas das fotos do conector na peça de teste, com os furos dela como escala
+  // Aba e tampinha de borracha, com a tira e a lingueta no sentido parede-frente
+  sketch aba_plano on xy(-2.5 mm) { outline = circle(d: 16 mm, center: [-6 mm, -18 mm]) }
   aba = extrude(aba_plano, 2.5 mm)
-  sketch rosca_plano on xy(-1 mm) { outline = circle(d: c.usb_furo - 0.4 mm, center: [-7 mm, -18 mm]) }
-  rosca = extrude(rosca_plano, 21 mm)
-  sketch porca_plano on xy(c.parede) { outline = move(ngon(6, across: 15 mm), by: [-7 mm, -18 mm]) }
+  sketch tampinha_plano on xy(-4.5 mm) { outline = circle(d: 15 mm, center: [-6 mm, -18 mm]) + slot(from: [-6 mm, -5 mm], to: [-6 mm, -29 mm], width: 6 mm) }
+  tampinha = extrude(tampinha_plano, 2.2 mm)
+  // Corpo roscado: cerca de 12 mm para dentro da caixa
+  sketch rosca_plano on xy(-1 mm) { outline = circle(d: c.usb_furo - 0.4 mm, center: [-6 mm, -18 mm]) }
+  rosca = extrude(rosca_plano, c.parede + 13 mm)
+  sketch porca_plano on xy(c.parede) { outline = move(ngon(6, across: 15 mm), by: [-6 mm, -18 mm]) }
   porca = extrude(porca_plano, 3 mm)
   color porca "#b9bdc2"
-  sketch boca_plano on aba.bottom { outline = slot(from: [-10 mm, 18 mm], to: [-4 mm, 18 mm], width: 3 mm) }
-  boca = cut(boca_plano, depth: 6 mm)
   frame base = place(origin: [0, 0, 0], z: [0, 0, 1])
 }

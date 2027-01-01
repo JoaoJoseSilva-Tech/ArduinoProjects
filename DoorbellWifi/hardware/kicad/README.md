@@ -52,7 +52,7 @@ O resto repete as ligações da protoboard testada em 26/12/2026.
 | TP5000 | 30 x 15 mm | João mediu; **furos estimados por foto**. A USB-C dele passa uns 2 mm da borda |
 | Buzzer | 35 x 15 mm | João mediu |
 | Alto-falante | 75 mm de diâmetro, 25 mm de profundidade | João mediu |
-| USB-C de painel | rosca de 10 mm de diâmetro | João mediu com régua; confirmar com uma peça de teste impressa. O `conjunto.pdf` ainda usa 12 x 18 mm (estimativa). Redondo, com porca e tampa de borracha, fios vermelho e preto e plugue branco de 2 vias (foto do João, 27/12/2026) |
+| USB-C de painel | furo de 11 mm | Confirmado pelo João na peça de teste impressa (31/12/2026); com a régua ele tinha medido 10 mm. O `conjunto.pdf` ainda usa 12 x 18 mm (estimativa). Redondo, com porca e tampa de borracha, fios vermelho e preto e plugue branco de 2 vias (foto do João, 27/12/2026) |
 
 A distância do primeiro pino até a ponta de cada módulo também é estimada: conferir com o molde.
 

@@ -71,6 +71,9 @@ Faixas de 3 mm nas duas bordas compridas, sem solda por baixo, medidas a partir 
 
 Os furos do TP5000 (22,9 a 38,1 mm) ainda são estimados.
 
+**Reservado para a caixa** (modelo de 31/12/2026), sem solda nem peça por baixo ao desenhar as trilhas: lado da bateria, 28 a 33 e 58 a 61,4 mm;
+lado da antena, 28 a 33 e 56,4 a 61,4 mm; e o primeiro 1 mm da borda de baixo, nos dois lados da placa, onde ficam as garras.
+
 **Plugue do USB-C de painel (pendente):** o J4 tem hoje 2 furos a 2,54 mm. A ideia é trocá-lo pelo encaixe do plugue que já veio
 nos fios. Falta medir a distância entre os dois contatos (passo) e conferir a polaridade do plugue antes de definir a posição do + e do GND.
 

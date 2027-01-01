@@ -1,0 +1,25 @@
+partdown 3
+part "Chave liga/desliga" {
+  use c = part("e_caixa.part")
+  mass 6 g
+  color "#26282b"
+  bought
+  // rough: alavanca mini tipo MTS-101 e capa de borracha M6, medidas de catálogo; conferir a peça comprada
+  let x0 = 10 mm
+  let y0 = -18 mm
+  // Corpo e terminais, com o lado comprido no sentido parede-frente
+  sketch corpo_plano on xy(c.parede) { outline = rect(7.9 mm, 13.2 mm, center: [x0, y0]) }
+  corpo = extrude(corpo_plano, 9.5 mm)
+  sketch terminais_plano on xy(c.parede + 9 mm) { outline = repeat(rect(2 mm, 1 mm), at: [[x0, y0], [x0, y0 - 4.7 mm]]) }
+  terminais = extrude(terminais_plano, 5.2 mm)
+  color terminais "#b9bdc2"
+  // Rosca que atravessa a parede
+  sketch rosca_plano on xy(-5 mm) { outline = circle(d: 6 mm, center: [x0, y0]) }
+  rosca = extrude(rosca_plano, c.parede + 5.5 mm)
+  // Capa de borracha
+  sketch capa_plano on xy(-5 mm) { outline = circle(d: 13.6 mm, center: [x0, y0]) }
+  capa = extrude(capa_plano, 5 mm)
+  sketch ponta_plano on xy(-16 mm) { outline = circle(d: 6 mm, center: [x0, y0]) }
+  ponta = extrude(ponta_plano, 11.5 mm)
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

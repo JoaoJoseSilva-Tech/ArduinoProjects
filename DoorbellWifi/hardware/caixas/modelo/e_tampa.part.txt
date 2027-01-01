@@ -57,9 +57,9 @@ part "Emissor: tampa traseira" {
   pino_furo = hole(pino.end, at: [15 mm, pz + placa_c + 3.9 mm], d: c.furo_m3, depth: 7 mm)
 
   // Coluna do módulo do buzzer
-  sketch buzzer_plano on xz(s1 - 0.5 mm) { outline = circle(d: 6.5 mm, center: [12 mm, 24.5 mm]) + rect(12 mm, 3 mm, center: [12 mm, 37 mm]) }
+  sketch buzzer_plano on xz(s1 - 0.5 mm) { outline = circle(d: 6.5 mm, center: [-19.5 mm, 31.5 mm]) + rect(12 mm, 3 mm, center: [-19.5 mm, 44 mm]) }
   buzzer = extrude(buzzer_plano, 2.5 mm)
-  buzzer_furo = hole(buzzer.end, at: [12 mm, 24.5 mm], d: c.furo_m3, depth: 4 mm)
+  buzzer_furo = hole(buzzer.end, at: [-19.5 mm, 31.5 mm], d: c.furo_m3, depth: 4 mm)
 
   frame base = place(origin: [0, 0, 0], z: [0, 0, 1])
   frame print_bed = place(origin: [0, -c.vao_suporte, c.h / 2], z: [0, 1, 0], x: [1, 0, 0])

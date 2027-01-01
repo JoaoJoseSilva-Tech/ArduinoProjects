@@ -71,6 +71,7 @@ perto do fim, então o alerta de 3,05 V chega meio em cima da hora.
 | Bateria | LiFePO4 IFR18650 3,2 V 1500 mAh + suporte 18650 sem circuito | + no **3V3** (nunca no 5V) |
 | Carregador interno | Módulo TP5000 USB-C **no modo LiFePO4 (3,6 V)** | Saída na bateria |
 | Entrada de carga | Conector USB-C de painel com tampa de borracha | Entrada do TP5000 |
+| Liga/desliga | Alavanca mini tipo MTS-101 (rosca M6) com capa de borracha; ainda a comprar | No fio B+, entre a bateria/TP5000 e a placa |
 | Chave liga/desliga | Simples, de 2 terminais (modelo a escolher) | Entre o + da bateria (B+) e o 3V3. Desligar para carregar e para gravar pela USB |
 | Botão | Pulsador NA | GPIO 4 ↔ GND |
 | Buzzer | Módulo buzzer ativo MH-FMD 3,3–5 V | Sinal no GPIO 5 (apita em LOW) |

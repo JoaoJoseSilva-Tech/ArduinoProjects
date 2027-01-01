@@ -1,6 +1,6 @@
 # Placas impressas da campainha (KiCad)
 
-Rascunho 0.2, de 27/12/2026: **esquemas** e **estudo de posicionamento** das peças. Ainda não há trilhas nem Gerber. **Não encomendar.**
+Rascunho, emissor 0.3 (31/12/2026) e receptor 0.2 (27/12/2026): **esquemas** e **estudo de posicionamento** das peças. Ainda não há trilhas nem Gerber. **Não encomendar.**
 
 | Placa | Abrir no KiCad | Ver sem o KiCad |
 |---|---|---|
@@ -16,8 +16,7 @@ Rascunho 0.2, de 27/12/2026: **esquemas** e **estudo de posicionamento** das pe�
 
 ## O que é provisório
 
-- **Emissor:** bateria, TP5000, USB-C de painel e **JP1**. O JP1 é novo, não existe na protoboard: um jumper que separa a
-  bateria do 3V3 antes de ligar o USB do C3.
+- **Emissor:** USB-C de painel e **chave liga/desliga**, ainda sem teste. Bateria e TP5000 já funcionaram na protoboard em 31/12/2026.
 - **Receptor:** MAX98357A e alto-falante. O volume pode exigir outro amplificador.
 
 O resto repete as ligações da protoboard testada em 26/12/2026.
@@ -28,6 +27,9 @@ O resto repete as ligações da protoboard testada em 26/12/2026.
   A posição da placa dentro da caixa fica livre.
 - **Bateria do emissor ao lado da placa**, (João, 27/12/2026): sobra espaço para os fios, a bateria fica
   longe da antena e do calor do carregador. Suporte medido por ele: 75 x 20 mm, 20 mm de altura com a bateria.
+
+- **Chave liga/desliga no emissor** (João, 31/12/2026): fica na caixa, ligada por dois fios ao conector **J6**, que tomou o lugar do
+  jumper JP1 (mesmos furos, mesma função). Ver [Carga da bateria](#carga-da-bateria).
 
 ## Posicionamento
 
@@ -63,8 +65,11 @@ nos fios. Falta medir a distância entre os dois contatos (passo) e conferir a p
 
 - TP5000 medido pelo João em 27/12/2026, sem bateria: 5,3 V na entrada e **3,54 V na saída**. Está no modo de 3,6 V (LiFePO4)
   com o jumper "A" aberto. **Manter o "A" sem solda.**
-- **Em aberto:** o fim da carga (3,6 V, com erro de 1%) fica no limite do 3V3 do ESP32-C3. Falta decidir se o C3 deve ser separado
-  da bateria durante a carga, o que pode mudar o JP1 e as trilhas. Ver [`emissor-bateria.md`](../../docs/emissor-bateria.md).
+- O fim da carga (3,6 V, com erro de 1%) fica no limite do 3V3 do ESP32-C3. Por isso a **chave** (J6) fica entre o B+ e o 3V3:
+  desligada, corta a bateria de tudo o que usa o 3V3 (C3, buzzer, capacitores e leitura da bateria). A bateria segue ligada direto ao TP5000.
+- **Desligar a chave antes de carregar e antes de ligar o USB do C3.** Ela não faz isso sozinha: com a chave ligada, não há proteção.
+- Com a chave desligada, a campainha não toca. Ligar de novo depois da carga.
+- A chave pode ser de dois terminais, simples. Modelo ainda não escolhido. Ver [`emissor-bateria.md`](../../docs/emissor-bateria.md).
 
 ## Conferência
 

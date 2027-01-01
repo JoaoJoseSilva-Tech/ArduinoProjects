@@ -6,7 +6,7 @@
 | Arquivo | O quê |
 |---|---|
 | `1-teste-furo-usb-c.3mf` | Peça de teste com furos de 10 a 13 mm, para achar o certo do conector USB-C de painel |
-| `modelo/` | Cópia de segurança do modelo editável "Caixas da campainha" (versão de 31/12/2026, furo do USB-C em 11 mm e lugar da chave liga/desliga) |
+| `modelo/` | Cópia de segurança do modelo editável "Caixas da campainha" (versão de 31/12/2026, furo do USB-C em 11 mm, lugar da chave liga/desliga e apoios para a placa do emissor rev. 0.4) |
 
 - `modelo/` está no formato do editor 3D do Claude, onde fica o original (privado, na conta do João). Os `*.part.txt` são as peças, com as medidas
   no começo de cada um; os `*.asm.txt` são os conjuntos. **O Bambu Studio não abre esses arquivos**: as caixas ainda precisam ser exportadas em `.3mf`.

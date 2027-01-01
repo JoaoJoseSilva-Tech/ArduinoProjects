@@ -1,7 +1,7 @@
 (kicad_sch (version 20230121) (generator eeschema)
 (uuid 587f8f8d-74cd-5e4d-afbc-07a499b687e3)
 (paper "A4")
-(title_block (title "Campainha - Emissor (portão)") (date "2026-12-31") (rev "0.3 rascunho") (comment 1 "Ainda sem teste: chave e USB-C de painel. Bateria testada em 31/12/2026")(comment 2 "Restante igual à protoboard testada em 26/12/2026"))
+(title_block (title "Campainha - Emissor (portão)") (date "2026-12-31") (rev "0.4 rascunho") (comment 1 "Ainda sem teste: chave e USB-C de painel. Bateria testada em 31/12/2026")(comment 2 "Restante igual à protoboard testada em 26/12/2026"))
 (lib_symbols
 (symbol "campainha:ESP32-C3_SuperMini" (pin_names (offset 1.016)) (in_bom yes) (on_board yes)
 (property "Reference" "U" (at 0 13.97 0) (effects (font (size 1.27 1.27))))

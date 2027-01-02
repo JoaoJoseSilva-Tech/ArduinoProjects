@@ -160,7 +160,11 @@ Na bateria, o emissor acendeu a luz, esperou 20 s e deu o bipe longo, 3 de 3 vez
 - O receptor tinha mudado de endereço (de `.84` para `.29`), provavelmente ao religar o roteador. No endereço novo, respondia a 10 de 10 pings e, na maioria das
   vezes, ao nome `campainha.local`.
 - Nenhuma conexão abriu: 0 de 10 na porta da página e 0 de 10 na do broker. Até uma porta fechada ficou muda, em vez de recusar.
-- Conclusão: ou o pedido de conexão não chega ao programa de rede da placa, ou a resposta se perde. **Ainda não se sabe se é a placa ou o roteador.**
+- Pacotes avulsos (UDP) **diretos** também ficaram sem resposta, 0 de 10. Ping, inclusive de 1200 bytes, e mensagens **para todos da rede** passaram.
+- Em 26/12 o PC estava no Wi-Fi; em 01/01, no cabo. O sintoma foi o mesmo.
+- Suspeita principal: o roteador perde o tráfego direto para o receptor. Alguns roteadores tratam TCP e UDP diretos por um atalho próprio, e ping e mensagens
+  para todos por outro caminho, o que combina com o quadro. **Não está provado**, e a placa não está descartada.
+- Consequência: na reserva do toque, a parte que deve passar é a enviada **para todos da rede**. O emissor e o receptor já mandam dos dois jeitos.
 
 ### Diário do receptor (branch `monitorar-falha`)
 

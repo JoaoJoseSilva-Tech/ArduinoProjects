@@ -175,9 +175,12 @@ void atenderUdp() {
   if (!tudo && strncmp(pedido, "resumo", 6) != 0) return;
   String parte = resumo();
   const auto mandar = [&]() {
-    if (!udp.beginPacket(quem, porta)) return;
-    udp.print(parte);
-    udp.endPacket();
+    // Para quem pediu e para todos da rede: na falha de 01/01/2027, os pacotes diretos não passavam, mas os "para todos" sim.
+    for (const IPAddress &destino : {quem, WiFi.broadcastIP()}) {
+      if (!udp.beginPacket(destino, porta)) continue;
+      udp.print(parte);
+      udp.endPacket();
+    }
     parte = "";
   };
   for (int i = 0; tudo && i < TOTAL; i++) {

@@ -1,14 +1,14 @@
-// Diário dos últimos toques, guardado na flash. Na bateria não há Monitor Serial: a placa anota o que aconteceu em cada
-// toque e mostra tudo quando é ligada no cabo do PC. Serve para descobrir em que etapa uma entrega falhou.
+// Diário do emissor, guardado na flash. Na bateria não há Monitor Serial: a placa anota quando acordou, o que aconteceu em cada
+// toque e quando voltou a dormir, e mostra tudo ao ser ligada no cabo do PC. Serve para descobrir em que etapa uma entrega falhou.
 #pragma once
 #include <Arduino.h>
 #include "entrega.h"
+#include "sono.h"
 
-// dormiuS: segundos desde o toque anterior (0 = a energia foi ligada depois dele). bateriaMv: antes de ligar o rádio.
-void diarioAnotar(uint32_t seq, uint32_t dormiuS, int bateriaMv, bool entregue, const DetalhesEntrega &d);
+// No começo de tudo, com o número do último toque começado. Se ele não foi anotado, a placa reiniciou no meio dele.
+void diarioAcordar(Acordou motivo, uint32_t seq);
 
-// Ao ligar: se o último toque começou e não foi anotado, a placa reiniciou no meio dele (queda de tensão, por exemplo).
-void diarioConferirInterrompido(uint32_t seq);
-
+void diarioToque(uint32_t seq, int bateriaMv, bool entregue, const DetalhesEntrega &d);  // bateriaMv: antes de ligar o rádio
+void diarioDormir();   // logo antes de dormir
 void diarioApagar();   // num pareamento novo, a contagem de toques recomeça
 void diarioMostrar();  // no Monitor Serial

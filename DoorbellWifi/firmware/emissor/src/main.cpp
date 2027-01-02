@@ -43,7 +43,6 @@ void tocarCampainha() {
   const Atalho atalhoAntes = atalho;
   flash.putUInt("seq", ++seq);  // antes de mandar: um número nunca pode ser usado em dois toques
   const int bateriaMv = lerBateriaMv();
-  const uint32_t paradoS = ultimoToque == 0 ? 0 : (relogioMs() - ultimoToque) / 1000;
   const bool entregue = entregarToque(par, atalho, seq, bateriaMv, TEMPO_ENTREGA_MS);
   if (entregue) {
     bipe(2);
@@ -57,7 +56,7 @@ void tocarCampainha() {
   } else {
     bipeErro();
   }
-  diarioAnotar(seq, paradoS, bateriaMv, entregue, detalhesDaEntrega());  // só depois do aviso: não atrasa a visita
+  diarioToque(seq, bateriaMv, entregue, detalhesDaEntrega());  // só depois do aviso: não atrasa a visita
 }
 
 void parear() {
@@ -94,6 +93,11 @@ void parear() {
   bipe(2);
 }
 
+void irDormir() {
+  diarioDormir();
+  dormir();
+}
+
 // Cuida de um aperto do botão, do começo ao fim.
 void atenderBotao() {
   const uint32_t apertouEm = millis();
@@ -125,6 +129,7 @@ void setup() {
   pareado = flash.getBytes("dados", &par, sizeof(par)) == sizeof(par);
   flash.getBytes("atalho", &atalho, sizeof(atalho));
   seq = flash.getUInt("seq", 0);
+  diarioAcordar(motivo, seq);
 
   if (motivo == Acordou::BOTAO) {
     atenderBotao();
@@ -133,7 +138,6 @@ void setup() {
     delay(2000);                   // tempo para o PC reconhecer a placa, se for ele do outro lado do cabo
     digitalWrite(PINO_LED, LOW);
     Serial.printf("\n[emissor] pronto, %s, bateria %d mV\n", pareado ? "pareado" : "ainda não pareado", lerBateriaMv());
-    diarioConferirInterrompido(seq);
     if (caboDoPc()) diarioMostrar();
   }
 }
@@ -143,11 +147,11 @@ void loop() {
     // Confirma por meio segundo: a USB pode falhar por um instante.
     const uint32_t desde = millis();
     while (!caboDoPc() && !botaoApertado() && millis() - desde < 500) delay(10);
-    if (!caboDoPc() && !botaoApertado()) dormir();
+    if (!caboDoPc() && !botaoApertado()) irDormir();
   }
   delay(5);
   if (!botaoApertado()) return;
   delay(25);  // o contato treme um pouco ao apertar
   if (botaoApertado()) atenderBotao();
-  if (botaoApertado() && !caboDoPc()) dormir();  // travado
+  if (botaoApertado() && !caboDoPc()) irDormir();  // travado
 }

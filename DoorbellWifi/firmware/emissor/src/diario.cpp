@@ -1,18 +1,23 @@
 #include "diario.h"
 #include <Preferences.h>
 #include <esp_system.h>
+#include "placa_emissor.h"
 
 namespace {
 
-constexpr int TOTAL = 20;  // toques guardados; depois disso, o mais novo entra no lugar do mais velho
+constexpr int TOTAL = 30;  // linhas guardadas; depois disso, a mais nova entra no lugar da mais velha
+
+enum Evento : uint8_t { VAZIA = 0, TOQUE, INTERROMPIDO, LIGOU, SEM_TOQUE };
 
 struct Linha {
-  uint32_t seq;  // 0 = vazia
-  uint32_t dormiuS;
+  uint32_t seq;         // número do toque
+  uint32_t dormiuS;     // quanto dormiu antes de acordar
+  uint32_t acordadaMs;  // quanto ficou acordada até voltar a dormir; 0 = não chegou a dormir
   DetalhesEntrega d;
   uint16_t bateriaMv;
+  uint8_t evento;
   uint8_t entregue;
-  uint8_t reinicio;  // 0 = toque normal; senão, o motivo do reinício que interrompeu o toque (esp_reset_reason)
+  uint8_t reinicio;     // esp_reset_reason(): por que a placa começou de novo
 };
 
 struct Diario {
@@ -21,81 +26,115 @@ struct Diario {
   Linha linhas[TOTAL];
 } diario;
 
-bool lido = false;
+RTC_DATA_ATTR uint64_t dormiuEm = 0;  // sobrevive ao sono; 0 = ainda não dormiu desde que a energia foi ligada
+uint32_t dormiuS = 0;
+bool anotouAlgo = false;  // desde que acordou
 
-void abrir(Preferences &flash) {
-  flash.begin("diario", false);
-  if (lido) return;
-  // Tamanho diferente = primeira vez ou formato antigo: começa vazio.
-  if (flash.getBytes("linhas", &diario, sizeof(diario)) != sizeof(diario) || diario.proxima >= TOTAL) memset(&diario, 0, sizeof(diario));
-  lido = true;
-}
-
-void guardar(const Linha &linha) {
+void salvar() {
   Preferences flash;
-  abrir(flash);
-  diario.linhas[diario.proxima] = linha;
-  diario.proxima = (diario.proxima + 1) % TOTAL;
-  diario.ultimoSeq = linha.seq;
+  flash.begin("diario", false);
   flash.putBytes("linhas", &diario, sizeof(diario));
   flash.end();
 }
 
-}  // namespace
-
-void diarioAnotar(uint32_t seq, uint32_t dormiuS, int bateriaMv, bool entregue, const DetalhesEntrega &d) {
-  Linha linha = {};
-  linha.seq = seq;
-  linha.dormiuS = dormiuS;
-  linha.d = d;
-  linha.bateriaMv = bateriaMv;
-  linha.entregue = entregue;
-  guardar(linha);
+void guardar(Linha linha) {
+  linha.dormiuS = anotouAlgo ? 0 : dormiuS;  // só o primeiro toque depois de acordar vem do sono
+  diario.linhas[diario.proxima] = linha;
+  diario.proxima = (diario.proxima + 1) % TOTAL;
+  anotouAlgo = true;
+  salvar();
 }
 
-void diarioConferirInterrompido(uint32_t seq) {
+const char *nomeDoReinicio(uint8_t motivo) {
+  switch (motivo) {
+    case ESP_RST_POWERON:  return "energia ligada";
+    case ESP_RST_BROWNOUT: return "QUEDA DE TENSÃO";
+    case ESP_RST_PANIC:    return "ERRO no programa";
+    case ESP_RST_INT_WDT:
+    case ESP_RST_TASK_WDT:
+    case ESP_RST_WDT:      return "programa travado";
+    case ESP_RST_SW:       return "pedido do programa";
+    case ESP_RST_USB:      return "cabo do PC";
+    case ESP_RST_EXT:      return "botão RST";
+    default:               return "outro motivo";
+  }
+}
+
+void mostrarToque(const Linha &l) {
+  const DetalhesEntrega &d = l.d;
+  Serial.printf("toque %lu %s em %u ms | dormiu antes: %lu s | atalho: %s %u ms | do zero: %s %u ms, %u vez(es) | "
+                "conexões %u, abertas %u, pelo nome %u%s | sinal %d dBm canal %u | bateria %u mV, mínimo %u mV",
+                (unsigned long)l.seq, l.entregue ? "ENTREGUE" : "FALHOU", d.totalMs, (unsigned long)l.dormiuS,
+                d.atalhoOk ? "ok" : "não entrou", d.atalhoMs, d.zeroVezes == 0 ? "não precisou" : d.zeroOk ? "ok" : "não entrou",
+                d.zeroMs, d.zeroVezes, d.conexoes, d.abertas, d.nomesAchados, d.ipMudou ? " (receptor mudou de endereço)" : "", d.sinal,
+                d.canal, l.bateriaMv, d.bateriaMinMv);
+}
+
+}  // namespace
+
+void diarioAcordar(Acordou motivo, uint32_t seq) {
   Preferences flash;
-  abrir(flash);
-  if (diario.ultimoSeq == 0 && seq > 0) {  // diário novo: começa a contar daqui
+  flash.begin("diario", false);
+  // Tamanho diferente = primeira vez ou formato antigo: começa vazio, contando a partir do toque atual.
+  if (flash.getBytes("linhas", &diario, sizeof(diario)) != sizeof(diario) || diario.proxima >= TOTAL) {
+    memset(&diario, 0, sizeof(diario));
     diario.ultimoSeq = seq;
-    flash.putBytes("linhas", &diario, sizeof(diario));
   }
   flash.end();
-  if (seq <= diario.ultimoSeq) return;
+  dormiuS = motivo == Acordou::LIGOU || dormiuEm == 0 ? 0 : (relogioMs() - dormiuEm) / 1000;
+  if (motivo != Acordou::LIGOU) return;
+
   Linha linha = {};
   linha.seq = seq;
   linha.reinicio = (uint8_t)esp_reset_reason();
+  linha.bateriaMv = lerBateriaMv();
+  linha.evento = seq > diario.ultimoSeq ? INTERROMPIDO : LIGOU;
+  diario.ultimoSeq = seq;
   guardar(linha);
 }
 
+void diarioToque(uint32_t seq, int bateriaMv, bool entregue, const DetalhesEntrega &d) {
+  Linha linha = {};
+  linha.seq = seq;
+  linha.d = d;
+  linha.bateriaMv = bateriaMv;
+  linha.entregue = entregue;
+  linha.evento = TOQUE;
+  diario.ultimoSeq = seq;
+  guardar(linha);
+}
+
+void diarioDormir() {
+  if (!anotouAlgo) {  // acordou, mas não tocou: contato rápido demais ou aperto repetido em menos de 3 s
+    Linha linha = {};
+    linha.evento = SEM_TOQUE;
+    linha.acordadaMs = millis();
+    guardar(linha);
+  } else {
+    diario.linhas[(diario.proxima + TOTAL - 1) % TOTAL].acordadaMs = millis();
+    salvar();
+  }
+  dormiuEm = relogioMs();
+}
+
 void diarioApagar() {
-  Preferences flash;
-  flash.begin("diario", false);
-  flash.clear();
-  flash.end();
   memset(&diario, 0, sizeof(diario));
-  lido = true;
+  diario.ultimoSeq = 1;  // o toque de teste do pareamento
+  salvar();
 }
 
 void diarioMostrar() {
-  Preferences flash;
-  abrir(flash);
-  flash.end();
-  Serial.println("[diario] últimos toques, do mais velho ao mais novo:");
+  Serial.println("[diario] do mais velho ao mais novo:");
   for (int i = 0; i < TOTAL; i++) {
     const Linha &l = diario.linhas[(diario.proxima + i) % TOTAL];
-    if (l.seq == 0) continue;
-    if (l.reinicio != 0) {
-      Serial.printf("[diario] %lu INTERROMPIDO: a placa reiniciou no meio (motivo %u; %u = queda de tensão, %u = energia retirada e posta)\n", (unsigned long)l.seq,
-                    l.reinicio, (unsigned)ESP_RST_BROWNOUT, (unsigned)ESP_RST_POWERON);
-      continue;
-    }
-    Serial.printf("[diario] %lu %s em %u ms | parado %lu s | atalho: Wi-Fi %s %u ms | do zero: %s %u ms | conexões %u, abertas %u, pelo nome %u%s "
-                  "| sinal %d dBm canal %u | bateria %u mV, mínimo %u mV\n",
-                  (unsigned long)l.seq, l.entregue ? "ENTREGUE" : "FALHOU", l.d.totalMs, (unsigned long)l.dormiuS,
-                  l.d.atalhoOk ? "ok" : "não", l.d.atalhoMs, l.d.zeroVezes == 0 ? "não precisou" : l.d.zeroOk ? "ok" : "não", l.d.zeroMs,
-                  l.d.conexoes, l.d.abertas, l.d.nomesAchados, l.d.ipMudou ? " (receptor mudou de endereço)" : "", l.d.sinal, l.d.canal,
-                  l.bateriaMv, l.d.bateriaMinMv);
+    if (l.evento == VAZIA) continue;
+    Serial.print("[diario] ");
+    if (l.evento == TOQUE) mostrarToque(l);
+    else if (l.evento == INTERROMPIDO) Serial.printf("toque %lu INTERROMPIDO, a placa recomeçou: %s", (unsigned long)l.seq, nomeDoReinicio(l.reinicio));
+    else if (l.evento == LIGOU) Serial.printf("ligou: %s | bateria %u mV", nomeDoReinicio(l.reinicio), l.bateriaMv);
+    else Serial.printf("acordou sem tocar | dormiu antes: %lu s", (unsigned long)l.dormiuS);
+    if (l.acordadaMs > 0) Serial.printf(" | acordada %lu ms e dormiu", (unsigned long)l.acordadaMs);
+    Serial.println();
   }
   Serial.println("[diario] fim");
 }

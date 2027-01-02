@@ -9,6 +9,7 @@
 #include <Arduino.h>
 #include <Preferences.h>
 #include "campainha_config.h"
+#include "diario.h"
 #include "entrega.h"
 #include "pareamento.h"
 #include "placa_emissor.h"
@@ -41,7 +42,10 @@ void tocarCampainha() {
   const DadosPar parAntes = par;
   const Atalho atalhoAntes = atalho;
   flash.putUInt("seq", ++seq);  // antes de mandar: um número nunca pode ser usado em dois toques
-  if (entregarToque(par, atalho, seq, lerBateriaMv(), TEMPO_ENTREGA_MS)) {
+  const int bateriaMv = lerBateriaMv();
+  const uint32_t paradoS = ultimoToque == 0 ? 0 : (relogioMs() - ultimoToque) / 1000;
+  const bool entregue = entregarToque(par, atalho, seq, bateriaMv, TEMPO_ENTREGA_MS);
+  if (entregue) {
     bipe(2);
     // Renovar deixa o rádio ligado mais uns 3 s: de vez em quando basta, e poupa a pilha.
     if (ultimaRenovacao == 0 || relogioMs() - ultimaRenovacao > RENOVAR_ENDERECO_MS) {
@@ -53,6 +57,7 @@ void tocarCampainha() {
   } else {
     bipeErro();
   }
+  diarioAnotar(seq, paradoS, bateriaMv, entregue, detalhesDaEntrega());  // só depois do aviso: não atrasa a visita
 }
 
 void parear() {
@@ -84,6 +89,7 @@ void parear() {
   flash.putBytes("dados", &par, sizeof(par));
   flash.putBytes("atalho", &atalho, sizeof(atalho));
   flash.putUInt("seq", seq);
+  diarioApagar();
   Serial.println("[parear] pronto");
   bipe(2);
 }
@@ -127,6 +133,8 @@ void setup() {
     delay(2000);                   // tempo para o PC reconhecer a placa, se for ele do outro lado do cabo
     digitalWrite(PINO_LED, LOW);
     Serial.printf("\n[emissor] pronto, %s, bateria %d mV\n", pareado ? "pareado" : "ainda não pareado", lerBateriaMv());
+    diarioConferirInterrompido(seq);
+    if (caboDoPc()) diarioMostrar();
   }
 }
 

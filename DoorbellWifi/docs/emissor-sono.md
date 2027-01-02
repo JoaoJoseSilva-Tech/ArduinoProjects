@@ -72,3 +72,20 @@ ao mesmo tempo, tenha coberto os bipes. O teste não precisa gravar nada:
 
 **Limite conhecido:** o LED vermelho de energia da SuperMini fica sempre aceso e gasta cerca de 1 mA (estimado, a medir). Sozinho, ele levaria a
 bateria a uns 2 meses. Para durar mais, será preciso retirá-lo.
+
+## Falha no primeiro toque depois de muito tempo parado (01/01/2027)
+
+**O que João viu:** depois da noite, a bateria estava em 3,33 V (3,4 V na véspera). Com a placa parada por um tempo, o primeiro aperto deixou a luz acesa,
+veio um bipe e a campainha não tocou. Foi preciso repetir. Com toques a cada 30 s, em 31/12, todos chegaram. **Causa ainda não confirmada.**
+
+| Hipótese | Como se reconhece no diário |
+|---|---|
+| O endereço, o canal ou o ponto de acesso guardados não servem mais | Wi-Fi pelo atalho falhou, ou entrou e não abriu conexão |
+| Entra no Wi-Fi, mas o receptor não atende (parecido com a falha de 26/12) | Wi-Fi ok, várias conexões tentadas e nenhuma aberta |
+| A procura do zero não cabe nos 20 s | Wi-Fi do zero lento, com poucas conexões tentadas |
+| A tensão cai quando o rádio liga e a placa reinicia | Toque INTERROMPIDO por queda de tensão, ou mínimo bem abaixo da bateria |
+
+**Diário** (`src/diario.cpp`, branch `emissor-diario`): na bateria não há Monitor Serial, então a placa guarda na flash os últimos 20 toques, com o tempo de
+cada etapa, e mostra tudo ao ser ligada no cabo do PC. Não guarda nome de rede, senha nem chave. O modo de entregar o toque não mudou.
+
+Para ler: **tirar a bateria**, ligar o USB, abrir o Monitor Serial e apertar o RST da placa.

@@ -11,8 +11,23 @@ struct Atalho {
   uint8_t ip[4], roteador[4], mascara[4];  // tudo 0 = ainda não sei
 };
 
+// O que aconteceu na última entrega, para o diário (diario.h).
+struct DetalhesEntrega {
+  uint16_t totalMs;
+  uint16_t atalhoMs, zeroMs;  // quanto levou para entrar no Wi-Fi por cada caminho (ou para desistir)
+  uint16_t bateriaMinMv;      // menor tensão vista com o rádio ligado
+  uint8_t atalhoOk, zeroOk;   // entrou no Wi-Fi?
+  uint8_t zeroVezes;          // tentativas do zero
+  uint8_t conexoes, abertas;  // conexões tentadas com o receptor e quantas ele atendeu
+  uint8_t nomesAchados;       // vezes em que o receptor respondeu pelo nome
+  uint8_t ipMudou;            // o receptor respondeu de outro endereço
+  uint8_t canal;
+  int8_t sinal;               // dBm
+};
+
 // Devolve true só se o receptor confirmou. Pode corrigir o IP (em par) e o atalho, se tiverem mudado.
 bool entregarToque(DadosPar &par, Atalho &atalho, uint32_t seq, int bateriaMv, uint32_t limiteMs);
+const DetalhesEntrega &detalhesDaEntrega();
 
 // Depois do toque, com calma: pede o endereço de novo ao roteador, para ele não dar o nosso a outro aparelho.
 // Desiste se apertarem o botão. Sempre desliga o rádio no fim. Devolve true se o endereço está em dia.

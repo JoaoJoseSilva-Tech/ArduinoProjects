@@ -23,9 +23,21 @@ bool confirmado = false;
 bool enderecoNovo = false;        // esta conexão pediu o endereço ao roteador (não veio do atalho)
 volatile bool temIpNovo = false;  // o Wi-Fi avisa por fora do programa principal
 
+DetalhesEntrega detalhes = {};
+
 uint32_t inicio = 0, limite = 0;
 uint32_t gasto() { return millis() - inicio; }
 bool acabouTempo() { return gasto() >= limite; }
+
+void anotarBateria() {
+  const int mv = lerBateriaMv();
+  if (detalhes.bateriaMinMv == 0 || mv < detalhes.bateriaMinMv) detalhes.bateriaMinMv = mv;
+}
+
+void anotarSinal() {
+  detalhes.canal = WiFi.channel();
+  detalhes.sinal = WiFi.RSSI();
+}
 
 // O receptor respondeu. Só vale se a resposta for exatamente a que ele, com a chave do par, escreveria.
 void aoReceber(char *, uint8_t *dados, unsigned int tamanho) {
@@ -73,18 +85,29 @@ bool conectarPeloAtalho(const DadosPar &par, const Atalho &atalho) {
   if (atalho.canal == 0 || atalho.ip[0] == 0) return false;
   WiFi.config(lerIp(atalho.ip), lerIp(atalho.roteador), lerIp(atalho.mascara));
   WiFi.begin(par.rede, par.senha, atalho.canal, atalho.bssid);
-  return esperarWifi(ATALHO_MS);
+  const uint32_t desde = millis();
+  detalhes.atalhoOk = esperarWifi(ATALHO_MS);
+  detalhes.atalhoMs = millis() - desde;
+  if (detalhes.atalhoOk) anotarSinal();
+  return detalhes.atalhoOk;
 }
 
 bool conectarDoZero(const DadosPar &par) {
   usarDhcp();
   enderecoNovo = true;
+  const uint32_t comeco = millis();
   while (!acabouTempo()) {
+    detalhes.zeroVezes++;
     WiFi.disconnect();
     const uint32_t desde = millis();
     do delay(50); while (WiFi.status() == WL_CONNECTED && millis() - desde < 1000);  // espera soltar de verdade
     WiFi.begin(par.rede, par.senha);
-    if (esperarWifi(NOVA_TENTATIVA_MS)) return true;
+    const bool entrou = esperarWifi(NOVA_TENTATIVA_MS);
+    detalhes.zeroMs = millis() - comeco;
+    if (!entrou) continue;
+    detalhes.zeroOk = true;
+    anotarSinal();
+    return true;
   }
   return false;
 }
@@ -92,10 +115,13 @@ bool conectarDoZero(const DadosPar &par) {
 bool falarCom(IPAddress ip) {
   mqtt.disconnect();
   conexao.stop();
+  anotarBateria();
+  if (detalhes.conexoes < 255) detalhes.conexoes++;
   if (!conexao.connect(ip, MQTT_PORTA_LOCAL, ABRIR_CONEXAO_MS)) {
     Serial.printf("[entrega] %lu ms: o receptor não atendeu\n", (unsigned long)gasto());
     return false;
   }
+  if (detalhes.abertas < 255) detalhes.abertas++;
   mqtt.setServer(ip, MQTT_PORTA_LOCAL);
   mqtt.setSocketTimeout(3);
   mqtt.setCallback(aoReceber);
@@ -119,6 +145,7 @@ bool falarAteConfirmar(DadosPar &par, const char *mensagem, uint32_t tempo) {
   IPAddress ip = lerIp(par.ip);
   for (int tentativa = 1; millis() - desde < tempo && !acabouTempo(); tentativa++) {
     if (falarCom(ip) && mandarToque(mensagem)) {
+      detalhes.ipMudou = lerIp(par.ip) != ip;
       guardarIp(par.ip, ip);
       Serial.printf("[entrega] entregue: Wi-Fi em %lu ms, total %lu ms\n", (unsigned long)tempoWifi, (unsigned long)gasto());
       return true;
@@ -128,7 +155,10 @@ bool falarAteConfirmar(DadosPar &par, const char *mensagem, uint32_t tempo) {
     // O roteador pode ter dado outro endereço ao receptor: pergunta pelo nome.
     if (MDNS.begin("campainha-portao")) {
       const IPAddress achado = MDNS.queryHost(NOME_NA_REDE, 1000);
-      if (achado != IPAddress()) ip = achado;
+      if (achado != IPAddress()) {
+        ip = achado;
+        detalhes.nomesAchados++;
+      }
       MDNS.end();
     }
   }
@@ -144,6 +174,7 @@ bool entregarToque(DadosPar &par, Atalho &atalho, uint32_t seq, int bateriaMv, u
   seqAtual = seq;
   confirmado = false;
   enderecoNovo = false;
+  detalhes = {};
 
   char mensagem[TAM_TEXTO];
   if (!escreverToque(par.chave, seq, bateriaMv, mensagem)) return false;
@@ -161,11 +192,14 @@ bool entregarToque(DadosPar &par, Atalho &atalho, uint32_t seq, int bateriaMv, u
     else if (!falarAteConfirmar(par, mensagem, limite))    Serial.println("[entrega] entrei no Wi-Fi, mas o receptor não respondeu");
   }
   if (confirmado) anotarConexao(atalho);
+  detalhes.totalMs = gasto();
   mqtt.disconnect();
   conexao.stop();
   if (!confirmado) WiFi.disconnect(true);  // desliga o rádio; se entregou, quem desliga é renovarEndereco() ou desligarRadio()
   return confirmado;
 }
+
+const DetalhesEntrega &detalhesDaEntrega() { return detalhes; }
 
 void desligarRadio() { WiFi.disconnect(true); }
 

@@ -5,6 +5,7 @@
 
 namespace {
 
+constexpr uint32_t FORMATO = 2;  // somar 1 sempre que Linha ou DetalhesEntrega mudar: senão, as linhas antigas seriam lidas trocadas
 constexpr int TOTAL = 30;  // linhas guardadas; depois disso, a mais nova entra no lugar da mais velha
 
 enum Evento : uint8_t { VAZIA = 0, TOQUE, INTERROMPIDO, LIGOU, SEM_TOQUE };
@@ -21,6 +22,7 @@ struct Linha {
 };
 
 struct Diario {
+  uint32_t formato;
   uint32_t proxima;
   uint32_t ultimoSeq;  // até que toque o diário está em dia
   Linha linhas[TOTAL];
@@ -75,9 +77,10 @@ void mostrarToque(const Linha &l) {
 void diarioAcordar(Acordou motivo, uint32_t seq) {
   Preferences flash;
   flash.begin("diario", false);
-  // Tamanho diferente = primeira vez ou formato antigo: começa vazio, contando a partir do toque atual.
-  if (flash.getBytes("linhas", &diario, sizeof(diario)) != sizeof(diario) || diario.proxima >= TOTAL) {
+  // Tamanho ou formato diferente = primeira vez ou versão antiga: começa vazio, contando a partir do toque atual.
+  if (flash.getBytes("linhas", &diario, sizeof(diario)) != sizeof(diario) || diario.formato != FORMATO || diario.proxima >= TOTAL) {
     memset(&diario, 0, sizeof(diario));
+    diario.formato = FORMATO;
     diario.ultimoSeq = seq;
   }
   flash.end();
@@ -119,6 +122,7 @@ void diarioDormir() {
 
 void diarioApagar() {
   memset(&diario, 0, sizeof(diario));
+  diario.formato = FORMATO;
   diario.ultimoSeq = 1;  // o toque de teste do pareamento
   salvar();
 }
@@ -135,6 +139,8 @@ void diarioMostrar() {
     else Serial.printf("acordou sem tocar | dormiu antes: %lu s", (unsigned long)l.dormiuS);
     if (l.acordadaMs > 0) Serial.printf(" | acordada %lu ms e dormiu", (unsigned long)l.acordadaMs);
     Serial.println();
+    Serial.flush();  // pela USB da placa, muita coisa de uma vez chega cortada no PC
+    delay(20);
   }
   Serial.println("[diario] fim");
 }

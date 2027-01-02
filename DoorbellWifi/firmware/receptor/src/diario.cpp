@@ -14,6 +14,7 @@
 
 namespace {
 
+constexpr uint32_t FORMATO = 1;  // somar 1 sempre que Linha ou os eventos mudarem
 constexpr int TOTAL = 60;
 constexpr uint32_t GUARDAR_DEPOIS_MS = 3000;  // junta anotações próximas numa gravação só e não atrapalha o som
 
@@ -27,6 +28,7 @@ struct Linha {
 };
 
 struct Diario {
+  uint32_t formato;
   uint32_t proxima;
   Linha linhas[TOTAL];
 } diario;
@@ -196,8 +198,11 @@ void atenderUdp() {
 
 void diarioIniciar() {
   flash.begin("diario", false);
-  // Tamanho diferente = primeira vez ou formato antigo: começa vazio.
-  if (flash.getBytes("linhas", &diario, sizeof(diario)) != sizeof(diario) || diario.proxima >= TOTAL) memset(&diario, 0, sizeof(diario));
+  // Tamanho ou formato diferente = primeira vez ou versão antiga: começa vazio.
+  if (flash.getBytes("linhas", &diario, sizeof(diario)) != sizeof(diario) || diario.formato != FORMATO || diario.proxima >= TOTAL) {
+    memset(&diario, 0, sizeof(diario));
+    diario.formato = FORMATO;
+  }
   diarioAnotar(Evento::LIGOU, 0, (uint16_t)esp_reset_reason());
 }
 

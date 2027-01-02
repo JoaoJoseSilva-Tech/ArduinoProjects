@@ -64,7 +64,7 @@ void mostrarToque(const Linha &l) {
   const DetalhesEntrega &d = l.d;
   Serial.printf("toque %lu %s em %u ms | dormiu antes: %lu s | atalho: %s %u ms | do zero: %s %u ms, %u vez(es) | "
                 "motivo do Wi-Fi %u | conexões %u, abertas %u, toques enviados %u, pelo nome %u%s | sinal %d dBm canal %u | bateria %u mV, mínimo %u mV",
-                (unsigned long)l.seq, l.entregue ? "ENTREGUE" : "FALHOU", d.totalMs, (unsigned long)l.dormiuS,
+                (unsigned long)l.seq, !l.entregue ? "FALHOU" : d.pelaReserva ? "ENTREGUE PELA RESERVA" : "ENTREGUE", d.totalMs, (unsigned long)l.dormiuS,
                 d.atalhoOk ? "ok" : "não entrou", d.atalhoMs, d.zeroVezes == 0 ? "não precisou" : d.zeroOk ? "ok" : "não entrou",
                 d.zeroMs, d.zeroVezes, d.motivoWifi, d.conexoes, d.abertas, d.enviados, d.nomesAchados, d.ipMudou ? " (receptor mudou de endereço)" : "", d.sinal,
                 d.canal, l.bateriaMv, d.bateriaMinMv);

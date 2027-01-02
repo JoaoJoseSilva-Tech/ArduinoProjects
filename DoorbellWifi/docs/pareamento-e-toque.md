@@ -117,7 +117,8 @@ Na manhã de 27/12, com as duas placas religadas, tudo voltou a funcionar, com o
 - As conexões novas nem chegavam à placa. Depois de cada RESET, a primeira passava, e segundos depois paravam.
 - A versão anterior (9255bfb) falhou igual, então os 3 toques não foram a causa.
 - Reiniciar só o receptor não resolveu. Isso aponta mais para o roteador do que para o programa, mas **não há prova**: não se sabe se o
-  roteador reiniciou durante a noite, e o receptor estava na USB do PC, não no carregador.
+  roteador reiniciou sozinho durante a noite. O João não mexeu nele: só guardou as placas e religou de manhã.
+- Às 20:08 o receptor foi tirado da USB do PC e ligado de novo, e às 20:12 a página ainda não abria. Na manhã seguinte, na mesma USB, funcionou.
 
 **O receptor se recupera sozinho?** Neste caso, não. Ele reconecta quando o Wi-Fi cai, e a vigia (`src/vigia.cpp`) reinicia a placa se o
 programa travar. Aqui nenhuma das duas coisas aconteceu.
@@ -131,6 +132,51 @@ A causa da falha continua desconhecida.
 
 **Erro achado na vigia durante a observação:** uma leitura fora de ordem podia dar um "tempo parado" gigante. Na versão de diagnóstico, só apareceu
 no texto; na definitiva, reiniciaria a placa sem motivo. Corrigido em `src/vigia.cpp` antes de a definitiva ser gravada.
+
+## Caminho reserva do toque (proposta, ainda sem teste nas placas)
+
+Na falha acima, o ping passava e as conexões não. O MQTT depende de abrir uma conexão (TCP); o ping, não. A reserva aproveita isso:
+
+1. O emissor tenta o caminho normal. Se funcionar, nada muda.
+2. Se o broker não atender ou não confirmar, ele manda a **mesma mensagem assinada** em pacotes avulsos (**UDP**, porta 1884): um para o endereço do
+   receptor e outro para todos da rede. São rodadas de 0,3 s, alternadas com o caminho normal, até confirmar ou passarem os 20 s.
+3. O receptor confere a assinatura e o contador do mesmo jeito, toca e confirma pelos mesmos dois jeitos. O número repetido não toca de novo.
+4. Ele conta os toques que **só** chegaram pela reserva. A página mostra esse número, que é o aviso de que a rede teve problema. Um caso isolado pode
+   ser só um pacote perdido.
+
+**Por que não reiniciar sozinho:** o emissor dorme, então o receptor não tem como saber que as conexões pararam. E, em 26/12, reiniciar e até
+tirar da USB não resolveu: segundos depois, falhava de novo.
+
+**Limites:** não está provado que os pacotes avulsos passariam naquela falha; só o ping foi visto passando. A página continuaria sem abrir. E, sem Wi-Fi
+nenhum, a reserva também não funciona.
+
+**Testar:** gravar o receptor com `-e simular_falha`, que desliga o broker, e apertar o botão. Deve tocar em cerca de 1 s, com 2 bipes. Isso prova o
+caminho reserva, não a causa da falha. Depois, voltar ao programa normal. **As duas placas precisam da versão nova.**
+
+## A falha voltou em 01/01/2027
+
+Na bateria, o emissor acendeu a luz, esperou 20 s e deu o bipe longo, 3 de 3 vezes. Medido do PC, **por cabo de rede**, enquanto a falha acontecia:
+
+- O receptor tinha mudado de endereço (de `.84` para `.29`), provavelmente ao religar o roteador. No endereço novo, respondia a 10 de 10 pings e, na maioria das
+  vezes, ao nome `campainha.local`.
+- Nenhuma conexão abriu: 0 de 10 na porta da página e 0 de 10 na do broker. Até uma porta fechada ficou muda, em vez de recusar.
+- Conclusão: ou o pedido de conexão não chega ao programa de rede da placa, ou a resposta se perde. **Ainda não se sabe se é a placa ou o roteador.**
+
+### Diário do receptor (branch `monitorar-falha`)
+
+`receptor/src/diario.cpp` guarda na flash as últimas 60 anotações: ligou e por quê, entrou ou caiu do Wi-Fi, endereço, toques (normais, pela reserva e
+recusados) e pareamento. A hora vem da internet. Não guarda nome de rede, senha nem chave.
+
+Conta também os pedidos de conexão que **chegaram** à placa e os que ela **respondeu**. Durante a falha, isso separa os culpados:
+
+| Contadores enquanto se tenta conectar | Onde está o problema |
+|---|---|
+| Pedidos não sobem | Antes da placa: roteador, ou rádio da placa |
+| Pedidos sobem, respostas não | Programa de rede da placa |
+| Os dois sobem | A resposta se perde na volta |
+
+**Ler:** link "Ver o diário" na página, ou Monitor Serial. Como a página não abre durante a falha, na bancada ele também responde por UDP na porta 1885:
+quem manda `resumo` ou `diario` recebe o texto. É sem senha: **apagar a linha `-D DIARIO_UDP` do `platformio.ini` antes de instalar.**
 
 ## O que ainda falta
 

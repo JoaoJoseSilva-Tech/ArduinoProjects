@@ -10,6 +10,7 @@
 #include <Adafruit_NeoPixel.h>
 #include "campainha_config.h"
 #include "cifra.h"
+#include "diario.h"
 #include "pagina.h"
 #include "pareamento.h"
 #include "placa_receptor.h"  // pinos e botão de volume
@@ -81,6 +82,7 @@ void setup() {
   tocadorIniciar(VOLUME_MINIMO);
   if (!cifraIniciar()) Serial.println("[receptor] ERRO ao iniciar a criptografia");
   toqueCarregar();
+  diarioIniciar();
   redeIniciar();
   toqueRemotoIniciar();
   paginaIniciar();
@@ -103,6 +105,8 @@ void loop() {
   pareamentoAtualizar();
   vigiaEtapa("página");
   paginaAtualizar();
+  vigiaEtapa("diário");
+  diarioAtualizar();
   vigiaEtapa("anel");
   atualizarAnel();
   if (const Toque *toque = paginaPediuToque()) tocadorTocar(*toque);  // igual ao de verdade, para avaliar

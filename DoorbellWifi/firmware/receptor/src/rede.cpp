@@ -6,6 +6,7 @@
 #include <esp_mac.h>
 #include <esp_wifi.h>
 #include "campainha_config.h"
+#include "diario.h"
 
 namespace {
 
@@ -122,6 +123,7 @@ void pararTentativa() {
 void aoConectar() {
   tentando = false;
   conectadoDesde = millis();
+  diarioAnotar(Evento::WIFI_ENTROU, (uint32_t)WiFi.localIP());
   Serial.printf("[rede] conectado em \"%s\", endereço %s\n", WiFi.SSID().c_str(), WiFi.localIP().toString().c_str());
   WiFi.setSleep(false);  // de novo, já conectado: com economia de energia, toque e página demoram a responder
   Serial.printf("[rede] sinal %d dBm, economia de energia %s\n", (int)WiFi.RSSI(), WiFi.getSleep() == WIFI_PS_NONE ? "desligada" : "LIGADA");
@@ -183,6 +185,7 @@ void redeAtualizar() {
     fimTentativa = agora;
     MDNS.end();
     Serial.println("[rede] caiu do Wi-Fi da casa");
+    diarioAnotar(Evento::WIFI_CAIU, 0, motivoQueda);
   }
   estavaConectado = conectado;
 

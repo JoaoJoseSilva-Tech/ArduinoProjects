@@ -42,24 +42,26 @@ part "Emissor: tampa traseira" {
   }
   berco = extrude(berco_plano, 9 mm)
 
-  // Apoios da placa, só nos cantos
-  sketch apoios_plano on xz(s1 - 0.5 mm) { outline = repeat(rect(3 mm, 5 mm), at: [[px + 1.5 mm, pz + 2.5 mm], [px + placa_l - 1.5 mm, pz + 2.5 mm], [px + 1.5 mm, pz + placa_c - 2.5 mm], [px + placa_l - 1.5 mm, pz + placa_c - 2.5 mm]]) }
+  // Apoios da placa (rev. 0.4), só nas faixas dela sem solda
+  sketch apoios_plano on xz(s1 - 0.5 mm) { outline = repeat(rect(3 mm, 5 mm), at: [[px + 1.5 mm, pz + 30.5 mm], [px + placa_l - 1.5 mm, pz + 30.5 mm], [px + placa_l - 1.5 mm, pz + placa_c - 2.5 mm]]) + rect(3 mm, 3.4 mm, center: [px + 1.5 mm, pz + placa_c - 1.7 mm]) }
   apoios = extrude(apoios_plano, 4.5 mm)
   // Guias dos lados da placa
   sketch guias_plano on xz(s1 - 0.5 mm) { outline = repeat(rect(1.6 mm, 8 mm), at: [[px + placa_l + 1.1 mm, pz + 12 mm], [px + placa_l + 1.1 mm, pz + placa_c - 12 mm]]) }
   guias = extrude(guias_plano, 6.5 mm)
-  // Garra de baixo: a placa entra inclinada aqui
-  sketch garra_plano on yz(px + 1 mm) { outline = polygon([[-(s1 - 0.5 mm), pz - 0.3 mm], [-(s1 + 5.9 mm), pz - 0.3 mm], [-(s1 + 6.6 mm), pz + 0.8 mm], [-(s1 + 7.6 mm), pz + 0.8 mm], [-(s1 + 7.6 mm), pz - 2.3 mm], [-(s1 - 0.5 mm), pz - 2.3 mm]]) }
-  garra = extrude(garra_plano, 7 mm)
+  // Duas garras embaixo, fora do conector do buzzer: a placa entra inclinada aqui
+  sketch garra_plano on yz(px + 10 mm) { outline = polygon([[-(s1 - 0.5 mm), pz + 1 mm], [-(s1 + 4 mm), pz + 1 mm], [-(s1 + 4 mm), pz - 0.3 mm], [-(s1 + 5.9 mm), pz - 0.3 mm], [-(s1 + 6.6 mm), pz + 0.6 mm], [-(s1 + 7.6 mm), pz + 0.6 mm], [-(s1 + 7.6 mm), pz - 2.3 mm], [-(s1 - 0.5 mm), pz - 2.3 mm]]) }
+  garra = extrude(garra_plano, 6 mm)
+  sketch garra2_plano on yz(px + placa_l - 3 mm) { outline = polygon([[-(s1 - 0.5 mm), pz + 1 mm], [-(s1 + 4 mm), pz + 1 mm], [-(s1 + 4 mm), pz - 0.3 mm], [-(s1 + 5.9 mm), pz - 0.3 mm], [-(s1 + 6.6 mm), pz + 0.6 mm], [-(s1 + 7.6 mm), pz + 0.6 mm], [-(s1 + 7.6 mm), pz - 2.3 mm], [-(s1 - 0.5 mm), pz - 2.3 mm]]) }
+  garra2 = extrude(garra2_plano, 3 mm)
   // Coluna do parafuso que prende a placa em cima
   sketch pino_plano on xz(s1 - 0.5 mm) { outline = circle(d: 7 mm, center: [15 mm, pz + placa_c + 3.9 mm]) }
   pino = extrude(pino_plano, 6 mm)
   pino_furo = hole(pino.end, at: [15 mm, pz + placa_c + 3.9 mm], d: c.furo_m3, depth: 7 mm)
 
   // Coluna do módulo do buzzer
-  sketch buzzer_plano on xz(s1 - 0.5 mm) { outline = circle(d: 6.5 mm, center: [12 mm, 24.5 mm]) + rect(12 mm, 3 mm, center: [12 mm, 37 mm]) }
+  sketch buzzer_plano on xz(s1 - 0.5 mm) { outline = circle(d: 6.5 mm, center: [-19.5 mm, 31.5 mm]) + rect(12 mm, 3 mm, center: [-19.5 mm, 44 mm]) }
   buzzer = extrude(buzzer_plano, 2.5 mm)
-  buzzer_furo = hole(buzzer.end, at: [12 mm, 24.5 mm], d: c.furo_m3, depth: 4 mm)
+  buzzer_furo = hole(buzzer.end, at: [-19.5 mm, 31.5 mm], d: c.furo_m3, depth: 4 mm)
 
   frame base = place(origin: [0, 0, 0], z: [0, 0, 1])
   frame print_bed = place(origin: [0, -c.vao_suporte, c.h / 2], z: [0, 1, 0], x: [1, 0, 0])

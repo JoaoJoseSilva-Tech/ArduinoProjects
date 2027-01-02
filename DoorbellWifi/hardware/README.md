@@ -18,7 +18,7 @@ As imagens abaixo são exportações do Cirkit (17 e 18/12/2026), em [`img/`](im
 
 ![Esquema do emissor (ESP32-C3)](img/emissor-esquema.png)
 
-Inclui a parte final: USB-C de painel → TP5000 → bateria LiFePO4 no 3V3, além do divisor 100k/100k, os 2 × 470 µF, o botão, o buzzer e o LED.
+Inclui a parte final: USB-C de painel → TP5000 → bateria LiFePO4 no 3V3, além do divisor 100k/100k, os 2 × 470 µF, o botão, o buzzer e o LED. Na placa impressa entra também uma chave liga/desliga entre a bateria e o 3V3 (ver [`kicad/`](kicad/README.md)); o Cirkit não a mostra.
 
 ### Emissor — protoboard de bancada
 

@@ -13,8 +13,10 @@ part "Emissor: caixa" {
   param frente = 2.6 mm in 2..4 mm "Espessura da frente"
   param botao_z = 37 mm in 36..45 mm "Altura do centro do botão"
   param botao_d = 34 mm in 28..36 mm "Diâmetro do botão"
-  // rough: medida com régua (1 cm); confirmar com a peça de teste antes de imprimir
-  param usb_furo = 10.4 mm in 9.5..13.5 mm "Furo do USB-C de painel"
+  // Confirmado pelo João na peça de teste impressa em 31/12/2026: 11 mm
+  param usb_furo = 11 mm in 9.5..13.5 mm "Furo do USB-C de painel"
+  // rough: alavanca mini MTS-101, rosca M6; conferir com a chave na mão
+  param chave_furo = 6.4 mm in 6..13 mm "Furo da chave liga/desliga"
   param furo_m3 = 2.6 mm in 2.4..4.2 mm "Furo para parafuso M3 no plástico"
 
   // Distâncias a partir da parede
@@ -71,9 +73,16 @@ part "Emissor: caixa" {
   sketch usb_plano on xy(parede + 1 mm) { outline = circle(d: usb_furo, center: [-7 mm, -18 mm]) }
   usb = cut(usb_plano, depth: parede + 1 mm)
 
+  // Chave que separa a bateria durante a carga, com capa de borracha por fora
+  sketch chave_plano on xy(parede + 1 mm) { outline = circle(d: chave_furo, center: [10 mm, -18 mm]) }
+  chave = cut(chave_plano, depth: parede + 1 mm)
+
   // Saída de som do buzzer, também para baixo
-  sketch som_plano on xy(parede + 3 mm) { outline = repeat(slot(from: [0, -13 mm], to: [0, -24 mm], width: 1.8 mm), at: row(from: [6.5 mm, 0], to: [16.5 mm, 0], count: 4)) }
-  som = cut(som_plano, depth: parede + 3 mm)
+  sketch som_plano on xy(parede + 2.2 mm) { outline = repeat(slot(from: [0, -12 mm], to: [0, -32 mm], width: 1.8 mm), at: [[-17 mm, 0], [-20.2 mm, 0]]) }
+  som = cut(som_plano, depth: parede + 2.2 mm)
+  // Pingadeiras: a água que desce pela lateral pinga antes de chegar às aberturas
+  sketch pingadeira_plano on xy(3.6 mm) { outline = repeat(rect(1.6 mm, d - 14.5 mm), at: [[-24.5 mm, -(d + 4.5 mm) / 2], [24.5 mm, -(d + 4.5 mm) / 2]]) }
+  pingadeiras = cut(pingadeira_plano, depth: 3.6 mm)
 
   // Parafuso que prende a caixa no suporte de parede
   sketch trava_plano on xy(3 mm) { outline = circle(d: 3.4 mm, center: [0, -2.7 mm]) }

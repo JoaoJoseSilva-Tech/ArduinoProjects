@@ -16,7 +16,7 @@ juntos com toque, voz e luz. Usuários finais são idosos: confiabilidade e volu
 - **Broker MQTT local dentro do receptor principal (PicoMQTT)**, achado por mDNS; **HiveMQ Cloud só como reserva** do emissor.
 - **Wi-Fi configurado só na página do receptor; o emissor recebe tudo por pareamento** (ESP-NOW cifrado, janela de 2 min aberta no receptor + segurar o botão ~10 s). Nada de Wi-Fi fixo no código. Ler `docs/configuracao-e-pareamento.md` antes de programar. Página programada e testada na placa (`docs/pagina-wifi.md`); pareamento programado (`docs/pareamento-e-toque.md`).
 - Áudio por **I2S no MAX98357A** (não DAC interno, não PAM8403). Volume por software lendo o pot no GPIO 34, com mínimo de 10%: a campainha nunca fica muda. Cada aperto toca a melodia **3 vezes** (`tocador.h`), numa tarefa separada do `loop()`.
-- Bateria **LiFePO4** direto no **3V3** do C3 (nunca 5V). Recarga pelo **TP5000 no modo LiFePO4 (3,6 V)** dentro da caixa, com USB-C de painel.
+- Bateria **LiFePO4** direto no **3V3** do C3 (nunca 5V). Recarga pelo **TP5000 no modo LiFePO4 (3,6 V)** dentro da caixa, com USB-C de painel. Na montagem definitiva, **chave liga/desliga** na caixa entre o B+ e o 3V3 (João, 31/12/2026): desligar para carregar e para gravar pela USB.
 - LED do emissor no **GPIO 3** (GPIO 8 é strapping e tem LED da placa).
 - Sinric Pro (Alexa/Google) é ideia para depois, só no receptor, nunca no emissor.
 

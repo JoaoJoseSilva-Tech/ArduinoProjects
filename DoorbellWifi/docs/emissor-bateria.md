@@ -130,8 +130,9 @@ Não precisa regravar: o programa atual já funcionou no power bank. Ele ainda n
 ## Depois da carga
 
 - Regras que valem sempre: bateria no **3V3** do ESP32-C3, nunca no 5V, e **nunca com o USB do C3 ligado ao mesmo tempo**.
-- **A decidir antes disso:** o C3 aceita até 3,6 V, e o fim da carga fica nesse limite (3,6 V, com erro de 1%). Talvez seja melhor separar o C3 da
-  bateria durante a carga, com uma chave ou jumper.
+- **Separar o C3 da bateria durante a carga:** o C3 aceita até 3,6 V, e o fim da carga fica nesse limite (3,6 V, com erro de 1%). Decidido em
+  31/12/2026: a montagem definitiva terá uma chave liga/desliga na caixa, entre o B+ e o 3V3. Desligar para carregar. Na protoboard, enquanto
+  não há chave, soltar os jumpers do B+ e do B- dos trilhos antes de carregar.
 
 ## Fontes
 

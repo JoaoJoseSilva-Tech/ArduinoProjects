@@ -11,6 +11,7 @@ assembly "Emissor" {
   use bateria = part("e_bateria.part")
   use buzzer = part("e_buzzer.part")
   use usb = part("e_usb.part")
+  use chave = part("e_chave.part")
   joint j_tampa = fixed(caixa.base, tampa.base, same_way: true)
   joint j_suporte = fixed(caixa.base, suporte.base, same_way: true)
   joint j_botao = prismatic(caixa.curso, botao.curso, same_way: true, limit: 0..0.9 mm)
@@ -20,5 +21,6 @@ assembly "Emissor" {
   joint j_placa = fixed(tampa.base, placa.base, same_way: true)
   joint j_bateria = fixed(tampa.base, bateria.base, same_way: true)
   joint j_buzzer = fixed(tampa.base, buzzer.base, same_way: true)
+  joint j_chave = fixed(caixa.base, chave.base, same_way: true)
   joint j_usb = fixed(caixa.base, usb.base, same_way: true)
 }

@@ -63,10 +63,10 @@ const char *nomeDoReinicio(uint8_t motivo) {
 void mostrarToque(const Linha &l) {
   const DetalhesEntrega &d = l.d;
   Serial.printf("toque %lu %s em %u ms | dormiu antes: %lu s | atalho: %s %u ms | do zero: %s %u ms, %u vez(es) | "
-                "conexões %u, abertas %u, pelo nome %u%s | sinal %d dBm canal %u | bateria %u mV, mínimo %u mV",
+                "motivo do Wi-Fi %u | conexões %u, abertas %u, toques enviados %u, pelo nome %u%s | sinal %d dBm canal %u | bateria %u mV, mínimo %u mV",
                 (unsigned long)l.seq, l.entregue ? "ENTREGUE" : "FALHOU", d.totalMs, (unsigned long)l.dormiuS,
                 d.atalhoOk ? "ok" : "não entrou", d.atalhoMs, d.zeroVezes == 0 ? "não precisou" : d.zeroOk ? "ok" : "não entrou",
-                d.zeroMs, d.zeroVezes, d.conexoes, d.abertas, d.nomesAchados, d.ipMudou ? " (receptor mudou de endereço)" : "", d.sinal,
+                d.zeroMs, d.zeroVezes, d.motivoWifi, d.conexoes, d.abertas, d.enviados, d.nomesAchados, d.ipMudou ? " (receptor mudou de endereço)" : "", d.sinal,
                 d.canal, l.bateriaMv, d.bateriaMinMv);
 }
 
@@ -130,7 +130,7 @@ void diarioMostrar() {
     if (l.evento == VAZIA) continue;
     Serial.print("[diario] ");
     if (l.evento == TOQUE) mostrarToque(l);
-    else if (l.evento == INTERROMPIDO) Serial.printf("toque %lu INTERROMPIDO, a placa recomeçou: %s", (unsigned long)l.seq, nomeDoReinicio(l.reinicio));
+    else if (l.evento == INTERROMPIDO) Serial.printf("toque %lu INTERROMPIDO, a placa recomeçou: %s | bateria %u mV", (unsigned long)l.seq, nomeDoReinicio(l.reinicio), l.bateriaMv);
     else if (l.evento == LIGOU) Serial.printf("ligou: %s | bateria %u mV", nomeDoReinicio(l.reinicio), l.bateriaMv);
     else Serial.printf("acordou sem tocar | dormiu antes: %lu s", (unsigned long)l.dormiuS);
     if (l.acordadaMs > 0) Serial.printf(" | acordada %lu ms e dormiu", (unsigned long)l.acordadaMs);

@@ -44,8 +44,10 @@ void tocarCampainha() {
   flash.putUInt("seq", ++seq);  // antes de mandar: um número nunca pode ser usado em dois toques
   const int bateriaMv = lerBateriaMv();
   const bool entregue = entregarToque(par, atalho, seq, bateriaMv, TEMPO_ENTREGA_MS);
+  if (entregue) bipe(2);
+  else          bipeErro();
+  diarioToque(seq, bateriaMv, entregue, detalhesDaEntrega());  // só depois do aviso: não atrasa a visita
   if (entregue) {
-    bipe(2);
     // Renovar deixa o rádio ligado mais uns 3 s: de vez em quando basta, e poupa a pilha.
     if (ultimaRenovacao == 0 || relogioMs() - ultimaRenovacao > RENOVAR_ENDERECO_MS) {
       if (renovarEndereco(atalho)) ultimaRenovacao = relogioMs();
@@ -53,10 +55,7 @@ void tocarCampainha() {
       desligarRadio();
     }
     guardarSeMudou(parAntes, atalhoAntes);
-  } else {
-    bipeErro();
   }
-  diarioToque(seq, bateriaMv, entregue, detalhesDaEntrega());  // só depois do aviso: não atrasa a visita
 }
 
 void parear() {
@@ -93,9 +92,10 @@ void parear() {
   bipe(2);
 }
 
-void irDormir() {
+// Anotar leva um instante: se apertarem o botão nele, volta sem dormir, para atender. Travado, dorme assim mesmo.
+void irDormir(bool travado) {
   diarioDormir();
-  dormir();
+  if (travado || !botaoApertado()) dormir();
 }
 
 // Cuida de um aperto do botão, do começo ao fim.
@@ -147,11 +147,11 @@ void loop() {
     // Confirma por meio segundo: a USB pode falhar por um instante.
     const uint32_t desde = millis();
     while (!caboDoPc() && !botaoApertado() && millis() - desde < 500) delay(10);
-    if (!caboDoPc() && !botaoApertado()) irDormir();
+    if (!caboDoPc() && !botaoApertado()) irDormir(false);
   }
   delay(5);
   if (!botaoApertado()) return;
   delay(25);  // o contato treme um pouco ao apertar
   if (botaoApertado()) atenderBotao();
-  if (botaoApertado() && !caboDoPc()) irDormir();  // travado
+  if (botaoApertado() && !caboDoPc()) irDormir(true);  // travado
 }

@@ -19,6 +19,8 @@ struct DetalhesEntrega {
   uint8_t atalhoOk, zeroOk;   // entrou no Wi-Fi?
   uint8_t zeroVezes;          // tentativas do zero
   uint8_t conexoes, abertas;  // conexões tentadas com o receptor e quantas ele atendeu
+  uint8_t enviados;           // vezes em que o toque saiu daqui (com ou sem confirmação)
+  uint8_t motivoWifi;         // última recusa ou queda do Wi-Fi (wifi_err_reason_t); 0 = nenhuma
   uint8_t nomesAchados;       // vezes em que o receptor respondeu pelo nome
   uint8_t ipMudou;            // o receptor respondeu de outro endereço
   uint8_t canal;

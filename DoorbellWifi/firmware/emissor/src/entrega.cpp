@@ -22,6 +22,7 @@ uint32_t seqAtual = 0;
 bool confirmado = false;
 bool enderecoNovo = false;        // esta conexão pediu o endereço ao roteador (não veio do atalho)
 volatile bool temIpNovo = false;  // o Wi-Fi avisa por fora do programa principal
+volatile uint8_t motivoWifi = 0;
 
 DetalhesEntrega detalhes = {};
 
@@ -48,8 +49,13 @@ void aoReceber(char *, uint8_t *dados, unsigned int tamanho) {
 
 bool esperarWifi(uint32_t tempo) {
   const uint32_t desde = millis();
+  uint32_t medidaEm = 0;
   while (millis() - desde < tempo && !acabouTempo()) {
     if (WiFi.status() == WL_CONNECTED) return true;
+    if (millis() - medidaEm >= 50) {
+      medidaEm = millis();
+      anotarBateria();
+    }
     delay(5);
   }
   return WiFi.status() == WL_CONNECTED;
@@ -133,6 +139,7 @@ bool falarCom(IPAddress ip) {
 // Manda o toque e espera a confirmação. O mesmo número pode ir de novo: o receptor não toca duas vezes.
 bool mandarToque(const char *mensagem) {
   if (!mqtt.publish(TOPICO_TOQUE, mensagem)) return false;
+  if (detalhes.enviados < 255) detalhes.enviados++;
   const uint32_t desde = millis();
   while (!confirmado && millis() - desde < ESPERAR_RESPOSTA_MS && mqtt.loop()) delay(2);
   if (!confirmado) Serial.printf("[entrega] %lu ms: toque enviado, sem confirmação\n", (unsigned long)gasto());
@@ -180,8 +187,15 @@ bool entregarToque(DadosPar &par, Atalho &atalho, uint32_t seq, int bateriaMv, u
   if (!escreverToque(par.chave, seq, bateriaMv, mensagem)) return false;
   mqtt.setBufferSize(384);
   static bool avisado = false;
-  if (!avisado) WiFi.onEvent([](WiFiEvent_t, WiFiEventInfo_t) { temIpNovo = true; }, ARDUINO_EVENT_WIFI_STA_GOT_IP);
+  if (!avisado) {
+    WiFi.onEvent([](WiFiEvent_t, WiFiEventInfo_t) { temIpNovo = true; }, ARDUINO_EVENT_WIFI_STA_GOT_IP);
+    WiFi.onEvent([](WiFiEvent_t, WiFiEventInfo_t info) {
+      const uint8_t motivo = info.wifi_sta_disconnected.reason;
+      if (motivo != WIFI_REASON_ASSOC_LEAVE) motivoWifi = motivo;  // ASSOC_LEAVE: fomos nós que saímos
+    }, ARDUINO_EVENT_WIFI_STA_DISCONNECTED);
+  }
   avisado = true;
+  motivoWifi = 0;
 
   // 1) Pelo atalho; 2) se a rede ou o receptor não responderem, do zero.
   ligarRadio();
@@ -193,6 +207,7 @@ bool entregarToque(DadosPar &par, Atalho &atalho, uint32_t seq, int bateriaMv, u
   }
   if (confirmado) anotarConexao(atalho);
   detalhes.totalMs = gasto();
+  detalhes.motivoWifi = motivoWifi;
   mqtt.disconnect();
   conexao.stop();
   if (!confirmado) WiFi.disconnect(true);  // desliga o rádio; se entregou, quem desliga é renovarEndereco() ou desligarRadio()

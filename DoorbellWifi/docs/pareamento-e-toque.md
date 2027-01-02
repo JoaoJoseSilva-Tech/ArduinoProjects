@@ -132,6 +132,47 @@ A causa da falha continua desconhecida.
 **Erro achado na vigia durante a observação:** uma leitura fora de ordem podia dar um "tempo parado" gigante. Na versão de diagnóstico, só apareceu
 no texto; na definitiva, reiniciaria a placa sem motivo. Corrigido em `src/vigia.cpp` antes de a definitiva ser gravada.
 
+## A falha voltou em 01/01/2027
+
+Na bateria, o emissor acendeu a luz, esperou 20 s e deu o bipe longo, 3 de 3 vezes. Medido do PC, **por cabo de rede**, enquanto a falha acontecia:
+
+- O receptor tinha mudado de endereço (de `.84` para `.29`), provavelmente ao religar o roteador. No endereço novo, respondia a 10 de 10 pings e, na maioria das
+  vezes, ao nome `campainha.local`.
+- Nenhuma conexão abriu: 0 de 10 na porta da página e 0 de 10 na do broker. Até uma porta fechada ficou muda, em vez de recusar.
+- Pacotes avulsos (UDP) **diretos** também ficaram sem resposta, 0 de 10. Ping, inclusive de 1200 bytes, e mensagens **para todos da rede** passaram.
+- Em 26/12 o PC estava no Wi-Fi; em 01/01, no cabo. O sintoma foi o mesmo.
+- Suspeita principal: o roteador perde o tráfego direto para o receptor. Alguns roteadores tratam TCP e UDP diretos por um atalho próprio, e ping e mensagens
+  para todos por outro caminho, o que combina com o quadro. **Não está provado**, e a placa não está descartada.
+
+### O que o diário do emissor mostrou
+
+Lido às 22:05. Em três falhas legíveis, **o emissor nem entrou no Wi-Fi**: 2 s pelo atalho e 18 s do zero, com 2 tentativas. Em duas delas, o motivo foi o 15,
+tempo esgotado na troca de chaves com o roteador. Nenhum reinício por queda de tensão apareceu (mínimo de uns 3,04 V com o rádio ligado).
+
+O receptor voltou a aceitar conexões às 21:58:48, depois de pelo menos 10 minutos e 50 segundos mudo, sem João mexer em nada. Saudável, responde a tudo: conexões,
+UDP direto e recusa em porta fechada. Como as duas placas falharam e voltaram na mesma janela, **o principal suspeito é o Wi-Fi do roteador** (ZTE F6600P). Há
+relatos desse modelo isolando aparelhos da mesma casa ([1](https://www.capa9.net/temas/zte-f6600p-tiene-las-redes-aisladas.1143802/)), mas neles a falha
+é permanente. Não está provado.
+
+**Decisão do João (01/01/2027):** pôr o diário também no receptor e seguir testando, para ver se a falha volta. Reserva direta entre as placas, sem roteador:
+fora por enquanto, pela distância até o portão.
+
+### Diário do receptor (branch `receptor-diario`)
+
+`receptor/src/diario.cpp` guarda na flash as últimas 60 anotações: ligou e por quê, entrou ou caiu do Wi-Fi, endereço, toques recebidos e
+recusados e pareamento. A hora vem da internet. Não guarda nome de rede, senha nem chave.
+
+Conta também os pedidos de conexão que **chegaram** à placa e os que ela **respondeu**. Durante a falha, isso separa os culpados:
+
+| Contadores enquanto se tenta conectar | Onde está o problema |
+|---|---|
+| Pedidos não sobem | Antes da placa: roteador, ou rádio da placa |
+| Pedidos sobem, respostas não | Programa de rede da placa |
+| Os dois sobem | A resposta se perde na volta |
+
+**Ler:** link "Ver o diário" na página, ou Monitor Serial. Como a página não abre durante a falha, na bancada ele também responde por UDP na porta 1885:
+quem manda `resumo` ou `diario` recebe o texto. É sem senha: **apagar a linha `-D DIARIO_UDP` do `platformio.ini` antes de instalar.**
+
 ## O que ainda falta
 
 - **Dormir entre os toques** (deep sleep), junto com a montagem da bateria. Renovar o endereço deixa o rádio ligado mais uns 3 s por toque:

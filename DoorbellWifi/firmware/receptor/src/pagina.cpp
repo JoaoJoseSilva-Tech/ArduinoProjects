@@ -1,6 +1,7 @@
 #include "pagina.h"
 #include <WebServer.h>
 #include <WiFi.h>
+#include "diario.h"
 #include "pagina_html.h"
 #include "pareamento.h"
 #include "rede.h"
@@ -80,6 +81,12 @@ void enviarEstado() {
   s += ",\"parear\":\"" + String(PAREAMENTO[(int)pareamentoEstado()]) + "\",\"restante\":" + String(pareamentoRestante());
   s += ",\"parear_motivo\":" + json(pareamentoMotivo()) + "}";
   responderJson(s);  // a senha salva nunca sai daqui
+}
+
+void enviarDiario() {
+  if (!autorizado()) return;
+  servidor.sendHeader("Cache-Control", "no-store");
+  servidor.send(200, "text/plain; charset=utf-8", diarioTexto());
 }
 
 // A busca leva uns segundos. A página pergunta de novo até a lista ficar pronta.
@@ -196,6 +203,7 @@ void paginaIniciar() {
   servidor.collectHeaders(CABECALHOS, 1);
   servidor.on("/", HTTP_GET, enviarPagina);
   servidor.on("/api/estado", HTTP_GET, enviarEstado);
+  servidor.on("/api/diario", HTTP_GET, enviarDiario);
   servidor.on("/api/redes", HTTP_GET, enviarRedes);
   servidor.on("/api/rede", HTTP_POST, receberRede);
   servidor.on("/api/toques", HTTP_GET, enviarToques);

@@ -44,6 +44,7 @@ p{margin:0 0 8px}.fraco{color:var(--fraco);font-size:16px}.ok{color:var(--ok)}.e
 <section>
 <h2>Botão do portão</h2>
 <p id="botao">Carregando…</p>
+<p><a href="/api/diario">Ver o diário da campainha</a></p>
 <p id="parear" role="status" hidden></p>
 <div id="perguntaPiscou" class="dupla" hidden>
 <button id="piscou" type="button">Sim, piscou</button>

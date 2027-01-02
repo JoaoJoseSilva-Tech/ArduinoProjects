@@ -9,6 +9,7 @@
 // O PicoMQTT não guarda mensagens (retained) nem avisa queda (LWT): quem precisar disso guarda por conta própria.
 #define NOME_NA_REDE            "campainha"   // http://campainha.local
 #define MQTT_PORTA_LOCAL        1883
+#define PORTA_DIARIO            1885          // UDP: lê o diário do receptor, só na bancada (DIARIO_UDP)
 #define MQTT_PORTA_NUVEM        8883          // TLS
 
 // Tópicos

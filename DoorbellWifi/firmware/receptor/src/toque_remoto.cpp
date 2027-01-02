@@ -2,6 +2,7 @@
 #include <PicoMQTT.h>
 #include <Preferences.h>
 #include "campainha_config.h"
+#include "diario.h"
 #include "mensagens.h"
 
 namespace {
@@ -21,6 +22,14 @@ bool jaTocou = false;
 bool responder = false;
 uint32_t responderSeq = 0;
 
+// No máximo um por minuto: quem insistir não enche o diário nem gasta a flash.
+void anotarRecusado(bool repetido) {
+  static uint32_t ultimo = 0;
+  if (ultimo != 0 && millis() - ultimo < 60000) return;
+  ultimo = millis();
+  diarioAnotar(Evento::TOQUE_RECUSADO, 0, repetido);
+}
+
 void aoReceber(char *, char *mensagem) {
   Recebido r;
   if (!lerToque(mensagem, r)) return;
@@ -32,14 +41,17 @@ void aoReceber(char *, char *mensagem) {
     temAtual = true;
     temNova = false;
     novaFuncionou = true;
+    diarioAnotar(Evento::PAREOU);
     ultimoSeq = 0;
   } else if (!temAtual || !toqueVerdadeiro(chaveAtual, r)) {
     Serial.println("[toque] recusado: não é do emissor pareado");
+    anotarRecusado(false);
     return;
   }
 
   if (r.seq < ultimoSeq) {
     Serial.println("[toque] recusado: repetido");
+    anotarRecusado(true);
     return;
   }
   responder = true;
@@ -52,6 +64,7 @@ void aoReceber(char *, char *mensagem) {
   chegouEm = millis();
   jaTocou = true;
   chegou = true;
+  diarioAnotar(Evento::TOQUE, r.seq, r.bateriaMv);
   Serial.printf("[toque] recebido: número %lu, bateria %d mV\n", (unsigned long)r.seq, r.bateriaMv);
 }
 

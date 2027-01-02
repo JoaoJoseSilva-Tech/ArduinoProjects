@@ -5,7 +5,7 @@
 #pragma once
 #include <Arduino.h>
 
-enum class Evento : uint8_t { VAZIO, LIGOU, WIFI_ENTROU, WIFI_CAIU, TOQUE, TOQUE_RECUSADO, PAREOU };
+enum class Evento : uint8_t { VAZIO, LIGOU, WIFI_ENTROU, WIFI_CAIU, TOQUE, TOQUE_RECUSADO, PAREOU, ENDERECO_MUDOU, ROTEADOR_MUDO, ROTEADOR_VOLTOU };
 
 void diarioIniciar();    // antes das outras partes
 void diarioAtualizar();  // chamar sempre no loop()

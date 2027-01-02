@@ -123,6 +123,7 @@ void setup() {
   sonoLiberarPinos();
   if (motivo == Acordou::RELOGIO && botaoApertado()) dormir();  // continua travado
 
+  Serial.setTxBufferSize(2048);  // com o tamanho padrão, as linhas longas do diário chegam cortadas ao PC
   Serial.begin(115200);
   if (!cifraIniciar()) Serial.println("[emissor] ERRO ao iniciar a criptografia");
   flash.begin("par", false);

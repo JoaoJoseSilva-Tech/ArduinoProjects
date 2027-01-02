@@ -1,4 +1,5 @@
 #include "diario.h"
+#include <NetworkClient.h>
 #include <NetworkUdp.h>
 #include <Preferences.h>
 #include <WiFi.h>
@@ -16,6 +17,9 @@ namespace {
 
 constexpr uint32_t FORMATO = 1;  // somar 1 sempre que Linha ou os eventos mudarem
 constexpr int TOTAL = 60;
+constexpr uint32_t FOTO_MS = 10 * 60 * 1000;         // de quanto em quanto tempo os contadores vão para a flash
+constexpr uint32_t TESTAR_MS = 5 * 60 * 1000;         // de quanto em quanto tempo confere se o roteador responde
+constexpr uint32_t TESTAR_FALHANDO_MS = 30 * 1000;    // enquanto ele não responde, para anotar a hora da volta
 constexpr uint32_t GUARDAR_DEPOIS_MS = 3000;  // junta anotações próximas numa gravação só e não atrapalha o som
 
 struct Linha {
@@ -42,9 +46,20 @@ uint32_t mudouEm = 0;
 struct Contadores {
   uint32_t pedidos, respostas;  // conexões: SYN que chegou, SYN+ACK que saiu
   uint32_t recusas;             // RST que saiu
-  uint32_t tcp, udp, icmp;      // tudo o que chegou de cada tipo
+  uint32_t tcp, icmp;           // tudo o que chegou de cada tipo
+  uint32_t udpDireto, udpTodos; // só para esta placa | para todos da rede: na falha de 01/01/2027, só o segundo passava
+  uint32_t descartados;         // chegaram, mas o programa de rede não aceitou
 };
 volatile Contadores conta = {};
+
+// Cópia dos contadores guardada na flash: sobrevive se a placa for desligada durante uma falha.
+struct Foto {
+  uint32_t hora, ligadoS;
+  Contadores conta;
+};
+Foto fotoAnterior = {};  // a última de antes de ligar
+
+volatile bool roteadorMudo = false;
 netif_input_fn entradaOriginal = nullptr;
 netif_linkoutput_fn saidaOriginal = nullptr;
 
@@ -67,12 +82,16 @@ err_t aoEntrar(pbuf *p, netif *n) {
       conta.tcp = conta.tcp + 1;
       if ((sinaisTcp(p, ip) & 0x12) == 0x02) conta.pedidos = conta.pedidos + 1;
     } else if (ip[9] == 17) {
-      conta.udp = conta.udp + 1;
+      const uint32_t destino = (uint32_t)ip[16] | (uint32_t)ip[17] << 8 | (uint32_t)ip[18] << 16 | (uint32_t)ip[19] << 24;
+      if (destino == ip4_addr_get_u32(netif_ip4_addr(n))) conta.udpDireto = conta.udpDireto + 1;
+      else                                                conta.udpTodos = conta.udpTodos + 1;
     } else if (ip[9] == 1) {
       conta.icmp = conta.icmp + 1;
     }
   }
-  return entradaOriginal(p, n);
+  const err_t resultado = entradaOriginal(p, n);
+  if (resultado != ERR_OK) conta.descartados = conta.descartados + 1;
+  return resultado;
 }
 
 err_t aoSair(netif *n, pbuf *p) {
@@ -85,7 +104,7 @@ err_t aoSair(netif *n, pbuf *p) {
   return saidaOriginal(n, p);
 }
 
-// Roda dentro da tarefa da rede, a única que pode mexer nisto. Ao reconectar, o sistema pode refazer a ligação: conferir sempre.
+// Trocar os ponteiros é feito dentro da tarefa da rede (aoEntrar roda na do Wi-Fi). Ao reconectar, o sistema pode refazer a ligação: conferir sempre.
 esp_err_t ligarContadores(void *) {
   netif *n = (netif *)esp_netif_get_netif_impl(WiFi.STA.netif());
   if (!n || !n->input || !n->linkoutput) return ESP_OK;
@@ -98,6 +117,24 @@ esp_err_t ligarContadores(void *) {
     n->linkoutput = aoSair;
   }
   return ESP_OK;
+}
+
+// Abre uma conexão com o roteador e fecha. Aceita ou recusada, tanto faz: importa se chegou alguma resposta TCP.
+// Roda à parte, porque esperar a resposta pararia a campainha.
+void testarRoteador(void *) {
+  for (;;) {
+    delay(roteadorMudo ? TESTAR_FALHANDO_MS : TESTAR_MS);
+    if (redeEstado() != EstadoRede::CONECTADO) continue;
+    bool respondeu = false;
+    for (int vez = 0; vez < 3 && !respondeu; vez++) {
+      const uint32_t antes = conta.tcp;
+      NetworkClient cliente;
+      cliente.connect(WiFi.gatewayIP(), 80, 2000);
+      cliente.stop();
+      respondeu = conta.tcp != antes;
+    }
+    if (redeEstado() == EstadoRede::CONECTADO) roteadorMudo = !respondeu;
+  }
 }
 
 // ------------------------------------------------------------------ Texto
@@ -115,16 +152,17 @@ const char *nomeDoReinicio(uint16_t motivo) {
   }
 }
 
+void escreverHora(uint32_t hora, char *saida, size_t cabe) {
+  const time_t t = hora;
+  tm partes;
+  localtime_r(&t, &partes);
+  if (hora) strftime(saida, cabe, "%d/%m %H:%M:%S", &partes);
+  else      strlcpy(saida, "sem hora", cabe);
+}
+
 String descrever(const Linha &l) {
-  char quando[24], texto[160];
-  if (l.hora) {
-    const time_t t = l.hora;
-    tm partes;
-    localtime_r(&t, &partes);
-    strftime(quando, sizeof(quando), "%d/%m %H:%M:%S", &partes);
-  } else {
-    strlcpy(quando, "sem hora", sizeof(quando));
-  }
+  char quando[24], texto[180];
+  escreverHora(l.hora, quando, sizeof(quando));
   const int n = snprintf(texto, sizeof(texto), "%s (ligado há %lu s) ", quando, (unsigned long)l.ligadoS);
   char *resto = texto + n;
   const size_t cabe = sizeof(texto) - n;
@@ -135,21 +173,54 @@ String descrever(const Linha &l) {
     case Evento::WIFI_CAIU:      snprintf(resto, cabe, "CAIU do Wi-Fi: motivo %u", l.detalhe); break;
     case Evento::TOQUE:          snprintf(resto, cabe, "toque %lu recebido, bateria %u mV", valor, l.detalhe); break;
     case Evento::TOQUE_RECUSADO: snprintf(resto, cabe, "toque RECUSADO: %s", l.detalhe ? "número repetido" : "não é do emissor pareado"); break;
+    case Evento::ENDERECO_MUDOU:  snprintf(resto, cabe, "endereço mudou para %s", IPAddress(l.valor).toString().c_str()); break;
+    case Evento::ROTEADOR_MUDO:   snprintf(resto, cabe, "ROTEADOR NÃO RESPONDE às conexões desta placa, sinal %d dBm", l.sinal); break;
+    case Evento::ROTEADOR_VOLTOU: snprintf(resto, cabe, "roteador voltou a responder, sinal %d dBm", l.sinal); break;
     case Evento::PAREOU:         snprintf(resto, cabe, "emissor pareado"); break;
     default:                     snprintf(resto, cabe, "?"); break;
   }
   return texto;
 }
 
-String resumo() {
-  char texto[420];
+String descreverContadores(const Contadores &c) {
+  char texto[260];
   snprintf(texto, sizeof(texto),
-           "AGORA: ligado há %lu s | endereço %s | sinal %d dBm | memória livre %lu, mínimo %lu\n"
-           "Conexões: %lu pedidos chegaram, %lu respondidos, %lu recusas enviadas | chegaram ao todo: TCP %lu, UDP %lu, ping e afins %lu\n",
-           (unsigned long)(millis() / 1000), redeIp().c_str(), (int)WiFi.RSSI(), (unsigned long)ESP.getFreeHeap(),
-           (unsigned long)ESP.getMinFreeHeap(), (unsigned long)conta.pedidos, (unsigned long)conta.respostas, (unsigned long)conta.recusas,
-           (unsigned long)conta.tcp, (unsigned long)conta.udp, (unsigned long)conta.icmp);
+           "%lu pedidos de conexão chegaram, %lu respondidos, %lu recusas enviadas | chegaram: TCP %lu, UDP direto %lu, UDP para todos %lu, "
+           "ping e afins %lu | descartados %lu\n",
+           (unsigned long)c.pedidos, (unsigned long)c.respostas, (unsigned long)c.recusas, (unsigned long)c.tcp, (unsigned long)c.udpDireto,
+           (unsigned long)c.udpTodos, (unsigned long)c.icmp, (unsigned long)c.descartados);
   return texto;
+}
+
+Foto tirarFoto() {
+  Foto f = {};
+  const time_t agora = time(nullptr);
+  f.hora = agora > 1700000000 ? (uint32_t)agora : 0;
+  f.ligadoS = millis() / 1000;
+  f.conta.pedidos = conta.pedidos;
+  f.conta.respostas = conta.respostas;
+  f.conta.recusas = conta.recusas;
+  f.conta.tcp = conta.tcp;
+  f.conta.icmp = conta.icmp;
+  f.conta.udpDireto = conta.udpDireto;
+  f.conta.udpTodos = conta.udpTodos;
+  f.conta.descartados = conta.descartados;
+  return f;
+}
+
+String resumo() {
+  char texto[240], quando[24];
+  const Foto f = tirarFoto();
+  escreverHora(f.hora, quando, sizeof(quando));
+  snprintf(texto, sizeof(texto), "AGORA %s: ligado há %lu s | endereço %s | sinal %d dBm | roteador %s | memória livre %lu, mínimo %lu\n", quando,
+           (unsigned long)f.ligadoS, redeIp().c_str(), (int)WiFi.RSSI(), roteadorMudo ? "NÃO RESPONDE" : "ok", (unsigned long)ESP.getFreeHeap(),
+           (unsigned long)ESP.getMinFreeHeap());
+  String s = texto + descreverContadores(f.conta);
+  if (fotoAnterior.ligadoS > 0) {
+    escreverHora(fotoAnterior.hora, quando, sizeof(quando));
+    s += "Antes de ligar de novo, às " + String(quando) + ": " + descreverContadores(fotoAnterior.conta);
+  }
+  return s;
 }
 
 const Linha &linha(int i) { return diario.linhas[(diario.proxima + i) % TOTAL]; }  // 0 = a mais velha
@@ -202,6 +273,8 @@ void diarioIniciar() {
     memset(&diario, 0, sizeof(diario));
     diario.formato = FORMATO;
   }
+  if (flash.getBytes("foto", &fotoAnterior, sizeof(fotoAnterior)) != sizeof(fotoAnterior)) fotoAnterior = {};
+  xTaskCreate(testarRoteador, "roteador", 4096, nullptr, 1, nullptr);
   diarioAnotar(Evento::LIGOU, 0, (uint16_t)esp_reset_reason());
 }
 
@@ -227,10 +300,27 @@ void diarioAtualizar() {
     pediuHora = true;
     configTzTime("<-03>3", "pool.ntp.org", "time.google.com");  // vem da internet, quando houver; horário de Brasília
   }
-  static uint32_t conferiuEm = 0;
+  static uint32_t fotoEm = 0;
+  if (millis() - fotoEm > FOTO_MS && !tocadorAtual()) {
+    fotoEm = millis();
+    const Foto f = tirarFoto();
+    flash.putBytes("foto", &f, sizeof(f));
+  }
+  static bool estavaMudo = false;
+  if (roteadorMudo != estavaMudo) {
+    estavaMudo = roteadorMudo;
+    diarioAnotar(estavaMudo ? Evento::ROTEADOR_MUDO : Evento::ROTEADOR_VOLTOU);
+    fotoEm = millis() - FOTO_MS;  // fotografar já os contadores desta hora
+  }
+  static uint32_t conferiuEm = 0, enderecoAntes = 0;
   if (millis() - conferiuEm > 1000) {
     conferiuEm = millis();
     esp_netif_tcpip_exec(ligarContadores, nullptr);
+    if (redeEstado() == EstadoRede::CONECTADO) {
+      const uint32_t endereco = (uint32_t)WiFi.localIP();
+      if (endereco != enderecoAntes && enderecoAntes != 0 && endereco != 0) diarioAnotar(Evento::ENDERECO_MUDOU, endereco);
+      if (endereco != 0) enderecoAntes = endereco;
+    }
   }
   if (mudou && millis() - mudouEm > GUARDAR_DEPOIS_MS && !tocadorAtual()) {
     mudou = false;

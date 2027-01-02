@@ -170,6 +170,13 @@ Conta também os pedidos de conexão que **chegaram** à placa e os que ela **re
 | Pedidos sobem, respostas não | Programa de rede da placa |
 | Os dois sobem | A resposta se perde na volta |
 
+A cada 10 minutos, os contadores vão para a flash: se a placa for desligada durante a falha, a última cópia aparece na partida seguinte. Eles separam os pacotes
+diretos dos enviados para todos da rede.
+
+A cada 5 minutos, o receptor também abre e fecha uma conexão com o roteador. Se três tentativas ficarem sem resposta, ele anota **ROTEADOR NÃO RESPONDE**, com a hora;
+confere a cada 30 s e anota quando volta. Assim, a falha fica registrada mesmo sem ninguém olhando. Esse pequeno tráfego é novo: se a falha
+sumir, pode ser por causa dele.
+
 **Ler:** link "Ver o diário" na página, ou Monitor Serial. Como a página não abre durante a falha, na bancada ele também responde por UDP na porta 1885:
 quem manda `resumo` ou `diario` recebe o texto. É sem senha: **apagar a linha `-D DIARIO_UDP` do `platformio.ini` antes de instalar.**
 
